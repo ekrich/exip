@@ -14,6 +14,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "grammarGenerator.h"
 #include "schemaLoader.h"
 #include "treeTableSchema.h"
@@ -21,6 +22,10 @@
 #include "dynamicArray.h"
 #include "stringManipulate.h"
 #include "errorHandle.h"
+
+#ifndef EXIPB_DEFAULT_STRING_SIZE
+#define EXIPB_DEFAULT_STRING_SIZE 256
+#endif
 
 #if DEBUG_BINDING == ON
 // Simple tree printer for development (doesn't use DEBUG_MSG)
@@ -141,16 +146,136 @@ static void printTreeEntry(TreeTableEntry* entry, int depth, const char* prefix)
 }
 #endif
 
+/** Returns the part of an XSD type name after the namespace prefix, e.g. "xs:int" -> "int" */
+static String localName(const String* s)
+{
+    String r = *s;
+    for (Index i = 0; i < s->length; i++) {
+        if (s->str[i] == ':') {
+            r.str = s->str + i + 1;
+            r.length = s->length - i - 1;
+            break;
+        }
+    }
+    return r;
+}
+
+static int strIs(const String* s, const char* lit)
+{
+    size_t n = strlen(lit);
+    return s->length == n && memcmp(s->str, lit, n) == 0;
+}
+
+static void emitName(FILE* out, const String* s)
+{
+    fprintf(out, "%.*s", (int)s->length, s->str);
+}
+
+/** Maps an XSD built-in type to a C declaration prefix/suffix. Returns 0 if unsupported. */
+static int emitFieldDecl(FILE* out, const String* xsdType, const String* name)
+{
+    String t = localName(xsdType);
+    const char* ctype = NULL;
+
+    if (strIs(&t, "int"))                 ctype = "int32_t";
+    else if (strIs(&t, "long"))           ctype = "int64_t";
+    else if (strIs(&t, "short"))          ctype = "int16_t";
+    else if (strIs(&t, "byte"))           ctype = "int8_t";
+    else if (strIs(&t, "unsignedInt"))    ctype = "uint32_t";
+    else if (strIs(&t, "boolean"))        ctype = "bool";
+    else if (strIs(&t, "float"))          ctype = "float";
+    else if (strIs(&t, "double"))         ctype = "double";
+
+    if (ctype != NULL) {
+        fprintf(out, "    %s ", ctype);
+        emitName(out, name);
+        fprintf(out, ";\n");
+        return 1;
+    }
+    if (strIs(&t, "string")) {
+        /* TODO: use maxLength facet; default per vision doc */
+        fprintf(out, "    char ");
+        emitName(out, name);
+        fprintf(out, "[%d];\n", EXIPB_DEFAULT_STRING_SIZE);
+        return 1;
+    }
+    return 0;
+}
+
+/** Emits a struct for a global complexType made of a flat sequence of simple elements */
+static void emitComplexType(FILE* out, const TreeTableEntry* ct)
+{
+    const String* name = &ct->attributePointers[ATTRIBUTE_NAME];
+    const TreeTableEntry* seq = ct->child.entry;
+
+    if (seq == NULL || seq->element != ELEMENT_SEQUENCE) {
+        fprintf(stderr, "WARNING: skipping complexType '%.*s' (only sequences supported)\n",
+                (int)name->length, name->str);
+        return;
+    }
+
+    fprintf(out, "typedef struct {\n");
+    for (const TreeTableEntry* e = seq->child.entry; e != NULL; e = e->next) {
+        const String* ename = &e->attributePointers[ATTRIBUTE_NAME];
+        const String* etype = &e->attributePointers[ATTRIBUTE_TYPE];
+        if (e->element != ELEMENT_ELEMENT || ename->str == NULL || etype->str == NULL ||
+            !emitFieldDecl(out, etype, ename)) {
+            fprintf(stderr, "WARNING: unsupported member in '%.*s'\n", (int)name->length, name->str);
+        }
+    }
+    fprintf(out, "} ");
+    emitName(out, name);
+    fprintf(out, ";\n\n");
+}
+
+static void emitBindings(FILE* out, const TreeTable* tt, unsigned int count)
+{
+    fprintf(out, "#include <stdint.h>\n#include <stdbool.h>\n\n");
+    for (unsigned int i = 0; i < count; i++) {
+        for (Index j = 0; j < tt[i].count; j++) {
+            const TreeTableEntry* e = &tt[i].tree[j];
+            if (e->element == ELEMENT_COMPLEX_TYPE && e->attributePointers[ATTRIBUTE_NAME].str != NULL) {
+                emitComplexType(out, e);
+            }
+        }
+    }
+}
+
+static void printUsage(FILE* f)
+{
+    fprintf(f,
+        "exipb - EXI Binding Generator\n"
+        "\n"
+        "Usage: exipb [--help] [schema.xsd.exi]\n"
+        "\n"
+        "Generates C bindings from an EXI-encoded XSD schema (encoded with\n"
+        "preserve prefixes). Generated code is written to stdout; progress,\n"
+        "warnings and errors are written to stderr.\n"
+        "\n"
+        "Options:\n"
+        "  -h, --help   Print this help message and exit\n"
+        "\n"
+        "If no schema is given, examples/simpleDecoding/exipd-test-xsd.exi is used\n"
+        "(run from the repository root).\n"
+        "\n"
+        "Example:\n"
+        "  exipb schema.xsd.exi > schema.h\n");
+}
+
 int main(int argc, char *argv[])
 {
-    (void)argc;  // Unused for now
-    (void)argv;  // Unused for now
+    if (argc > 1 && (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0)) {
+        printUsage(stdout);
+        return EXIT_SUCCESS;
+    }
 
-    printf("exipb - EXI Binding Generator\n");
+    fprintf(stderr, "Starting exipb ...\n");
+
+    FILE* out = stdout;  /* generated code; diagnostics go to stderr */
 
     // Hardcoded test with example schema
     const char* schemaFiles[] = {
-        "examples/simpleDecoding/exipd-test-xsd.exi"
+        (argc > 1) ? argv[1] : "examples/simpleDecoding/exipd-test-xsd.exi"
     };
     const unsigned int fileCount = 1;
 
@@ -166,7 +291,7 @@ int main(int argc, char *argv[])
     makeDefaultOpts(&opts);
     SET_PRESERVED(opts.preserve, PRESERVE_PREFIXES);
 
-    printf("Loading schema: %s\n", schemaFiles[0]);
+    fprintf(stderr, "Loading schema: %s\n", schemaFiles[0]);
 
     // Load schema files into buffers
     err = loadSchemaFiles(schemaFiles, fileCount, buffers);
@@ -175,7 +300,7 @@ int main(int argc, char *argv[])
         exit(EXIT_FAILURE);
     }
 
-    printf("Generating optimized TreeTable...\n");
+    fprintf(stderr, "Generating optimized TreeTable...\n");
 
     // Generate optimized TreeTable
     err = generateOptimizedTreeTable(buffers, fileCount, SCHEMA_FORMAT_XSD_EXI, &opts,
@@ -187,8 +312,9 @@ int main(int argc, char *argv[])
         exit(EXIT_FAILURE);
     }
 
-    printf("Success! Generated %u TreeTable(s)\n", treeTCount);
-    printf("Schema has %zu namespaces\n", schema.uriTable.count);
+    fprintf(stderr, "Generated %u TreeTable(s), %zu namespaces\n", treeTCount, (size_t)schema.uriTable.count);
+
+    emitBindings(out, treeT, treeTCount);
 
 #if DEBUG_BINDING == ON
     // Print tree table structure for inspection (debug output only)
@@ -217,7 +343,7 @@ int main(int argc, char *argv[])
     destroySchema(&schema);
     freeBinaryBuffers(buffers, fileCount);
 
-    printf("Cleanup complete.\n");
+    fprintf(stderr, "Done.\n");
 
     return EXIT_SUCCESS;
 }
