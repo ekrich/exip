@@ -31,7 +31,8 @@ typedef enum {
     CK_NONE = -1,
     CK_INT32, CK_INT64, CK_INT16, CK_INT8, CK_UINT32,
     CK_BOOL, CK_FLOAT, CK_DOUBLE, CK_STRING,
-    CK_COUNT
+    CK_COUNT,       /* number of kinds in kindTable */
+    CK_ENUM         /* named enumeration, not in kindTable (see FieldInfo.enumType) */
 } CKind;
 
 static const struct {
@@ -55,10 +56,11 @@ typedef struct {
     long maxLength;     /* -1 if there is no length facet */
     long minOccurs;     /* default 1; 0 means optional */
     long maxOccurs;     /* default 1; -1 means unbounded */
+    const TreeTableEntry* enumType;  /* the named simpleType when kind is CK_ENUM */
 } FieldInfo;
 
 /** Values used when the schema does not specify them (XSD defaults) */
-static const FieldInfo fieldDefaults = { CK_NONE, -1, 1, 1 };
+static const FieldInfo fieldDefaults = { CK_NONE, -1, 1, 1, NULL };
 
 static CKind kindFromXsd(const String* xsdType)
 {
@@ -104,8 +106,14 @@ static void resolveSimpleType(const TreeTableEntry* st, FieldInfo* fi, int depth
     if (r == NULL || r->element != ELEMENT_RESTRICTION || depth > 8) return;
 
     for (const TreeTableEntry* f = r->child.entry; f != NULL; f = f->next) {
-        if (f->element == ELEMENT_ENUMERATION) {  /* enums are not supported yet */
-            fi->kind = CK_NONE;
+        if (f->element == ELEMENT_ENUMERATION) {
+            /* only a named simpleType can become a C enum type */
+            if (st->attributePointers[ATTRIBUTE_NAME].str != NULL) {
+                fi->kind = CK_ENUM;
+                fi->enumType = st;
+            } else {
+                fi->kind = CK_NONE;
+            }
             return;
         }
         if (f->element == ELEMENT_MAX_LENGTH || f->element == ELEMENT_LENGTH) {
@@ -153,6 +161,24 @@ static int isOptionalScalar(const FieldInfo* fi)
 
 static void emitIndent(FILE* out) { fprintf(out, "    "); }
 
+/** Writes the C type of a field: a scalar type from kindTable or the enum's typedef name */
+static void emitCType(FILE* out, const FieldInfo* fi)
+{
+    if (fi->kind == CK_ENUM) emitName(out, &fi->enumType->attributePointers[ATTRIBUTE_NAME]);
+    else fprintf(out, "%s", kindTable[fi->kind].ctype);
+}
+
+/** Writes the name of the optional wrapper typedef for a field's scalar or enum type */
+static void emitOptionalType(FILE* out, const FieldInfo* fi)
+{
+    if (fi->kind == CK_ENUM) {
+        fprintf(out, "Optional_");
+        emitName(out, &fi->enumType->attributePointers[ATTRIBUTE_NAME]);
+    } else {
+        fprintf(out, "%s", kindTable[fi->kind].optName);
+    }
+}
+
 /** Emits one struct member. Returns 0 if the member is not supported yet. */
 static int emitMember(FILE* out, const String* typeName, const TreeTableEntry* e)
 {
@@ -176,8 +202,12 @@ static int emitMember(FILE* out, const String* typeName, const TreeTableEntry* e
 
     emitIndent(out);
     if (array && unbounded) {
-        if (fi.kind == CK_STRING) fprintf(out, "char** ");
-        else fprintf(out, "%s* ", kindTable[fi.kind].ctype);
+        if (fi.kind == CK_STRING) {
+            fprintf(out, "char** ");
+        } else {
+            emitCType(out, &fi);
+            fprintf(out, "* ");
+        }
         emitName(out, name);
         fprintf(out, ";\n");
         emitIndent(out);
@@ -185,7 +215,8 @@ static int emitMember(FILE* out, const String* typeName, const TreeTableEntry* e
         emitName(out, name);
         fprintf(out, "Count;\n");
     } else if (array) {
-        fprintf(out, "%s ", kindTable[fi.kind].ctype);
+        emitCType(out, &fi);
+        fprintf(out, " ");
         emitName(out, name);
         fprintf(out, "[%ld]", fi.maxOccurs);
         if (fi.kind == CK_STRING) fprintf(out, "[%ld]", size);
@@ -195,7 +226,8 @@ static int emitMember(FILE* out, const String* typeName, const TreeTableEntry* e
         emitName(out, name);
         fprintf(out, "Count;\n");
     } else if (isOptionalScalar(&fi)) {
-        fprintf(out, "%s ", kindTable[fi.kind].optName);
+        emitOptionalType(out, &fi);
+        fprintf(out, " ");
         emitName(out, name);
         fprintf(out, ";\n");
     } else if (fi.kind == CK_STRING) {
@@ -203,7 +235,8 @@ static int emitMember(FILE* out, const String* typeName, const TreeTableEntry* e
         emitName(out, name);
         fprintf(out, "[%ld];%s\n", size, optionalString ? "  /* empty = not present */" : "");
     } else {
-        fprintf(out, "%s ", kindTable[fi.kind].ctype);
+        emitCType(out, &fi);
+        fprintf(out, " ");
         emitName(out, name);
         fprintf(out, ";\n");
     }
@@ -236,6 +269,8 @@ typedef struct {
     FILE* out;
     const String* typeName;
     unsigned int optMask;    /* optional wrappers used (collect mode) */
+    const TreeTableEntry* enumType;  /* enum to look for in collect mode */
+    int enumOptional;        /* set when a member uses enumType as an optional */
 } MemberCtx;
 
 static void memberEmitFn(const TreeTableEntry* member, void* vctx)
@@ -260,7 +295,11 @@ static void memberCollectFn(const TreeTableEntry* member, void* vctx)
     MemberCtx* ctx = (MemberCtx*)vctx;
     FieldInfo fi;
     if (classifyField(member, &fi) && isOptionalScalar(&fi)) {
-        ctx->optMask |= 1u << fi.kind;
+        if (fi.kind == CK_ENUM) {
+            if (fi.enumType == ctx->enumType) ctx->enumOptional = 1;
+        } else {
+            ctx->optMask |= 1u << fi.kind;
+        }
     }
 }
 
@@ -268,7 +307,7 @@ static void memberCollectFn(const TreeTableEntry* member, void* vctx)
 void emitComplexType(FILE* out, const TreeTableEntry* ct)
 {
     const String* name = &ct->attributePointers[ATTRIBUTE_NAME];
-    MemberCtx ctx = {out, name, 0};
+    MemberCtx ctx = {out, name, 0, NULL, 0};
 
     if (!isFlatComplexType(ct)) {
         fprintf(stderr, "WARNING: %.*s: skipping complexType (only sequences and attributes supported)\n",
@@ -287,7 +326,7 @@ void emitComplexType(FILE* out, const TreeTableEntry* ct)
 /** Emits the Optional wrapper typedefs used by any struct, so they precede the structs */
 void emitOptionalWrappers(FILE* out, const TreeTable* tt, unsigned int count)
 {
-    MemberCtx ctx = {out, NULL, 0};
+    MemberCtx ctx = {out, NULL, 0, NULL, 0};
 
     for (unsigned int i = 0; i < count; i++) {
         for (Index j = 0; j < tt[i].count; j++) {
@@ -305,6 +344,70 @@ void emitOptionalWrappers(FILE* out, const TreeTable* tt, unsigned int count)
         if (ctx.optMask & (1u << k)) {
             fprintf(out, "typedef struct {\n    %s value;\n    bool exists;\n} %s;\n\n",
                     kindTable[k].ctype, kindTable[k].optName);
+        }
+    }
+}
+
+/** Returns non-zero if the entry is a named simpleType restricted by enumerations */
+static int isEnumType(const TreeTableEntry* e)
+{
+    const TreeTableEntry* r = e->child.entry;
+
+    if (e->element != ELEMENT_SIMPLE_TYPE || e->attributePointers[ATTRIBUTE_NAME].str == NULL) return 0;
+    if (r == NULL || r->element != ELEMENT_RESTRICTION) return 0;
+    for (const TreeTableEntry* f = r->child.entry; f != NULL; f = f->next) {
+        if (f->element == ELEMENT_ENUMERATION) return 1;
+    }
+    return 0;
+}
+
+/** Returns non-zero if any flat complexType has an optional member of the given enum type */
+static int enumUsedAsOptional(const TreeTable* tt, unsigned int count, const TreeTableEntry* en)
+{
+    MemberCtx ctx = {NULL, NULL, 0, en, 0};
+
+    for (unsigned int i = 0; i < count; i++) {
+        for (Index j = 0; j < tt[i].count; j++) {
+            const TreeTableEntry* e = &tt[i].tree[j];
+            if (e->element == ELEMENT_COMPLEX_TYPE && e->attributePointers[ATTRIBUTE_NAME].str != NULL &&
+                isFlatComplexType(e)) {
+                forEachMember(e, memberCollectFn, &ctx);
+            }
+        }
+    }
+    return ctx.enumOptional;
+}
+
+/** Emits a C enum for each named enumeration simpleType, so they precede the structs */
+void emitEnumTypes(FILE* out, const TreeTable* tt, unsigned int count)
+{
+    for (unsigned int i = 0; i < count; i++) {
+        for (Index j = 0; j < tt[i].count; j++) {
+            const TreeTableEntry* e = &tt[i].tree[j];
+            const String* name = &e->attributePointers[ATTRIBUTE_NAME];
+            const char* sep = "";
+
+            if (!isEnumType(e)) continue;
+
+            fprintf(out, "typedef enum {\n");
+            for (const TreeTableEntry* f = e->child.entry->child.entry; f != NULL; f = f->next) {
+                const String* value = &f->attributePointers[ATTRIBUTE_VALUE];
+                if (f->element != ELEMENT_ENUMERATION) continue;
+                fprintf(out, "%s    ", sep);
+                emitName(out, value);
+                sep = ",\n";
+            }
+            fprintf(out, "\n} ");
+            emitName(out, name);
+            fprintf(out, ";\n\n");
+
+            if (enumUsedAsOptional(tt, count, e)) {
+                fprintf(out, "typedef struct {\n    ");
+                emitName(out, name);
+                fprintf(out, " value;\n    bool exists;\n} Optional_");
+                emitName(out, name);
+                fprintf(out, ";\n\n");
+            }
         }
     }
 }

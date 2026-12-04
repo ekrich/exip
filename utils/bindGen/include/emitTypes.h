@@ -19,6 +19,9 @@
 #include "procTypes.h"
 #include "treeTableSchema.h"
 
+/** Emits a C enum (and its optional wrapper, if used) for each named enumeration simpleType */
+void emitEnumTypes(FILE* out, const TreeTable* tt, unsigned int count);
+
 /** Emits a struct for a global complexType made of a flat sequence plus attributes */
 void emitComplexType(FILE* out, const TreeTableEntry* ct);
 
