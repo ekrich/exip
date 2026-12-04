@@ -7,19 +7,19 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\utils\schemaGen\createGrammars.c">
+    <ClCompile Include="..\..\utils\schemaGen\src\createGrammars.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\utils\schemaGen\output\dynOutputUtils.c">
+    <ClCompile Include="..\..\utils\schemaGen\src\dynOutputUtils.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\utils\schemaGen\output\exipOutputUtils.c">
+    <ClCompile Include="..\..\utils\schemaGen\src\exipOutputUtils.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\utils\schemaGen\output\staticOutputUtils.c">
+    <ClCompile Include="..\..\utils\schemaGen\src\staticOutputUtils.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\utils\schemaGen\output\textOutputUtils.c">
+    <ClCompile Include="..\..\utils\schemaGen\src\textOutputUtils.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\utils\schemaGen\exipg.c">
