@@ -1,20 +1,25 @@
-# Default: git decides text vs binary; text is stored as LF in the repository
-* text=auto
+# Line endings are enforced by git, whatever the developer's editor or git config does.
 
-# Windows files must stay CRLF on every platform
+# Everything is text and is LF in git and on disk, on every platform
+* text eol=lf
+
+# Windows files are CRLF on disk, on every platform
 *.sln          text eol=crlf
 *.slnLaunch    text eol=crlf
 *.vcxproj      text eol=crlf
 *.filters      text eol=crlf
 *.bat          text eol=crlf
+*.cmd          text eol=crlf
 
-# Unix files must stay LF on every platform
-*.sh           text eol=lf
-Makefile       text eol=lf
-
-# Binary files: never convert (EXI data is binary)
+# Binary files are never touched
 *.exi          binary
-*.zip          binary
+*.exs          binary
+*.bitPacked    binary
+*.pdf          binary
 *.png          binary
 *.jpg          binary
-*.pdf          binary
+*.jpeg         binary
+*.gif          binary
+*.ico          binary
+*.odg          binary
+*.zip          binary
