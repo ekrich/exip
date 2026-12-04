@@ -27,7 +27,9 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <time.h>
+#include "procTypes.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -255,6 +257,17 @@ MultipleXSDsTest create_test_data(TypesTest typesTest);
  * @param[in,out] data Pointer to structure to clean up
  */
 void destroy_multiple_xsds_test(MultipleXSDsTest* data);
+
+/**
+ * @brief Encode a MultipleXSDsTest as an EXI stream
+ *
+ * @param[in] testData Data to encode
+ * @param[in] schemaPtr Schema for schema-informed encoding, or NULL for schema-less
+ * @param[in] outfile Output stream handed to the outputStream callback
+ * @param[in] outputStream Callback that writes the encoded bytes to outfile
+ * @return EXIP_OK on success, otherwise an EXIP error code
+ */
+errorCode encode(MultipleXSDsTest* testData, EXIPSchema* schemaPtr, FILE *outfile, size_t (*outputStream)(void* buf, size_t size, void* stream));
 
 #ifdef __cplusplus
 }

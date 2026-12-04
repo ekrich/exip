@@ -13,7 +13,6 @@
  * @author Rumen Kyusakov
  */
 
-#include "encodeTestEXI.h"
 #include "exipe_data.h"
 #include "grammarGenerator.h"
 #include "schemaLoader.h"
