@@ -20,6 +20,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\utils\bindGen\exipb.c" />
+    <ClCompile Include="..\..\utils\bindGen\src\bindUtil.c" />
+    <ClCompile Include="..\..\utils\bindGen\src\emitNames.c" />
+    <ClCompile Include="..\..\utils\bindGen\src\emitTypes.c" />
     <ClCompile Include="..\..\utils\schemaLoader.c" />
   </ItemGroup>
   <ItemGroup>
