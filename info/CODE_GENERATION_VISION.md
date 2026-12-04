@@ -1800,7 +1800,7 @@ int main() {
 - **Use helper functions:** `encodeInt()`, `encodeBool()`, `encodeFloat()`, `encodeString()` that auto-switch between schema-informed/schema-less modes
 - **Helpers are reusable:** Generate helpers in utils for use in both generated AND hand-written code
 - **Naming:** Use lowercase type name for parameter (e.g., `Person* person`, `Address* address`)
-- **Reference:** See `examples/simpleEncoding/encodeTestEXI.c` for the pattern
+- **Reference:** See `encode()` in `examples/simpleEncoding/exipe_data.c` for the pattern
 
 ### Phase 4: Decode Code Generator (Decoding: EXI → struct)
 - Generate `decode_<typename>(Parser*, Type* type)` - function name includes type, lowercase param name
@@ -2162,9 +2162,8 @@ These would return **EXIP `String` types**, not C strings. Generated code curren
 The EXIP repository already contains a **working prototype** that demonstrates the target code generation approach:
 
 **Location:** `examples/simpleEncoding/`
-- **[exipe_data.h](../examples/simpleEncoding/exipe_data.h)** - Clean C struct definitions
-- **[exipe_data.c](../examples/simpleEncoding/exipe_data.c)** - Constructor functions
-- **[encodeTestEXI.c](../examples/simpleEncoding/encodeTestEXI.c)** - Manual encoding (what `exipb` would generate)
+- **[exipe_data.h](../examples/simpleEncoding/exipe_data.h)** - Clean C struct definitions and the `encode` prototype
+- **[exipe_data.c](../examples/simpleEncoding/exipe_data.c)** - Constructor functions, name constants and `encode` (manual encoding, what `exipb` would generate)
 
 **Schemas:** Based on `exipe-test.xsd`, `exipe-test-nested.xsd`, `exipe-test-types.xsd`
 
@@ -2232,7 +2231,7 @@ MultipleXSDsTest create_test_data(TypesTest typesTest) {
 }
 ```
 
-**encodeTestEXI.c shows manual encoding (283 lines):**
+**`encode()` in exipe_data.c shows manual encoding (about 230 lines):**
 ```c
 errorCode encode(MultipleXSDsTest* testData, EXIPSchema* schemaPtr, FILE *outfile, ...) {
     // Manual EXIP serialization calls (what exipb would auto-generate)
@@ -2357,7 +2356,7 @@ errorCode encode_Person(EXIStream* strm, const Person* person) {
 
 **4. Auto-Generated Encode/Decode (NEW)**
 
-The prototype's `encodeTestEXI.c` contains 283 lines of **manual** `serialize.*()` calls. The vision automates this:
+The prototype's `encode()` in `exipe_data.c` is about 230 lines of **manual** `serialize.*()` calls. The vision automates this:
 
 - **Prototype:** Hand-write every `serialize.startElement()`, `serialize.attribute()`, etc.
 - **Vision:** `exipb` generates all encoding/decoding functions from schema
@@ -2368,7 +2367,7 @@ When implementing `exipb`:
 
 1. **Start with struct generation** - `exipe_data.h` shows the target layout
 2. **Add constructors** - `exipe_data.c` shows the pattern
-3. **Generate encode functions** - Automate what `encodeTestEXI.c` does manually
+3. **Generate encode functions** - Automate what `encode()` in `exipe_data.c` does manually
 4. **Add decode functions** - Mirror encode pattern but use `parse.*()` API
 5. **Add validation** - New feature not in prototype
 
