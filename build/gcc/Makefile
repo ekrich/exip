@@ -93,6 +93,7 @@ VPATH += $(PROJECT_ROOT)/examples/simpleDecoding
 VPATH += $(PROJECT_ROOT)/examples/simpleEncoding
 VPATH += $(PROJECT_ROOT)/utils
 VPATH += $(PROJECT_ROOT)/utils/bindGen
+VPATH += $(PROJECT_ROOT)/utils/bindGen/src
 VPATH += $(PROJECT_ROOT)/utils/schemaGen
 VPATH += $(PROJECT_ROOT)/utils/schemaGen/src
 VPATH += $(PROJECT_ROOT)/tests
@@ -127,6 +128,7 @@ EXIPG_UTIL_SRC += $(notdir $(wildcard $(PROJECT_ROOT)/utils/schemaGen/src/*.c))
 
 EXIPB_UTIL_SRC = $(notdir $(wildcard $(PROJECT_ROOT)/utils/*.c))
 EXIPB_UTIL_SRC += $(notdir $(wildcard $(PROJECT_ROOT)/utils/bindGen/*.c))
+EXIPB_UTIL_SRC += $(notdir $(wildcard $(PROJECT_ROOT)/utils/bindGen/src/*.c))
 
 # Source files for the examples
 EXIPE_EXAMPLE_SRC = $(notdir $(wildcard $(PROJECT_ROOT)/examples/simpleEncoding/*.c))
@@ -166,6 +168,7 @@ INCDIRS += -I$(PROJECT_ROOT)/examples/simpleDecoding
 INCDIRS += -I$(PROJECT_ROOT)/tests
 INCDIRS += -I$(PROJECT_ROOT)/utils
 INCDIRS += -I$(PROJECT_ROOT)/utils/schemaGen/include
+INCDIRS += -I$(PROJECT_ROOT)/utils/bindGen/include
 
 LDFLAGS += -L$(LIB_BIN_DIR) $(ADDITIONAL_LDFLAGS)
 
