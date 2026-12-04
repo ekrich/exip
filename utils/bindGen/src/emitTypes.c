@@ -52,10 +52,13 @@ static const struct {
 
 typedef struct {
     CKind kind;
-    long maxLen;     /* string length facet, -1 if none */
-    long minOcc;
-    long maxOcc;     /* -1 means unbounded */
+    long maxLength;     /* -1 if there is no length facet */
+    long minOccurs;     /* default 1; 0 means optional */
+    long maxOccurs;     /* default 1; -1 means unbounded */
 } FieldInfo;
+
+/** Values used when the schema does not specify them (XSD defaults) */
+static const FieldInfo fieldDefaults = { CK_NONE, -1, 1, 1 };
 
 static CKind kindFromXsd(const String* xsdType)
 {
@@ -79,13 +82,18 @@ static long parseCount(const String* s)
     return v;
 }
 
-/** Reads minOccurs/maxOccurs; absent means 1, "unbounded" means -1 */
-static long occurs(const String* s)
+/** Sets *value from a minOccurs/maxOccurs attribute if it is present, "unbounded" means -1 */
+static void readOccurs(const String* attr, long* value)
 {
-    if (s->str == NULL) return 1;
-    if (strIs(s, "unbounded")) return -1;
-    long v = parseCount(s);
-    return (v < 0) ? 1 : v;
+    long v;
+
+    if (attr->str == NULL) return;   /* absent: keep the default */
+    if (strIs(attr, "unbounded")) {
+        *value = -1;
+        return;
+    }
+    v = parseCount(attr);
+    if (v >= 0) *value = v;
 }
 
 /** Resolves a simpleType entry to a C kind and string length facet */
@@ -102,7 +110,7 @@ static void resolveSimpleType(const TreeTableEntry* st, FieldInfo* fi, int depth
         }
         if (f->element == ELEMENT_MAX_LENGTH || f->element == ELEMENT_LENGTH) {
             long v = parseCount(&f->attributePointers[ATTRIBUTE_VALUE]);
-            if (v >= 0 && fi->maxLen < 0) fi->maxLen = v;
+            if (v >= 0 && fi->maxLength < 0) fi->maxLength = v;
         }
     }
     fi->kind = kindFromXsd(&r->attributePointers[ATTRIBUTE_BASE]);
@@ -117,18 +125,17 @@ static int classifyField(const TreeTableEntry* e, FieldInfo* fi)
 {
     const TreeTableEntry* link = e->child.entry;
 
-    fi->kind = CK_NONE;
-    fi->maxLen = -1;
+    *fi = fieldDefaults;
     if ((e->element != ELEMENT_ELEMENT && e->element != ELEMENT_ATTRIBUTE) ||
         e->attributePointers[ATTRIBUTE_NAME].str == NULL) {
         return 0;
     }
     if (e->element == ELEMENT_ATTRIBUTE) {
-        fi->minOcc = strIs(&e->attributePointers[ATTRIBUTE_USE], "required") ? 1 : 0;
-        fi->maxOcc = 1;
+        /* an attribute is optional unless use="required" */
+        fi->minOccurs = strIs(&e->attributePointers[ATTRIBUTE_USE], "required") ? 1 : 0;
     } else {
-        fi->minOcc = occurs(&e->attributePointers[ATTRIBUTE_MIN_OCCURS]);
-        fi->maxOcc = occurs(&e->attributePointers[ATTRIBUTE_MAX_OCCURS]);
+        readOccurs(&e->attributePointers[ATTRIBUTE_MIN_OCCURS], &fi->minOccurs);
+        readOccurs(&e->attributePointers[ATTRIBUTE_MAX_OCCURS], &fi->maxOccurs);
     }
 
     if (link != NULL && link->element == ELEMENT_SIMPLE_TYPE) {
@@ -141,7 +148,7 @@ static int classifyField(const TreeTableEntry* e, FieldInfo* fi)
 
 static int isOptionalScalar(const FieldInfo* fi)
 {
-    return fi->minOcc == 0 && fi->maxOcc == 1 && fi->kind != CK_STRING;
+    return fi->minOccurs == 0 && fi->maxOccurs == 1 && fi->kind != CK_STRING;
 }
 
 static void emitIndent(FILE* out) { fprintf(out, "    "); }
@@ -156,12 +163,12 @@ static int emitMember(FILE* out, const String* typeName, const TreeTableEntry* e
 
     if (!classifyField(e, &fi)) return 0;
 
-    unbounded = (fi.maxOcc < 0);
-    array = (fi.maxOcc != 1);
-    optionalString = (fi.kind == CK_STRING && fi.minOcc == 0 && !array);
-    size = (fi.maxLen >= 0) ? fi.maxLen + 1 : EXIPB_DEFAULT_STRING_SIZE;
+    unbounded = (fi.maxOccurs < 0);
+    array = (fi.maxOccurs != 1);
+    optionalString = (fi.kind == CK_STRING && fi.minOccurs == 0 && !array);
+    size = (fi.maxLength >= 0) ? fi.maxLength + 1 : EXIPB_DEFAULT_STRING_SIZE;
 
-    if (fi.kind == CK_STRING && fi.maxLen < 0) {
+    if (fi.kind == CK_STRING && fi.maxLength < 0) {
         fprintf(stderr, "WARNING: %.*s.%.*s: no maxLength, defaulting to %d\n",
                 (int)typeName->length, typeName->str, (int)name->length, name->str,
                 EXIPB_DEFAULT_STRING_SIZE - 1);
@@ -180,7 +187,7 @@ static int emitMember(FILE* out, const String* typeName, const TreeTableEntry* e
     } else if (array) {
         fprintf(out, "%s ", kindTable[fi.kind].ctype);
         emitName(out, name);
-        fprintf(out, "[%ld]", fi.maxOcc);
+        fprintf(out, "[%ld]", fi.maxOccurs);
         if (fi.kind == CK_STRING) fprintf(out, "[%ld]", size);
         fprintf(out, ";\n");
         emitIndent(out);
