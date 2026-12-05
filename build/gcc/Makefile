@@ -2,7 +2,7 @@
 #|                EXIP - Embeddable EXI Processor in C                |
 #|--------------------------------------------------------------------|
 #|          This work is licensed under BSD 3-Clause License          |
-#|  The full license terms and conditions are located in LICENSE.txt  |
+#|  The full license terms and conditions, located in LICENSE-bsd.txt |
 #\===================================================================*/
 #
 #/**

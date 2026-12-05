@@ -1,8 +1,8 @@
 /*==================================================================*\
 |                EXIP - Embeddable EXI Processor in C                |
 |--------------------------------------------------------------------|
-|          Copyright (c) 2026 ekrich.org                             |
-|          Licensed under the Apache License, Version 2.0            |
+|          This work is licensed under Apache License 2.0            |
+|  The full license terms and conditions, located in LICENSE.txt     |
 \===================================================================*/
 
 /**
