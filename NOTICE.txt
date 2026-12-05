@@ -1,0 +1,11 @@
+EXIP - Embeddable EXI Processor in C
+
+Copyright (c) 2010 - 2014, Rumen Kyusakov, EISLAB, Luleå University of Technology.
+The original work is licensed under the BSD 3-Clause License
+(see LICENSE-bsd.txt).
+
+Copyright (c) 2024 - 2027, ekrich.org
+Current work is licensed under the Apache License, Version 2.0 (see LICENSE.txt).
+
+Contributions are accepted under the same license (see LICENSE.txt, section 5),
+and contributors are listed in the git history of this repository.
