@@ -29,7 +29,7 @@
 typedef enum {
     CK_NONE = -1,
     CK_INT32, CK_INT64, CK_INT16, CK_INT8, CK_UINT32,
-    CK_BOOL, CK_FLOAT, CK_DOUBLE, CK_STRING,
+    CK_BOOL, CK_FLOAT, CK_DOUBLE, CK_DATETIME, CK_STRING,
     CK_COUNT,       /* number of kinds in kindTable */
     CK_ENUM         /* named enumeration, not in kindTable (see FieldInfo.enumType) */
 } CKind;
@@ -47,6 +47,7 @@ static const struct {
     [CK_BOOL]   = {"boolean",      "bool",     "OptionalBool"},
     [CK_FLOAT]  = {"float",        "float",    "OptionalFloat"},
     [CK_DOUBLE] = {"double",       "double",   "OptionalDouble"},
+    [CK_DATETIME] = {"dateTime",   "DateTime", "OptionalDateTime"},
     [CK_STRING] = {"string",       "char",     NULL}
 };
 
@@ -267,6 +268,7 @@ static void forEachMember(const TreeTableEntry* ct,
 typedef struct {
     FILE* out;
     const String* typeName;
+    unsigned int usedMask;   /* kinds used by any member (collect mode) */
     unsigned int optMask;    /* optional wrappers used (collect mode) */
     const TreeTableEntry* enumType;  /* enum to look for in collect mode */
     int enumOptional;        /* set when a member uses enumType as an optional */
@@ -293,7 +295,10 @@ static void memberCollectFn(const TreeTableEntry* member, void* vctx)
 {
     MemberCtx* ctx = (MemberCtx*)vctx;
     FieldInfo fi;
-    if (classifyField(member, &fi) && isOptionalScalar(&fi)) {
+    if (!classifyField(member, &fi)) return;
+
+    if (fi.kind != CK_ENUM) ctx->usedMask |= 1u << fi.kind;
+    if (isOptionalScalar(&fi)) {
         if (fi.kind == CK_ENUM) {
             if (fi.enumType == ctx->enumType) ctx->enumOptional = 1;
         } else {
@@ -302,11 +307,25 @@ static void memberCollectFn(const TreeTableEntry* member, void* vctx)
     }
 }
 
+/** Runs memberCollectFn over every member of every flat named complexType */
+static void collectMembers(const TreeTable* tt, unsigned int count, MemberCtx* ctx)
+{
+    for (unsigned int i = 0; i < count; i++) {
+        for (Index j = 0; j < tt[i].count; j++) {
+            const TreeTableEntry* e = &tt[i].tree[j];
+            if (e->element == ELEMENT_COMPLEX_TYPE && e->attributePointers[ATTRIBUTE_NAME].str != NULL &&
+                isFlatComplexType(e)) {
+                forEachMember(e, memberCollectFn, ctx);
+            }
+        }
+    }
+}
+
 /** Emits a struct for a global complexType made of a flat sequence plus attributes */
 void emitComplexType(FILE* out, const TreeTableEntry* ct)
 {
     const String* name = &ct->attributePointers[ATTRIBUTE_NAME];
-    MemberCtx ctx = {out, name, 0, NULL, 0};
+    MemberCtx ctx = {.out = out, .typeName = name};
 
     if (!isFlatComplexType(ct)) {
         fprintf(stderr, "WARNING: %.*s: skipping complexType (only sequences and attributes supported)\n",
@@ -322,20 +341,37 @@ void emitComplexType(FILE* out, const TreeTableEntry* ct)
     fprintf(out, ";\n\n");
 }
 
+/** Emits the DateTime type when any struct uses xs:dateTime, so it precedes the wrappers and structs */
+void emitDateTimeType(FILE* out, const TreeTable* tt, unsigned int count)
+{
+    MemberCtx ctx = {.out = out};
+
+    collectMembers(tt, count, &ctx);
+    if (!(ctx.usedMask & (1u << CK_DATETIME))) return;
+
+    fprintf(out,
+        "/* xs:dateTime: a C struct tm plus fractional seconds and time zone */\n"
+        "typedef struct {\n"
+        "    struct tm dateTime;      /* year since 1900, month 0-11, day, hour, min, sec */\n"
+        "    uint32_t fSecs;          /* fractional seconds value */\n"
+        "    int8_t fSecsOffset;      /* fSecs is scaled by 10^-fSecsOffset (3 = ms, 6 = us, 9 = ns) */\n"
+        "    int16_t TimeZone;        /* TZHours * 64 + TZMinutes */\n"
+        "    uint8_t presenceMask;    /* TZONE_PRESENCE and/or FRACT_PRESENCE */\n"
+        "} DateTime;\n\n"
+        "#ifndef TZONE_PRESENCE\n"
+        "#define TZONE_PRESENCE 0x01\n"
+        "#endif\n"
+        "#ifndef FRACT_PRESENCE\n"
+        "#define FRACT_PRESENCE 0x02\n"
+        "#endif\n\n");
+}
+
 /** Emits the Optional wrapper typedefs used by any struct, so they precede the structs */
 void emitOptionalWrappers(FILE* out, const TreeTable* tt, unsigned int count)
 {
-    MemberCtx ctx = {out, NULL, 0, NULL, 0};
+    MemberCtx ctx = {.out = out};
 
-    for (unsigned int i = 0; i < count; i++) {
-        for (Index j = 0; j < tt[i].count; j++) {
-            const TreeTableEntry* e = &tt[i].tree[j];
-            if (e->element == ELEMENT_COMPLEX_TYPE && e->attributePointers[ATTRIBUTE_NAME].str != NULL &&
-                isFlatComplexType(e)) {
-                forEachMember(e, memberCollectFn, &ctx);
-            }
-        }
-    }
+    collectMembers(tt, count, &ctx);
     if (ctx.optMask == 0) return;
 
     fprintf(out, "/* Wrappers for optional values (strings use an empty string instead) */\n");
@@ -363,17 +399,9 @@ static int isEnumType(const TreeTableEntry* e)
 /** Returns non-zero if any flat complexType has an optional member of the given enum type */
 static int enumUsedAsOptional(const TreeTable* tt, unsigned int count, const TreeTableEntry* en)
 {
-    MemberCtx ctx = {NULL, NULL, 0, en, 0};
+    MemberCtx ctx = {.enumType = en};
 
-    for (unsigned int i = 0; i < count; i++) {
-        for (Index j = 0; j < tt[i].count; j++) {
-            const TreeTableEntry* e = &tt[i].tree[j];
-            if (e->element == ELEMENT_COMPLEX_TYPE && e->attributePointers[ATTRIBUTE_NAME].str != NULL &&
-                isFlatComplexType(e)) {
-                forEachMember(e, memberCollectFn, &ctx);
-            }
-        }
-    }
+    collectMembers(tt, count, &ctx);
     return ctx.enumOptional;
 }
 

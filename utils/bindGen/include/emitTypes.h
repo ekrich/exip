@@ -24,6 +24,9 @@ void emitEnumTypes(FILE* out, const TreeTable* tt, unsigned int count);
 /** Emits a struct for a global complexType made of a flat sequence plus attributes */
 void emitComplexType(FILE* out, const TreeTableEntry* ct);
 
+/** Emits the DateTime type when any struct uses xs:dateTime, so it precedes the wrappers and structs */
+void emitDateTimeType(FILE* out, const TreeTable* tt, unsigned int count);
+
 /** Emits the Optional wrapper typedefs used by any struct, so they precede the structs */
 void emitOptionalWrappers(FILE* out, const TreeTable* tt, unsigned int count);
 

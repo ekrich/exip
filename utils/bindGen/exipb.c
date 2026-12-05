@@ -153,9 +153,10 @@ static errorCode emitBindings(FILE* out, const TreeTable* tt, unsigned int count
 {
     errorCode tmp_err_code = EXIP_OK;
 
-    fprintf(out, "#include <stddef.h>\n#include <stdint.h>\n#include <stdbool.h>\n\n");
+    fprintf(out, "#include <stddef.h>\n#include <stdint.h>\n#include <stdbool.h>\n#include <time.h>\n\n");
     emitNamespaceConsts(out, tt, count);
     TRY(emitNameConsts(out, tt, count));
+    emitDateTimeType(out, tt, count);
     emitOptionalWrappers(out, tt, count);
     emitEnumTypes(out, tt, count);
     for (unsigned int i = 0; i < count; i++) {
