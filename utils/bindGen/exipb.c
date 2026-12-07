@@ -22,6 +22,7 @@
 #include "stringManipulate.h"
 #include "errorHandle.h"
 #include "emitNames.h"
+#include "bindModel.h"
 #include "emitTypes.h"
 
 
@@ -152,22 +153,20 @@ static void printTreeEntry(TreeTableEntry* entry, int depth, const char* prefix)
 static errorCode emitBindings(FILE* out, const TreeTable* tt, unsigned int count)
 {
     errorCode tmp_err_code = EXIP_OK;
+    BindModel model;
 
+    TRY(bindModelBuild(&model, tt, count));
     fprintf(out, "#include <stddef.h>\n#include <stdint.h>\n#include <stdbool.h>\n#include <time.h>\n\n");
     emitNamespaceConsts(out, tt, count);
     TRY(emitNameConsts(out, tt, count));
-    emitDateTimeType(out, tt, count);
-    emitBinaryType(out, tt, count);
-    emitOptionalWrappers(out, tt, count);
-    emitEnumTypes(out, tt, count);
-    for (unsigned int i = 0; i < count; i++) {
-        for (Index j = 0; j < tt[i].count; j++) {
-            const TreeTableEntry* e = &tt[i].tree[j];
-            if (e->element == ELEMENT_COMPLEX_TYPE && e->attributePointers[ATTRIBUTE_NAME].str != NULL) {
-                emitComplexType(out, e);
-            }
-        }
+    emitDateTimeType(out, &model);
+    emitBinaryType(out, &model);
+    emitOptionalWrappers(out, &model);
+    emitEnumTypes(out, &model);
+    for (Index i = 0; i < model.typeCount; i++) {
+        emitComplexType(out, &model.types[i]);
     }
+    bindModelFree(&model);
     return EXIP_OK;
 }
 
