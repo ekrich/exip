@@ -27,6 +27,9 @@ void emitComplexType(FILE* out, const TreeTableEntry* ct);
 /** Emits the DateTime type when any struct uses xs:dateTime, so it precedes the wrappers and structs */
 void emitDateTimeType(FILE* out, const TreeTable* tt, unsigned int count);
 
+/** Emits the Binary type when any struct uses xs:base64Binary, so it precedes the structs */
+void emitBinaryType(FILE* out, const TreeTable* tt, unsigned int count);
+
 /** Emits the Optional wrapper typedefs used by any struct, so they precede the structs */
 void emitOptionalWrappers(FILE* out, const TreeTable* tt, unsigned int count);
 

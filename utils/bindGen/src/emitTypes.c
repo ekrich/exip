@@ -30,7 +30,8 @@ typedef enum {
     CK_NONE = -1,
     CK_INT32, CK_INT64, CK_INT16, CK_INT8, CK_UINT32,
     CK_BOOL, CK_FLOAT, CK_DOUBLE, CK_DATETIME, CK_STRING,
-    CK_COUNT,       /* number of kinds in kindTable */
+    CK_BINARY,
+    CK_COUNT,      /* number of kinds in kindTable */
     CK_ENUM         /* named enumeration, not in kindTable (see FieldInfo.enumType) */
 } CKind;
 
@@ -48,7 +49,8 @@ static const struct {
     [CK_FLOAT]  = {"float",        "float",    "OptionalFloat"},
     [CK_DOUBLE] = {"double",       "double",   "OptionalDouble"},
     [CK_DATETIME] = {"dateTime",   "DateTime", "OptionalDateTime"},
-    [CK_STRING] = {"string",       "char",     NULL}
+    [CK_STRING] = {"string",       "char",     NULL},
+    [CK_BINARY] = {"base64Binary", "Binary",   NULL}   /* value + len, value NULL = not present */
 };
 
 typedef struct {
@@ -156,7 +158,8 @@ static int classifyField(const TreeTableEntry* e, FieldInfo* fi)
 
 static int isOptionalScalar(const FieldInfo* fi)
 {
-    return fi->minOccurs == 0 && fi->maxOccurs == 1 && fi->kind != CK_STRING;
+    return fi->minOccurs == 0 && fi->maxOccurs == 1 &&
+           fi->kind != CK_STRING && fi->kind != CK_BINARY;
 }
 
 static void emitIndent(FILE* out) { fprintf(out, "    "); }
@@ -364,6 +367,22 @@ void emitDateTimeType(FILE* out, const TreeTable* tt, unsigned int count)
         "#ifndef FRACT_PRESENCE\n"
         "#define FRACT_PRESENCE 0x02\n"
         "#endif\n\n");
+}
+
+/** Emits the Binary type when any struct uses xs:base64Binary, so it precedes the structs */
+void emitBinaryType(FILE* out, const TreeTable* tt, unsigned int count)
+{
+    MemberCtx ctx = {.out = out};
+
+    collectMembers(tt, count, &ctx);
+    if (!(ctx.usedMask & (1u << CK_BINARY))) return;
+
+    fprintf(out,
+        "/* xs:base64Binary: the decoded bytes (value is NULL when not present) */\n"
+        "typedef struct {\n"
+        "    uint8_t* value;\n"
+        "    size_t len;\n"
+        "} Binary;\n\n");
 }
 
 /** Emits the Optional wrapper typedefs used by any struct, so they precede the structs */

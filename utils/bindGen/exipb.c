@@ -157,6 +157,7 @@ static errorCode emitBindings(FILE* out, const TreeTable* tt, unsigned int count
     emitNamespaceConsts(out, tt, count);
     TRY(emitNameConsts(out, tt, count));
     emitDateTimeType(out, tt, count);
+    emitBinaryType(out, tt, count);
     emitOptionalWrappers(out, tt, count);
     emitEnumTypes(out, tt, count);
     for (unsigned int i = 0; i < count; i++) {
