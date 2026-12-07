@@ -1,0 +1,78 @@
+/*==================================================================*\
+|                EXIP - Embeddable EXI Processor in C                |
+|--------------------------------------------------------------------|
+|          This work is licensed under Apache License 2.0            |
+|  The full license terms and conditions, located in LICENSE.txt     |
+\===================================================================*/
+
+/**
+ * @file bindModel.h
+ * @brief Binding model: the XSD semantics of the schemas, independent of any target language
+ *
+ * The model sits between the TreeTable (the parsed schema) and the code emitters.
+ * It holds only what the schema says (names, namespaces, resolved types, occurrence,
+ * enumerations, length facets). Choices such as C types, wrappers and naming belong
+ * to the emitters.
+ */
+
+#ifndef BINDMODEL_H_
+#define BINDMODEL_H_
+
+#include "errorHandle.h"
+#include "procTypes.h"
+#include "treeTableSchema.h"
+
+/** The XSD value types the model can resolve for an element or attribute */
+typedef enum {
+    XSD_NONE = -1,           /* not resolved (not supported yet) */
+    XSD_INT, XSD_LONG, XSD_SHORT, XSD_BYTE, XSD_UNSIGNED_INT,
+    XSD_BOOLEAN, XSD_FLOAT, XSD_DOUBLE, XSD_DATETIME, XSD_STRING,
+    XSD_BASE64_BINARY,
+    XSD_BUILTIN_COUNT,       /* number of built-in kinds */
+    XSD_ENUM                 /* a named enumeration, see BindField.enumType */
+} XsdKind;
+
+/** A named simpleType restricted by enumeration facets */
+typedef struct {
+    String name;
+    String ns;                  /* target namespace of the schema defining it */
+    String* values;             /* the enumeration values, in schema order */
+    Index valueCount;
+    const TreeTableEntry* src;  /* the schema entry this was built from */
+} BindEnum;
+
+/** An element or attribute of a type */
+typedef struct {
+    String name;                /* name.str is NULL for a member that has no name (e.g. ref=) */
+    int isAttribute;            /* non-zero for an attribute, zero for an element */
+    long minOccurs;             /* XSD defaults applied; 0 means optional */
+    long maxOccurs;             /* XSD defaults applied; -1 means unbounded */
+    XsdKind kind;               /* XSD_NONE if the type is not supported yet */
+    long maxLength;             /* string length facet, -1 if there is none */
+    const BindEnum* enumType;   /* the enumeration when kind is XSD_ENUM */
+    String typeName;            /* the type= attribute as written (for diagnostics) */
+} BindField;
+
+/** A named global complexType */
+typedef struct {
+    String name;
+    String ns;                  /* target namespace of the schema defining it */
+    int supported;              /* zero if its content is more than a sequence plus attributes */
+    BindField* fields;          /* sequence elements first, then attributes */
+    Index fieldCount;
+} BindType;
+
+typedef struct {
+    BindEnum* enums;
+    Index enumCount;
+    BindType* types;
+    Index typeCount;
+} BindModel;
+
+/** Builds the model from the linked TreeTables. Release it with bindModelFree. */
+errorCode bindModelBuild(BindModel* model, const TreeTable* tt, unsigned int count);
+
+/** Releases everything allocated by bindModelBuild */
+void bindModelFree(BindModel* model);
+
+#endif /* BINDMODEL_H_ */

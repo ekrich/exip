@@ -7,7 +7,7 @@
 
 /**
  * @file emitTypes.h
- * @brief Emits C type declarations (structs and optional wrappers) from the TreeTable
+ * @brief Emits C type declarations (structs and optional wrappers) from the binding model
  */
 
 #ifndef EMITTYPES_H_
@@ -16,21 +16,21 @@
 #include <stdio.h>
 #include "errorHandle.h"
 #include "procTypes.h"
-#include "treeTableSchema.h"
+#include "bindModel.h"
 
 /** Emits a C enum (and its optional wrapper, if used) for each named enumeration simpleType */
-void emitEnumTypes(FILE* out, const TreeTable* tt, unsigned int count);
+void emitEnumTypes(FILE* out, const BindModel* model);
 
 /** Emits a struct for a global complexType made of a flat sequence plus attributes */
-void emitComplexType(FILE* out, const TreeTableEntry* ct);
+void emitComplexType(FILE* out, const BindType* t);
 
 /** Emits the DateTime type when any struct uses xs:dateTime, so it precedes the wrappers and structs */
-void emitDateTimeType(FILE* out, const TreeTable* tt, unsigned int count);
+void emitDateTimeType(FILE* out, const BindModel* model);
 
 /** Emits the Binary type when any struct uses xs:base64Binary, so it precedes the structs */
-void emitBinaryType(FILE* out, const TreeTable* tt, unsigned int count);
+void emitBinaryType(FILE* out, const BindModel* model);
 
 /** Emits the Optional wrapper typedefs used by any struct, so they precede the structs */
-void emitOptionalWrappers(FILE* out, const TreeTable* tt, unsigned int count);
+void emitOptionalWrappers(FILE* out, const BindModel* model);
 
 #endif /* EMITTYPES_H_ */
