@@ -91,6 +91,18 @@ errorCode decodeStringOnly(EXIStream* strm, Index str_length, String* string_val
 errorCode decodeBinary(EXIStream* strm, char** binary_val, Index* nbytes);
 
 /**
+ * @brief Checks a length read from the stream before memory is allocated for it.
+ * Every character and every byte takes at least one byte of the stream. Without
+ * readWriteToStream the input is only what is in the buffer, either the whole stream or,
+ * with pushEXIData, the part from the start of the current event, so a length larger than
+ * the buffer is invalid input.
+ * @param[in] strm EXI stream
+ * @param[in] len number of characters or bytes that follow
+ * @return EXIP_INVALID_EXI_INPUT when len cannot follow, EXIP_OK otherwise
+ */
+errorCode checkInputLength(EXIStream* strm, UnsignedInteger len);
+
+/**
  * @brief Decode EXI (signed) Integer type
  * Decode an arbitrary precision integer using a sign bit followed by a
  * sequence of octets. The most significant bit of the last octet is set to
