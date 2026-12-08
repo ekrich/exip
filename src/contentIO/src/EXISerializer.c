@@ -86,6 +86,7 @@ errorCode initStream(EXIStream* strm, BinaryBuffer buffer, EXIPSchema* schema)
 	strm->context.currAttr.lnId = LN_MAX;
 	strm->context.expectATData = false;
 	strm->context.isNilType = false;
+	strm->context.typeCast = false;
 	strm->context.attrTypeId = INDEX_MAX;
 	strm->gStack = NULL;
 	strm->valueTable.value = NULL;
@@ -948,6 +949,7 @@ errorCode qnameData(EXIStream* strm, QName qname)
 			QNameID currQNameID = strm->gStack->currQNameID;
 			popGrammar(&(strm->gStack));
 			TRY(pushGrammar(&(strm->gStack), currQNameID, newGrammar));
+			strm->context.typeCast = true;
 		}
 		else if(strm->gStack->grammar == NULL)
 			return EXIP_INCONSISTENT_PROC_STATE;

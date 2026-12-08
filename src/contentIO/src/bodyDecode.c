@@ -1504,6 +1504,7 @@ static errorCode decodeQNameValue(EXIStream* strm, ContentHandler* handler, Smal
 
 		*nonTermID_out = GR_START_TAG_CONTENT;
 		TRY(pushGrammar(&(strm->gStack), currQNameID, newGrammar));
+		strm->context.typeCast = true;
 	}
 
 	return EXIP_OK;

@@ -44,6 +44,7 @@ errorCode initParser(Parser* parser, BinaryBuffer buffer, void* app_data)
 	parser->strm.context.currAttr.uriId = 0;
 	parser->strm.context.expectATData = false;
 	parser->strm.context.isNilType = false;
+	parser->strm.context.typeCast = false;
 	parser->strm.context.attrTypeId = INDEX_MAX;
 	parser->strm.gStack = NULL;
 	parser->strm.valueTable.value = NULL;

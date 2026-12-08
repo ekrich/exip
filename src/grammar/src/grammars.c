@@ -345,7 +345,9 @@ unsigned int getBitsFirstPartCode(EXIStream* strm, Index prodCount, SmallIndex c
 		if(WITH_STRICT(strm->header.opts.enumOpt))
 		{
 			// Strict mode
-			if(strm->context.isNilType == false && currentRuleIndx == 0)
+			// EXI 1.0 section 8.5.4.4.2: AT(xsi:type) and AT(xsi:nil) are added to element grammars only,
+			// not to the type grammar selected by xsi:type
+			if(strm->context.isNilType == false && currentRuleIndx == 0 && !strm->context.typeCast)
 			{
 				if(IS_NILLABLE(strm->gStack->grammar->props) || HAS_NAMED_SUB_TYPE_OR_UNION(strm->gStack->grammar->props))
 					secondLevelExists = true;
@@ -358,6 +360,7 @@ unsigned int getBitsFirstPartCode(EXIStream* strm, Index prodCount, SmallIndex c
 		}
 	}
 
+	strm->context.typeCast = false;
 	return getBitsNumber(prodCount - 1 + secondLevelExists);
 }
 
