@@ -45,6 +45,7 @@ errorCode initParser(Parser* parser, BinaryBuffer buffer, void* app_data)
 	parser->strm.context.expectATData = false;
 	parser->strm.context.isNilType = false;
 	parser->strm.context.attrTypeId = INDEX_MAX;
+	parser->strm.context.ownSchema = false;
 	parser->strm.gStack = NULL;
 	parser->strm.valueTable.value = NULL;
 	parser->strm.valueTable.count = 0;
@@ -113,6 +114,7 @@ errorCode setSchema(Parser* parser, EXIPSchema* schema)
 		if(parser->strm.schema == NULL)
 			return EXIP_MEMORY_ALLOCATION_ERROR;
 
+		parser->strm.context.ownSchema = true;
 		TRY(initSchema(parser->strm.schema, INIT_SCHEMA_BUILD_IN_TYPES));
 
 		if(WITH_FRAGMENT(parser->strm.header.opts.enumOpt))
@@ -157,6 +159,7 @@ errorCode setSchema(Parser* parser, EXIPSchema* schema)
 		if(parser->strm.schema == NULL)
 			return EXIP_MEMORY_ALLOCATION_ERROR;
 
+		parser->strm.context.ownSchema = true;
 		TRY(initSchema(parser->strm.schema, INIT_SCHEMA_SCHEMA_LESS_MODE));
 
 		if(WITH_FRAGMENT(parser->strm.header.opts.enumOpt))

@@ -1290,6 +1290,83 @@ START_TEST (test_substitution_groups)
 }
 END_TEST
 
+/* A schema with only a simple-typed global element has no grammars beyond the built-in
+ * simple type grammars. Closing a stream must not free it: the same schema is used for
+ * several streams in a row. */
+START_TEST (test_simple_type_only_schema_reuse)
+{
+	EXIPSchema schema;
+	char* schemafname[1] = {"simpleTypeOnly/simple-type-only.xsd.exi"};
+	char buf[OUTPUT_BUFFER_SIZE];
+	char first[OUTPUT_BUFFER_SIZE];
+	Index firstSize = 0;
+	int i;
+
+	parseSchema(schemafname, 1, &schema);
+
+	for(i = 0; i < 3; i++)
+	{
+		EXIStream testStrm;
+		Parser testParser;
+		String uri;
+		String ln;
+		QName qname = {.uri = &uri, .localName = &ln, .prefix = NULL};
+		String chVal;
+		errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+		BinaryBuffer buffer;
+		EXITypeClass valueType;
+
+		buffer.buf = buf;
+		buffer.bufContent = 0;
+		buffer.bufLen = OUTPUT_BUFFER_SIZE;
+		buffer.ioStrm.readWriteToStream = NULL;
+		buffer.ioStrm.stream = NULL;
+
+		serialize.initHeader(&testStrm);
+		SET_STRICT(testStrm.header.opts.enumOpt);
+
+		tmp_err_code = serialize.initStream(&testStrm, buffer, &schema);
+		fail_unless (tmp_err_code == EXIP_OK, "stream %d: initStream returns an error code %d", i, tmp_err_code);
+		tmp_err_code += serialize.exiHeader(&testStrm);
+		tmp_err_code += serialize.startDocument(&testStrm);
+		tmp_err_code += asciiToString("urn:foo", &uri, &testStrm.memList, false);
+		tmp_err_code += asciiToString("A", &ln, &testStrm.memList, false);
+		tmp_err_code += serialize.startElement(&testStrm, qname, &valueType);
+		tmp_err_code += asciiToString("abc", &chVal, &testStrm.memList, false);
+		tmp_err_code += serialize.stringData(&testStrm, chVal);
+		tmp_err_code += serialize.endElement(&testStrm);
+		tmp_err_code += serialize.endDocument(&testStrm);
+		fail_unless (tmp_err_code == EXIP_OK, "stream %d: serialization ended with error code %d", i, tmp_err_code);
+		buffer.bufContent = testStrm.buffer.bufContent;
+		tmp_err_code = serialize.closeEXIStream(&testStrm);
+		fail_unless (tmp_err_code == EXIP_OK, "stream %d: closeEXIStream ended with error code %d", i, tmp_err_code);
+
+		if(i == 0)
+		{
+			firstSize = buffer.bufContent;
+			memcpy(first, buf, firstSize);
+		}
+		else
+			fail_unless (buffer.bufContent == firstSize && memcmp(first, buf, firstSize) == 0, "stream %d differs from the first one", i);
+
+		tmp_err_code = initParser(&testParser, buffer, NULL);
+		fail_unless (tmp_err_code == EXIP_OK, "stream %d: initParser returns an error code %d", i, tmp_err_code);
+		tmp_err_code = parseHeader(&testParser, true);
+		if(tmp_err_code == EXIP_OK)
+		{
+			SET_STRICT(testParser.strm.header.opts.enumOpt);
+			tmp_err_code = setSchema(&testParser, &schema);
+		}
+		while(tmp_err_code == EXIP_OK)
+			tmp_err_code = parseNext(&testParser);
+		destroyParser(&testParser);
+		fail_unless (tmp_err_code == EXIP_PARSING_COMPLETE, "stream %d: decoding returns %d", i, tmp_err_code);
+	}
+
+	destroySchema(&schema);
+}
+END_TEST
+
 errorCode encodeNonBlockingStreaming(EXIPSchema* schema, char* flushBuf, int buf_size, int *strmSize, unsigned char alignment);
 
 START_TEST (test_non_blocking_streaming)
@@ -2686,6 +2763,7 @@ Suite* exip_suite(void)
 		TCase *tc_Schema = tcase_create ("Schema-mode");
 		tcase_add_test (tc_Schema, test_large_doc_str_pattern);
 		tcase_add_test (tc_Schema, test_substitution_groups);
+		tcase_add_test (tc_Schema, test_simple_type_only_schema_reuse);
 		tcase_add_test (tc_Schema, test_non_blocking_streaming);
 		tcase_add_test (tc_Schema, test_non_blocking_streaming_bytealigned);
 		tcase_add_test (tc_Schema, test_various_senml);
