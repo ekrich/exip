@@ -1160,6 +1160,9 @@ struct StreamContext
 
 	/** Value type of the expected attribute */
 	Index attrTypeId;
+
+	/** true if the stream allocated its own schema (schema-less or built-in types only) and must free it */
+	bool ownSchema;
 };
 
 typedef struct StreamContext StreamContext;
