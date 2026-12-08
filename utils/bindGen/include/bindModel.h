@@ -53,11 +53,14 @@ typedef struct {
     String typeName;            /* the type= attribute as written (for diagnostics) */
 } BindField;
 
-/** A named global complexType */
+/** A global complexType, or a global element with an inline complexType (named after the element) */
 typedef struct {
     String name;
     String ns;                  /* target namespace of the schema defining it */
-    int supported;              /* zero if its content is more than a sequence plus attributes */
+    int supported;              /* zero if its content is more than a sequence plus attributes,
+                                   or a simple value plus attributes */
+    int hasValue;               /* non-zero for simpleContent: a text value plus attributes */
+    BindField value;            /* the value's type, when hasValue (name and occurrence unused) */
     BindField* fields;          /* sequence elements first, then attributes */
     Index fieldCount;
 } BindType;

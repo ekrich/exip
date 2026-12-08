@@ -89,7 +89,7 @@ static int isEnumType(const TreeTableEntry* e)
     return 0;
 }
 
-/** A complexType is supported if it is made only of a sequence and attributes */
+/** A complexType is flat if it is made only of a sequence and attributes */
 static int isFlatComplexType(const TreeTableEntry* ct)
 {
     for (const TreeTableEntry* c = ct->child.entry; c != NULL; c = c->next) {
@@ -98,9 +98,31 @@ static int isFlatComplexType(const TreeTableEntry* ct)
     return 1;
 }
 
-static int isNamedComplexType(const TreeTableEntry* e)
+/** Returns the extension of a complexType whose only content is a simpleContent extension, else NULL */
+static const TreeTableEntry* simpleContentExtension(const TreeTableEntry* ct)
 {
-    return e->element == ELEMENT_COMPLEX_TYPE && e->attributePointers[ATTRIBUTE_NAME].str != NULL;
+    const TreeTableEntry* sc = ct->child.entry;
+
+    if (sc == NULL || sc->element != ELEMENT_SIMPLE_CONTENT || sc->next != NULL) return NULL;
+    if (sc->child.entry == NULL || sc->child.entry->element != ELEMENT_EXTENSION) return NULL;
+    return sc->child.entry;
+}
+
+/** Finds the complexType a global entry defines and its name: a named complexType, or a
+ *  global element with an inline complexType. Returns 0 if the entry defines none. */
+static int typeSource(const TreeTableEntry* e, const TreeTableEntry** ct)
+{
+    if (e->element == ELEMENT_COMPLEX_TYPE && e->attributePointers[ATTRIBUTE_NAME].str != NULL) {
+        *ct = e;
+        return 1;
+    }
+    if (e->element == ELEMENT_ELEMENT && e->attributePointers[ATTRIBUTE_NAME].str != NULL &&
+        e->child.entry != NULL && e->child.entry->element == ELEMENT_COMPLEX_TYPE &&
+        e->child.entry->attributePointers[ATTRIBUTE_NAME].str == NULL) {
+        *ct = e->child.entry;
+        return 1;
+    }
+    return 0;
 }
 
 static const BindEnum* findEnum(const BindModel* model, const TreeTableEntry* src)
@@ -165,10 +187,19 @@ static void buildField(const BindModel* model, const TreeTableEntry* e, BindFiel
     }
 }
 
-/** Calls fn on each member (sequence elements, then attributes) of a flat complexType */
+/** Calls fn on each member of a supported complexType: for a flat type the sequence elements
+ *  then the attributes, for simpleContent the extension's attributes */
 static void forEachMember(const TreeTableEntry* ct,
                           void (*fn)(const TreeTableEntry* member, void* ctx), void* ctx)
 {
+    const TreeTableEntry* ext = simpleContentExtension(ct);
+
+    if (ext != NULL) {
+        for (const TreeTableEntry* a = ext->child.entry; a != NULL; a = a->next) {
+            if (a->element == ELEMENT_ATTRIBUTE) fn(a, ctx);
+        }
+        return;
+    }
     for (const TreeTableEntry* c = ct->child.entry; c != NULL; c = c->next) {
         if (c->element == ELEMENT_SEQUENCE) {
             for (const TreeTableEntry* e = c->child.entry; e != NULL; e = e->next) fn(e, ctx);
@@ -230,13 +261,26 @@ static errorCode buildEnums(BindModel* model, const TreeTable* tt, unsigned int 
     return EXIP_OK;
 }
 
+/** Fills the value field of a simpleContent type from its extension's base */
+static void buildValue(const BindModel* model, const TreeTableEntry* ext, BindField* f)
+{
+    *f = fieldDefaults;
+    f->typeName = ext->attributePointers[ATTRIBUTE_BASE];
+    f->kind = kindFromXsd(&f->typeName);
+    if (f->kind == XSD_NONE && ext->supertype.entry != NULL &&
+        ext->supertype.entry->element == ELEMENT_SIMPLE_TYPE) {
+        resolveSimpleType(model, ext->supertype.entry, f, 0);
+    }
+}
+
 static errorCode buildTypes(BindModel* model, const TreeTable* tt, unsigned int count)
 {
     Index n = 0;
+    const TreeTableEntry* ct;
 
     for (unsigned int i = 0; i < count; i++) {
         for (Index j = 0; j < tt[i].count; j++) {
-            if (isNamedComplexType(&tt[i].tree[j])) n++;
+            if (typeSource(&tt[i].tree[j], &ct)) n++;
         }
     }
     if (n == 0) return EXIP_OK;
@@ -246,23 +290,31 @@ static errorCode buildTypes(BindModel* model, const TreeTable* tt, unsigned int 
     for (unsigned int i = 0; i < count; i++) {
         for (Index j = 0; j < tt[i].count; j++) {
             const TreeTableEntry* e = &tt[i].tree[j];
+            const TreeTableEntry* ext;
             BindType* t;
             FieldCtx ctx = {.model = model};
 
-            if (!isNamedComplexType(e)) continue;
+            if (!typeSource(e, &ct)) continue;
             t = &model->types[model->typeCount++];
             t->name = e->attributePointers[ATTRIBUTE_NAME];
             t->ns = tt[i].globalDefs.targetNs;
-            t->supported = isFlatComplexType(e);
+            ext = simpleContentExtension(ct);
+            if (ext != NULL) {
+                t->supported = 1;
+                t->hasValue = 1;
+                buildValue(model, ext, &t->value);
+            } else {
+                t->supported = isFlatComplexType(ct);
+            }
             if (!t->supported) continue;
 
-            forEachMember(e, fieldFn, &ctx);     /* count */
+            forEachMember(ct, fieldFn, &ctx);     /* count */
             if (ctx.n == 0) continue;
             t->fields = (BindField*)calloc(ctx.n, sizeof(BindField));
             if (t->fields == NULL) return EXIP_MEMORY_ALLOCATION_ERROR;
             ctx.fields = t->fields;
             ctx.n = 0;
-            forEachMember(e, fieldFn, &ctx);     /* fill */
+            forEachMember(ct, fieldFn, &ctx);     /* fill */
             t->fieldCount = ctx.n;
         }
     }

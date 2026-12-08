@@ -18,10 +18,6 @@
 #include "emitTypes.h"
 #include "bindUtil.h"
 
-#ifndef EXIPB_DEFAULT_STRING_SIZE
-#define EXIPB_DEFAULT_STRING_SIZE 256
-#endif
-
 /* ---- C types for the model's value kinds ---------------------------- */
 
 static const struct {
@@ -70,7 +66,7 @@ static void emitOptionalType(FILE* out, const BindField* f)
 /** Emits one struct member */
 static void emitMember(FILE* out, const BindType* t, const BindField* f)
 {
-    int unbounded, array, optionalString;
+    int unbounded, array, pointerString;
     long size;
 
     if (f->kind == XSD_NONE) {
@@ -87,13 +83,12 @@ static void emitMember(FILE* out, const BindType* t, const BindField* f)
 
     unbounded = (f->maxOccurs < 0);
     array = (f->maxOccurs != 1);
-    optionalString = (f->kind == XSD_STRING && f->minOccurs == 0 && !array);
-    size = (f->maxLength >= 0) ? f->maxLength + 1 : EXIPB_DEFAULT_STRING_SIZE;
+    pointerString = (f->kind == XSD_STRING && f->maxLength < 0);   /* no limit: a char* */
+    size = f->maxLength + 1;
 
-    if (f->kind == XSD_STRING && f->maxLength < 0) {
-        fprintf(stderr, "WARNING: %.*s.%.*s: no maxLength, defaulting to %d\n",
-                (int)t->name.length, t->name.str, (int)f->name.length, f->name.str,
-                EXIPB_DEFAULT_STRING_SIZE - 1);
+    if (pointerString) {
+        fprintf(stderr, "WARNING: %.*s.%.*s: no maxLength, using char* (no size limit)\n",
+                (int)t->name.length, t->name.str, (int)f->name.length, f->name.str);
     }
 
     emitIndent(out);
@@ -112,10 +107,10 @@ static void emitMember(FILE* out, const BindType* t, const BindField* f)
         fprintf(out, "Count;\n");
     } else if (array) {
         emitCType(out, f);
-        fprintf(out, " ");
+        fprintf(out, "%s", pointerString ? "* " : " ");
         emitName(out, &f->name);
         fprintf(out, "[%ld]", f->maxOccurs);
-        if (f->kind == XSD_STRING) fprintf(out, "[%ld]", size);
+        if (f->kind == XSD_STRING && !pointerString) fprintf(out, "[%ld]", size);
         fprintf(out, ";\n");
         emitIndent(out);
         fprintf(out, "size_t ");
@@ -126,10 +121,14 @@ static void emitMember(FILE* out, const BindType* t, const BindField* f)
         fprintf(out, " ");
         emitName(out, &f->name);
         fprintf(out, ";\n");
+    } else if (pointerString) {
+        fprintf(out, "char* ");
+        emitName(out, &f->name);
+        fprintf(out, ";%s\n", f->minOccurs == 0 ? "  /* NULL = not present */" : "");
     } else if (f->kind == XSD_STRING) {
         fprintf(out, "char ");
         emitName(out, &f->name);
-        fprintf(out, "[%ld];%s\n", size, optionalString ? "  /* empty = not present */" : "");
+        fprintf(out, "[%ld];%s\n", size, f->minOccurs == 0 ? "  /* empty = not present */" : "");
     } else {
         emitCType(out, f);
         fprintf(out, " ");
@@ -150,8 +149,8 @@ static Usage collectUsage(const BindModel* model)
 
     for (Index i = 0; i < model->typeCount; i++) {
         const BindType* t = &model->types[i];
-        for (Index j = 0; j < t->fieldCount; j++) {
-            const BindField* f = &t->fields[j];
+        for (Index j = 0; j < t->fieldCount + (t->hasValue ? 1 : 0); j++) {
+            const BindField* f = (j < t->fieldCount) ? &t->fields[j] : &t->value;
             if (f->kind == XSD_NONE) continue;
             if (f->kind != XSD_ENUM) u.usedMask |= 1u << f->kind;
             if (isOptionalScalar(f) && f->kind != XSD_ENUM) u.optMask |= 1u << f->kind;
@@ -165,8 +164,8 @@ static int enumUsedAsOptional(const BindModel* model, const BindEnum* en)
 {
     for (Index i = 0; i < model->typeCount; i++) {
         const BindType* t = &model->types[i];
-        for (Index j = 0; j < t->fieldCount; j++) {
-            const BindField* f = &t->fields[j];
+        for (Index j = 0; j < t->fieldCount + (t->hasValue ? 1 : 0); j++) {
+            const BindField* f = (j < t->fieldCount) ? &t->fields[j] : &t->value;
             if (f->kind == XSD_ENUM && f->enumType == en && isOptionalScalar(f)) return 1;
         }
     }
@@ -184,6 +183,13 @@ void emitComplexType(FILE* out, const BindType* t)
     }
 
     fprintf(out, "typedef struct {\n");
+    if (t->hasValue) {
+        BindField value = t->value;
+        static char valueName[] = "value";   /* the text content of a simpleContent type */
+        value.name.str = valueName;
+        value.name.length = sizeof(valueName) - 1;
+        emitMember(out, t, &value);
+    }
     for (Index j = 0; j < t->fieldCount; j++) emitMember(out, t, &t->fields[j]);
     fprintf(out, "} ");
     emitName(out, &t->name);
@@ -232,7 +238,7 @@ void emitOptionalWrappers(FILE* out, const BindModel* model)
 
     if (u.optMask == 0) return;
 
-    fprintf(out, "/* Wrappers for optional values (strings use an empty string instead) */\n");
+    fprintf(out, "/* Wrappers for optional values (strings and binary use an empty value or NULL instead) */\n");
     for (int k = 0; k < XSD_BUILTIN_COUNT; k++) {
         if (u.optMask & (1u << k)) {
             fprintf(out, "typedef struct {\n    %s value;\n    bool exists;\n} %s;\n\n",
