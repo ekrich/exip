@@ -69,6 +69,11 @@ typedef struct BindType {
     BindField value;            /* the value's type, when hasValue (name and occurrence unused) */
     BindField* fields;          /* sequence elements first, then attributes */
     Index fieldCount;
+    int hasChoice;              /* non-zero if the content is a choice instead of a sequence */
+    long choiceMin;             /* occurrence of the choice itself; 0 means none may be present */
+    long choiceMax;             /* 1 (a choice repeated more than once is not supported yet) */
+    BindField* alts;            /* the alternatives of the choice, in schema order */
+    Index altCount;
 } BindType;
 
 typedef struct {

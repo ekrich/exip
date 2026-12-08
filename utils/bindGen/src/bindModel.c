@@ -90,13 +90,25 @@ static int isEnumType(const TreeTableEntry* e)
     return 0;
 }
 
-/** A complexType is flat if it is made only of a sequence and attributes */
-static int isFlatComplexType(const TreeTableEntry* ct)
+/** Returns the choice of a complexType, or NULL if it has none */
+static const TreeTableEntry* findChoice(const TreeTableEntry* ct)
 {
     for (const TreeTableEntry* c = ct->child.entry; c != NULL; c = c->next) {
-        if (c->element != ELEMENT_SEQUENCE && c->element != ELEMENT_ATTRIBUTE) return 0;
+        if (c->element == ELEMENT_CHOICE) return c;
     }
-    return 1;
+    return NULL;
+}
+
+/** A complexType is supported if it is made only of one sequence or one choice, plus attributes */
+static int isFlatComplexType(const TreeTableEntry* ct)
+{
+    int groups = 0;
+
+    for (const TreeTableEntry* c = ct->child.entry; c != NULL; c = c->next) {
+        if (c->element == ELEMENT_SEQUENCE || c->element == ELEMENT_CHOICE) groups++;
+        else if (c->element != ELEMENT_ATTRIBUTE) return 0;
+    }
+    return groups <= 1;
 }
 
 /** Returns the extension of a complexType whose only content is a simpleContent extension, else NULL */
@@ -328,6 +340,15 @@ static errorCode buildTypes(BindModel* model, const TreeTable* tt, unsigned int 
             } else {
                 t->supported = isFlatComplexType(ct);
             }
+            if (t->supported && findChoice(ct) != NULL) {
+                const TreeTableEntry* ch = findChoice(ct);
+                t->hasChoice = 1;
+                t->choiceMin = 1;
+                t->choiceMax = 1;
+                readOccurs(&ch->attributePointers[ATTRIBUTE_MIN_OCCURS], &t->choiceMin);
+                readOccurs(&ch->attributePointers[ATTRIBUTE_MAX_OCCURS], &t->choiceMax);
+                if (t->choiceMax != 1) t->supported = 0;   /* a repeated choice is not supported yet */
+            }
         }
     }
 
@@ -338,13 +359,26 @@ static errorCode buildTypes(BindModel* model, const TreeTable* tt, unsigned int 
 
         if (!t->supported) continue;
         forEachMember(t->src, fieldFn, &ctx);     /* count */
-        if (ctx.n == 0) continue;
-        t->fields = (BindField*)calloc(ctx.n, sizeof(BindField));
-        if (t->fields == NULL) return EXIP_MEMORY_ALLOCATION_ERROR;
-        ctx.fields = t->fields;
-        ctx.n = 0;
-        forEachMember(t->src, fieldFn, &ctx);     /* fill */
-        t->fieldCount = ctx.n;
+        if (ctx.n > 0) {
+            t->fields = (BindField*)calloc(ctx.n, sizeof(BindField));
+            if (t->fields == NULL) return EXIP_MEMORY_ALLOCATION_ERROR;
+            ctx.fields = t->fields;
+            ctx.n = 0;
+            forEachMember(t->src, fieldFn, &ctx);     /* fill */
+            t->fieldCount = ctx.n;
+        }
+
+        if (t->hasChoice) {
+            const TreeTableEntry* ch = findChoice(t->src);
+            Index nAlts = 0;
+            for (const TreeTableEntry* a = ch->child.entry; a != NULL; a = a->next) nAlts++;
+            if (nAlts == 0) continue;
+            t->alts = (BindField*)calloc(nAlts, sizeof(BindField));
+            if (t->alts == NULL) return EXIP_MEMORY_ALLOCATION_ERROR;
+            for (const TreeTableEntry* a = ch->child.entry; a != NULL; a = a->next) {
+                buildField(model, a, &t->alts[t->altCount++]);
+            }
+        }
     }
     return EXIP_OK;
 }
@@ -363,7 +397,10 @@ errorCode bindModelBuild(BindModel* model, const TreeTable* tt, unsigned int cou
 void bindModelFree(BindModel* model)
 {
     for (Index i = 0; i < model->enumCount; i++) free(model->enums[i].values);
-    for (Index i = 0; i < model->typeCount; i++) free(model->types[i].fields);
+    for (Index i = 0; i < model->typeCount; i++) {
+        free(model->types[i].fields);
+        free(model->types[i].alts);
+    }
     free(model->enums);
     free(model->types);
     memset(model, 0, sizeof(*model));
