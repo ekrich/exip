@@ -23,6 +23,11 @@
 #include "grammarGenerator.h"
 #include "schemaLoader.h"
 
+#if defined(_MSC_VER) && defined(_DEBUG)
+# include <crtdbg.h>
+# define HEAP_CHECK 1
+#endif
+
 #define MAX_PATH_LEN 200
 #define OUTPUT_BUFFER_SIZE 2000
 /* Location for external test data */
@@ -848,6 +853,109 @@ errorCode encodeWithDynamicTypes(char* buf, int buf_size, int *strmSize)
 
 	return EXIP_OK;
 }
+
+static errorCode stopAtString(const String value, void* app_data)
+{
+	(void) value;
+	(void) app_data;
+	return EXIP_HANDLER_STOP;
+}
+
+/* Decodes a schema-less stream and reports whether heap blocks were left allocated
+ * (only measured with the MSVC debug heap) */
+static errorCode decodeCountingLeaks(BinaryBuffer buffer, bool stopAtValue, long* leakedBlocks)
+{
+	Parser testParser;
+	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+#ifdef HEAP_CHECK
+	_CrtMemState before, after, diff;
+	_CrtMemCheckpoint(&before);
+#endif
+
+	*leakedBlocks = 0;
+	TRY(initParser(&testParser, buffer, NULL));
+	if(stopAtValue)
+		testParser.handler.stringData = stopAtString;
+	tmp_err_code = parseHeader(&testParser, false);
+	if(tmp_err_code == EXIP_OK)
+		tmp_err_code = setSchema(&testParser, NULL);
+	while(tmp_err_code == EXIP_OK)
+		tmp_err_code = parseNext(&testParser);
+	destroyParser(&testParser);
+
+#ifdef HEAP_CHECK
+	_CrtMemCheckpoint(&after);
+	if(_CrtMemDifference(&diff, &before, &after))
+		*leakedBlocks = (long) diff.lCounts[_NORMAL_BLOCK];
+#endif
+	return tmp_err_code;
+}
+
+/* A decoded value that is not added to the value table must be freed also when
+ * decoding stops at it: on a handler error or at the end of a truncated buffer */
+START_TEST (test_value_freed_on_error)
+{
+	const String NS_EMPTY_STR = {NULL, 0};
+	const String ELEM_A_STR = {"A", 1};
+	const String VALUE_STR = {"abcdefgh", 8};
+	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+	EXIStream testStrm;
+	QName qname = {&NS_EMPTY_STR, &ELEM_A_STR, NULL};
+	BinaryBuffer buffer;
+	EXITypeClass valueType;
+	char buf[OUTPUT_BUFFER_SIZE];
+	Index size;
+	Index valuePos;
+	long leaked;
+
+	buffer.buf = buf;
+	buffer.bufLen = OUTPUT_BUFFER_SIZE;
+	buffer.bufContent = 0;
+	buffer.ioStrm.readWriteToStream = NULL;
+	buffer.ioStrm.stream = NULL;
+
+	// valuePartitionCapacity 0: decoded values are not kept in the value table
+	serialize.initHeader(&testStrm);
+	testStrm.header.has_options = true;
+	testStrm.header.opts.valuePartitionCapacity = 0;
+	SET_ALIGNMENT(testStrm.header.opts.enumOpt, BYTE_ALIGNMENT);
+
+	tmp_err_code = serialize.initStream(&testStrm, buffer, NULL);
+	fail_unless (tmp_err_code == EXIP_OK, "initStream returns an error code %d", tmp_err_code);
+	tmp_err_code += serialize.exiHeader(&testStrm);
+	tmp_err_code += serialize.startDocument(&testStrm);
+	tmp_err_code += serialize.startElement(&testStrm, qname, &valueType);
+	tmp_err_code += serialize.stringData(&testStrm, VALUE_STR);
+	tmp_err_code += serialize.endElement(&testStrm);
+	tmp_err_code += serialize.endDocument(&testStrm);
+	fail_unless (tmp_err_code == EXIP_OK, "serialization ended with error code %d", tmp_err_code);
+	size = testStrm.buffer.bufContent;
+	tmp_err_code = serialize.closeEXIStream(&testStrm);
+	fail_unless (tmp_err_code == EXIP_OK, "closeEXIStream ended with error code %d", tmp_err_code);
+
+	// Byte-aligned: the characters of the value are bytes of the stream
+	for(valuePos = 0; valuePos + VALUE_STR.length <= size; valuePos++)
+	{
+		if(memcmp(buf + valuePos, VALUE_STR.str, VALUE_STR.length) == 0)
+			break;
+	}
+	fail_unless (valuePos + VALUE_STR.length <= size, "the value is not found in the stream");
+
+	buffer.bufContent = size;
+	tmp_err_code = decodeCountingLeaks(buffer, false, &leaked);
+	fail_unless (tmp_err_code == EXIP_PARSING_COMPLETE, "valid stream: decoding returns %d", tmp_err_code);
+	fail_unless (leaked == 0, "valid stream: %ld heap blocks leaked", leaked);
+
+	tmp_err_code = decodeCountingLeaks(buffer, true, &leaked);
+	fail_unless (tmp_err_code == EXIP_HANDLER_STOP, "handler error: decoding returns %d", tmp_err_code);
+	fail_unless (leaked == 0, "handler error: %ld heap blocks leaked", leaked);
+
+	buffer.bufContent = valuePos + VALUE_STR.length / 2; // ends inside the value
+	tmp_err_code = decodeCountingLeaks(buffer, false, &leaked);
+	fail_unless (tmp_err_code == EXIP_BUFFER_END_REACHED, "truncated stream: decoding returns %d", tmp_err_code);
+	fail_unless (leaked == 0, "truncated stream: %ld heap blocks leaked", leaked);
+}
+END_TEST
 
 /* END: SchemaLess tests */
 
@@ -2679,6 +2787,7 @@ Suite* exip_suite(void)
 		tcase_add_test (tc_SchLess, test_value_part_zero);
 		tcase_add_test (tc_SchLess, test_recursive_defs);
 		tcase_add_test (tc_SchLess, test_built_in_dynamic_types);
+		tcase_add_test (tc_SchLess, test_value_freed_on_error);
 		suite_add_tcase (s, tc_SchLess);
 	}
 	{
