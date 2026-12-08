@@ -8,7 +8,12 @@
 
 **Killer Feature: Schema-Enforced Validation.** Unlike Protocol Buffers (no constraints) or hand-written parsers (manual validation), `exipb` bakes XSD constraints directly into generated code. String length limits, numeric ranges, array bounds, and required fields are enforced automatically at encode/decode time—defense-in-depth for embedded systems where malformed input can cause crashes or security vulnerabilities.
 
-**Current Status:** `exipb` is currently a stub/concept. This document describes the target architecture and implementation approach. The EXIP library already provides the foundation (schema parser, EXI encoder/decoder); `exipb` will generate the binding layer on top.
+**Current Status:** `exipb` generates the C header of types (structs, enums, optional wrappers) from EXI-encoded schemas; encode/decode generation is not started. See [utils/bindGen/README.md](../utils/bindGen/README.md) for what is generated today. This document describes the target architecture and implementation approach, and where it differs from the README, the README is current. The main differences:
+- Constructors (`create_*`) are not generated. Structs are filled declaratively with designated initializers, and the examples below that call `create_*` show the idea, not the API.
+- Cleanup is a `release` function (it frees what a struct owns, not the struct), not `destroy_*`/`free`.
+- Strings with no `maxLength` are `char*`; optional strings and `Binary` use `NULL` or empty instead of a wrapper.
+
+The EXIP library already provides the foundation (schema parser, EXI encoder/decoder); `exipb` generates the binding layer on top.
 
 **What Developers Get:**
 ```c
@@ -2365,8 +2370,8 @@ The prototype's `encode()` in `exipe_data.c` is about 230 lines of **manual** `s
 
 When implementing `exipb`:
 
-1. **Start with struct generation** - `exipe_data.h` shows the target layout
-2. **Add constructors** - `exipe_data.c` shows the pattern
+1. **Start with struct generation** - `exipe_data.h` shows the target layout (done for the default schemas; see `utils/bindGen/README.md`)
+2. **Fill structs declaratively** - `exipe_data.c` shows the pattern; constructors are not generated, structs are filled with designated initializers
 3. **Generate encode functions** - Automate what `encode()` in `exipe_data.c` does manually
 4. **Add decode functions** - Mirror encode pattern but use `parse.*()` API
 5. **Add validation** - New feature not in prototype
