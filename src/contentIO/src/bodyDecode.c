@@ -914,7 +914,7 @@ errorCode decodeStringValue(EXIStream* strm, QNameID qnameID, String* value)
 		Index vStrLen = (Index) tmpVar - 2;
 
 		TRY(allocateStringMemory(&value->str, vStrLen));
-		TRY(decodeStringOnly(strm, vStrLen, value));
+		TRY_CATCH(decodeStringOnly(strm, vStrLen, value), EXIP_MFREE(value->str));
 
 		if(vStrLen > 0 && vStrLen <= strm->header.opts.valueMaxLength && strm->header.opts.valuePartitionCapacity > 0)
 		{
@@ -1273,12 +1273,12 @@ errorCode decodeValueItem(EXIStream* strm, Index typeId, ContentHandler* handler
 			if(typeId != INDEX_MAX && strm->schema != NULL)
 			{
 				WSType wsType = strm->schema->simpleTypeTable.sType[typeId].whiteSpace;
-				TRY(normalizeWhitespace(&value, wsType));
+				TRY_CATCH(normalizeWhitespace(&value, wsType), if(freeable) EXIP_MFREE(value.str));
 			}
 
 			if(handler->stringData != NULL)  // Invoke handler method
 			{
-				TRY(handler->stringData(value, app_data));
+				TRY_CATCH(handler->stringData(value, app_data), if(freeable) EXIP_MFREE(value.str));
 			}
 
 			if(freeable)
