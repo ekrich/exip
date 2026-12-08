@@ -1973,9 +1973,9 @@ static errorCode getRestrictionSimpleProtoGrammar(BuildContext* ctx, QualifiedTr
 					default:
 						return EXIP_NOT_IMPLEMENTED_YET;
 				}
+				enumIter++; // count xs:enumeration facets only: eDef.values holds enumCount entries
 			}
 			enumEntry = enumEntry->next;
-			enumIter++;
 		}
 
 		TRY(addDynEntry(&ctx->schema->enumTable.dynArray, &eDef, &elId));
