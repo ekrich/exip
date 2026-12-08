@@ -49,15 +49,16 @@ static void emitIndent(FILE* out) { fprintf(out, "    "); }
 static void emitCType(FILE* out, const BindField* f)
 {
     if (f->kind == XSD_ENUM) emitName(out, &f->enumType->name);
+    else if (f->kind == XSD_COMPLEX) emitName(out, &f->complexType->name);
     else fprintf(out, "%s", kindTable[f->kind].ctype);
 }
 
 /** Writes the name of the optional wrapper typedef for a field's scalar or enum type */
 static void emitOptionalType(FILE* out, const BindField* f)
 {
-    if (f->kind == XSD_ENUM) {
+    if (f->kind == XSD_ENUM || f->kind == XSD_COMPLEX) {
         fprintf(out, "Optional_");
-        emitName(out, &f->enumType->name);
+        emitName(out, f->kind == XSD_ENUM ? &f->enumType->name : &f->complexType->name);
     } else {
         fprintf(out, "%s", kindTable[f->kind].optName);
     }
@@ -69,7 +70,8 @@ static void emitMember(FILE* out, const BindType* t, const BindField* f)
     int unbounded, array, pointerString;
     long size;
 
-    if (f->kind == XSD_NONE) {
+    /* a member whose type could not be emitted is a TODO, so the header stays valid C */
+    if (f->kind == XSD_NONE || (f->kind == XSD_COMPLEX && !f->complexType->supported)) {
         const char* what = f->isAttribute ? "attribute" : "element";
         int nl = (f->name.str != NULL) ? (int)f->name.length : 1;
         const char* ns = (f->name.str != NULL) ? f->name.str : "?";
@@ -152,8 +154,8 @@ static Usage collectUsage(const BindModel* model)
         for (Index j = 0; j < t->fieldCount + (t->hasValue ? 1 : 0); j++) {
             const BindField* f = (j < t->fieldCount) ? &t->fields[j] : &t->value;
             if (f->kind == XSD_NONE) continue;
-            if (f->kind != XSD_ENUM) u.usedMask |= 1u << f->kind;
-            if (isOptionalScalar(f) && f->kind != XSD_ENUM) u.optMask |= 1u << f->kind;
+            if (f->kind < XSD_BUILTIN_COUNT) u.usedMask |= 1u << f->kind;
+            if (isOptionalScalar(f) && f->kind < XSD_BUILTIN_COUNT) u.optMask |= 1u << f->kind;
         }
     }
     return u;
@@ -172,8 +174,21 @@ static int enumUsedAsOptional(const BindModel* model, const BindEnum* en)
     return 0;
 }
 
-/** Emits a struct for a global complexType made of a flat sequence plus attributes */
-void emitComplexType(FILE* out, const BindType* t)
+/** Returns non-zero if any struct has an optional member of the given complexType */
+static int typeUsedAsOptional(const BindModel* model, const BindType* ct)
+{
+    for (Index i = 0; i < model->typeCount; i++) {
+        const BindType* t = &model->types[i];
+        for (Index j = 0; j < t->fieldCount; j++) {
+            const BindField* f = &t->fields[j];
+            if (f->kind == XSD_COMPLEX && f->complexType == ct && isOptionalScalar(f)) return 1;
+        }
+    }
+    return 0;
+}
+
+/** Emits a struct for a complexType (a flat sequence plus attributes, or a simple value plus attributes) */
+static void emitComplexType(FILE* out, const BindModel* model, const BindType* t)
 {
     if (!t->supported) {
         fprintf(stderr, "WARNING: %.*s: skipping complexType (only sequences and attributes supported)\n",
@@ -194,6 +209,49 @@ void emitComplexType(FILE* out, const BindType* t)
     fprintf(out, "} ");
     emitName(out, &t->name);
     fprintf(out, ";\n\n");
+
+    if (typeUsedAsOptional(model, t)) {
+        fprintf(out, "typedef struct {\n    ");
+        emitName(out, &t->name);
+        fprintf(out, " value;\n    bool exists;\n} Optional_");
+        emitName(out, &t->name);
+        fprintf(out, ";\n\n");
+    }
+}
+
+/** Emits a type after the types its members use, so each is declared before it is used.
+ *  state: 0 = not visited, 1 = being emitted (a cycle), 2 = done */
+static void emitTypeInOrder(FILE* out, const BindModel* model, const BindType* t, unsigned char* state)
+{
+    unsigned char* st = &state[t - model->types];
+
+    if (*st != 0) return;
+    *st = 1;
+    for (Index j = 0; j < t->fieldCount; j++) {
+        const BindField* f = &t->fields[j];
+        if (f->kind != XSD_COMPLEX || !f->complexType->supported) continue;
+        if (state[f->complexType - model->types] == 1) {
+            fprintf(stderr, "WARNING: %.*s.%.*s: recursive type, not supported in C yet\n",
+                    (int)t->name.length, t->name.str, (int)f->name.length, f->name.str);
+            continue;
+        }
+        emitTypeInOrder(out, model, f->complexType, state);
+    }
+    emitComplexType(out, model, t);
+    *st = 2;
+}
+
+/** Emits a struct for every type, ordered so a type precedes the types that use it */
+errorCode emitComplexTypes(FILE* out, const BindModel* model)
+{
+    unsigned char* state;
+
+    if (model->typeCount == 0) return EXIP_OK;
+    state = (unsigned char*)calloc(model->typeCount, 1);
+    if (state == NULL) return EXIP_MEMORY_ALLOCATION_ERROR;
+    for (Index i = 0; i < model->typeCount; i++) emitTypeInOrder(out, model, &model->types[i], state);
+    free(state);
+    return EXIP_OK;
 }
 
 /** Emits the DateTime type when any struct uses xs:dateTime, so it precedes the wrappers and structs */

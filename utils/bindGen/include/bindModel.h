@@ -22,14 +22,16 @@
 #include "procTypes.h"
 #include "treeTableSchema.h"
 
-/** The XSD value types the model can resolve for an element or attribute */
+/** The category of type the model resolved for an element or attribute: a built-in value type,
+ *  an enumeration or a complexType. Enumerations and complexTypes are references to a definition. */
 typedef enum {
     XSD_NONE = -1,           /* not resolved (not supported yet) */
     XSD_INT, XSD_LONG, XSD_SHORT, XSD_BYTE, XSD_UNSIGNED_INT,
     XSD_BOOLEAN, XSD_FLOAT, XSD_DOUBLE, XSD_DATETIME, XSD_STRING,
     XSD_BASE64_BINARY,
     XSD_BUILTIN_COUNT,       /* number of built-in kinds */
-    XSD_ENUM                 /* a named enumeration, see BindField.enumType */
+    XSD_ENUM,               /* a named enumeration, see BindField.enumType */
+    XSD_COMPLEX             /* a complexType, see BindField.complexType */
 } XsdKind;
 
 /** A named simpleType restricted by enumeration facets */
@@ -42,6 +44,8 @@ typedef struct {
 } BindEnum;
 
 /** An element or attribute of a type */
+struct BindType;
+
 typedef struct {
     String name;                /* name.str is NULL for a member that has no name (e.g. ref=) */
     int isAttribute;            /* non-zero for an attribute, zero for an element */
@@ -50,13 +54,15 @@ typedef struct {
     XsdKind kind;               /* XSD_NONE if the type is not supported yet */
     long maxLength;             /* string length facet, -1 if there is none */
     const BindEnum* enumType;   /* the enumeration when kind is XSD_ENUM */
+    const struct BindType* complexType;  /* the type when kind is XSD_COMPLEX */
     String typeName;            /* the type= attribute as written (for diagnostics) */
 } BindField;
 
 /** A global complexType, or a global element with an inline complexType (named after the element) */
-typedef struct {
+typedef struct BindType {
     String name;
     String ns;                  /* target namespace of the schema defining it */
+    const TreeTableEntry* src;  /* the complexType entry this was built from */
     int supported;              /* zero if its content is more than a sequence plus attributes,
                                    or a simple value plus attributes */
     int hasValue;               /* non-zero for simpleContent: a text value plus attributes */

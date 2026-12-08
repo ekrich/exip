@@ -37,7 +37,8 @@ static const char* const xsdNames[XSD_BUILTIN_COUNT] = {
 /** Values used when the schema does not specify them (XSD defaults) */
 static const BindField fieldDefaults = {
     .name = {NULL, 0}, .isAttribute = 0, .minOccurs = 1, .maxOccurs = 1,
-    .kind = XSD_NONE, .maxLength = -1, .enumType = NULL, .typeName = {NULL, 0}
+    .kind = XSD_NONE, .maxLength = -1, .enumType = NULL, .complexType = NULL,
+    .typeName = {NULL, 0}
 };
 
 static XsdKind kindFromXsd(const String* xsdType)
@@ -133,6 +134,14 @@ static const BindEnum* findEnum(const BindModel* model, const TreeTableEntry* sr
     return NULL;
 }
 
+static const BindType* findType(const BindModel* model, const TreeTableEntry* ct)
+{
+    for (Index i = 0; i < model->typeCount; i++) {
+        if (model->types[i].src == ct) return &model->types[i];
+    }
+    return NULL;
+}
+
 /** Resolves a simpleType entry to a kind, an enumeration or a string length facet */
 static void resolveSimpleType(const BindModel* model, const TreeTableEntry* st, BindField* f, int depth)
 {
@@ -162,16 +171,21 @@ static void resolveSimpleType(const BindModel* model, const TreeTableEntry* st, 
 /** Fills a field from an element or attribute entry (kind stays XSD_NONE if not supported) */
 static void buildField(const BindModel* model, const TreeTableEntry* e, BindField* f)
 {
-    const TreeTableEntry* link = e->child.entry;
+    const TreeTableEntry* decl = e;      /* the entry that declares the name and type */
 
     *f = fieldDefaults;
-    f->name = e->attributePointers[ATTRIBUTE_NAME];
-    f->typeName = e->attributePointers[ATTRIBUTE_TYPE];
     f->isAttribute = (e->element == ELEMENT_ATTRIBUTE);
+    if (e->element != ELEMENT_ELEMENT && e->element != ELEMENT_ATTRIBUTE) return;
 
-    if ((e->element != ELEMENT_ELEMENT && e->element != ELEMENT_ATTRIBUTE) || f->name.str == NULL) {
-        return;
+    /* a ref= member takes its name and type from the global declaration it points to */
+    if (e->attributePointers[ATTRIBUTE_NAME].str == NULL && e->child.entry != NULL &&
+        e->child.entry->element == e->element) {
+        decl = e->child.entry;
     }
+    f->name = decl->attributePointers[ATTRIBUTE_NAME];
+    f->typeName = decl->attributePointers[ATTRIBUTE_TYPE];
+    if (f->name.str == NULL) return;
+
     if (f->isAttribute) {
         /* an attribute is optional unless use="required" */
         f->minOccurs = strIs(&e->attributePointers[ATTRIBUTE_USE], "required") ? 1 : 0;
@@ -180,10 +194,17 @@ static void buildField(const BindModel* model, const TreeTableEntry* e, BindFiel
         readOccurs(&e->attributePointers[ATTRIBUTE_MAX_OCCURS], &f->maxOccurs);
     }
 
-    if (link != NULL && link->element == ELEMENT_SIMPLE_TYPE) {
-        resolveSimpleType(model, link, f, 0);
-    } else if (link == NULL || link->element != ELEMENT_COMPLEX_TYPE) {
-        f->kind = kindFromXsd(&f->typeName);
+    {
+        const TreeTableEntry* link = decl->child.entry;
+
+        if (link != NULL && link->element == ELEMENT_SIMPLE_TYPE) {
+            resolveSimpleType(model, link, f, 0);
+        } else if (link != NULL && link->element == ELEMENT_COMPLEX_TYPE) {
+            f->complexType = findType(model, link);
+            f->kind = (f->complexType != NULL) ? XSD_COMPLEX : XSD_NONE;
+        } else {
+            f->kind = kindFromXsd(&f->typeName);
+        }
     }
 }
 
@@ -287,17 +308,18 @@ static errorCode buildTypes(BindModel* model, const TreeTable* tt, unsigned int 
     model->types = (BindType*)calloc(n, sizeof(BindType));
     if (model->types == NULL) return EXIP_MEMORY_ALLOCATION_ERROR;
 
+    /* first pass: every type exists before any field refers to one */
     for (unsigned int i = 0; i < count; i++) {
         for (Index j = 0; j < tt[i].count; j++) {
             const TreeTableEntry* e = &tt[i].tree[j];
             const TreeTableEntry* ext;
             BindType* t;
-            FieldCtx ctx = {.model = model};
 
             if (!typeSource(e, &ct)) continue;
             t = &model->types[model->typeCount++];
             t->name = e->attributePointers[ATTRIBUTE_NAME];
             t->ns = tt[i].globalDefs.targetNs;
+            t->src = ct;
             ext = simpleContentExtension(ct);
             if (ext != NULL) {
                 t->supported = 1;
@@ -306,17 +328,23 @@ static errorCode buildTypes(BindModel* model, const TreeTable* tt, unsigned int 
             } else {
                 t->supported = isFlatComplexType(ct);
             }
-            if (!t->supported) continue;
-
-            forEachMember(ct, fieldFn, &ctx);     /* count */
-            if (ctx.n == 0) continue;
-            t->fields = (BindField*)calloc(ctx.n, sizeof(BindField));
-            if (t->fields == NULL) return EXIP_MEMORY_ALLOCATION_ERROR;
-            ctx.fields = t->fields;
-            ctx.n = 0;
-            forEachMember(ct, fieldFn, &ctx);     /* fill */
-            t->fieldCount = ctx.n;
         }
+    }
+
+    /* second pass: the fields */
+    for (Index i = 0; i < model->typeCount; i++) {
+        BindType* t = &model->types[i];
+        FieldCtx ctx = {.model = model};
+
+        if (!t->supported) continue;
+        forEachMember(t->src, fieldFn, &ctx);     /* count */
+        if (ctx.n == 0) continue;
+        t->fields = (BindField*)calloc(ctx.n, sizeof(BindField));
+        if (t->fields == NULL) return EXIP_MEMORY_ALLOCATION_ERROR;
+        ctx.fields = t->fields;
+        ctx.n = 0;
+        forEachMember(t->src, fieldFn, &ctx);     /* fill */
+        t->fieldCount = ctx.n;
     }
     return EXIP_OK;
 }

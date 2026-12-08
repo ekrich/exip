@@ -21,8 +21,8 @@
 /** Emits a C enum (and its optional wrapper, if used) for each named enumeration simpleType */
 void emitEnumTypes(FILE* out, const BindModel* model);
 
-/** Emits a struct for a global complexType made of a flat sequence plus attributes */
-void emitComplexType(FILE* out, const BindType* t);
+/** Emits a struct for every complexType, ordered so a type precedes the types that use it */
+errorCode emitComplexTypes(FILE* out, const BindModel* model);
 
 /** Emits the DateTime type when any struct uses xs:dateTime, so it precedes the wrappers and structs */
 void emitDateTimeType(FILE* out, const BindModel* model);

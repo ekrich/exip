@@ -163,9 +163,7 @@ static errorCode emitBindings(FILE* out, const TreeTable* tt, unsigned int count
     emitBinaryType(out, &model);
     emitOptionalWrappers(out, &model);
     emitEnumTypes(out, &model);
-    for (Index i = 0; i < model.typeCount; i++) {
-        emitComplexType(out, &model.types[i]);
-    }
+    TRY(emitComplexTypes(out, &model));
     bindModelFree(&model);
     return EXIP_OK;
 }
