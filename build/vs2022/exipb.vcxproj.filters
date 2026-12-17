@@ -10,7 +10,13 @@
     <ClCompile Include="..\..\utils\bindGen\exipb.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\utils\bindGen\src\bindModel.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\utils\bindGen\src\bindUtil.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\utils\bindGen\src\emitC.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\utils\bindGen\src\emitNames.c">
