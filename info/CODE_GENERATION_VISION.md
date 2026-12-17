@@ -1151,243 +1151,41 @@ The schema gives the binding essential metadata:
 **Key:** `generateOptimizedTreeTable()` does all TreeTable generation, include/import resolution, and type hierarchy linking in one call. Generated code uses EXIP's existing `serialize.*Data()` API with simple type conversions where needed.
 
 
-Generated bindings follow EXIP's ownership model: **caller owns pointer data**.
+### Ownership and Filling Structs
 
-**Design principle:**
-- Constructor functions accept pointers and store them directly
-- Constructors do NOT malloc/copy pointer data
-- Destroy functions do NOT free pointer data passed to constructors
-- Caller is responsible for managing lifetime of all pointer data
+Generated bindings follow EXIP's ownership model: **the caller owns pointer data**. A struct filled for encoding owns nothing. Its `char*` and `Binary` members point at literals, stack arrays, static buffers or heap buffers that the caller chooses, and the caller frees any it allocated. This supports stack, static, heap and pool allocation, including systems that never call malloc. Only decode allocates, and `release` frees what a decoded struct owns (see "Filling Structs Declaratively (Memory Safety)" below for the encode side).
 
-**Rationale:**
-- Matches EXIP's API design (user owns buffers, EXIP owns internal DynArrays)
-- Supports embedded/real-time systems that avoid malloc entirely
-- Caller controls allocation strategy (stack, static, heap, memory pool)
-- No ownership flags needed - simple, clear contract
-
-**Example:**
 ```c
-// Constructor stores pointer, does not copy
-TypesTest create_types_test(uint8_t* binaryData, size_t binaryLen, EnumType* greeting) {
-    return (TypesTest){
-        .binaryTest = binaryData,        // Store pointer directly
-        .binaryTestLen = binaryLen,
-        .enumTest = greeting ? *greeting : 0
-    };
-}
+uint8_t stackBuf[] = {0x02, 0x6d, 0x2f};     // stack: gone when the function returns
+typesTest t1 = { .byteTest = 11, .binaryTest = { stackBuf, sizeof(stackBuf) } };
+encode_typesTest(&strm, &t1);                // planned generated encode function
 
-// Destroy does not free user's pointer
-void destroy_types_test(TypesTest* data) {
-    // Only frees memory allocated by the struct itself (if any)
-    // Caller must free binaryData if they malloc'd it
-}
-
-// Usage - caller controls allocation
-uint8_t staticBuffer[] = {0x01, 0x02, 0x03};
-TypesTest t1 = create_types_test(staticBuffer, sizeof(staticBuffer), NULL);  // Static
-// No free needed - staticBuffer lives until end of scope
-
-uint8_t* heapBuffer = malloc(100);
-TypesTest t2 = create_types_test(heapBuffer, 100, NULL);  // Heap
-free(heapBuffer);  // Caller frees, not destroy_types_test()
+size_t n = 100;
+uint8_t* heapBuf = malloc(n);                // heap: the caller frees it
+typesTest t2 = { .byteTest = 12, .binaryTest = { heapBuf, n } };
+encode_typesTest(&strm, &t2);
+free(heapBuf);                               // t2 owns nothing, so there is no release
 ```
 
-This pattern supports:
-- **Static allocation**: `uint8_t buffer[100]; create_xxx(buffer, 100)`
-- **Stack allocation**: `uint8_t buffer[100]; /* local variable */`
-- **Heap allocation**: `uint8_t* buf = malloc(100); /* caller frees */`
-- **Memory pools**: Custom allocators for real-time systems
+**No constructors are generated.** Structs are filled with designated initializers. Each reason a constructor was once planned is handled another way:
 
-Alternative design (struct owns data) would require malloc in constructors, breaking embedded/real-time use cases.
+| Reason for a constructor | How it is handled |
+|--------------------------|-------------------|
+| Optional fields need a presence flag | `Optional*` wrappers carry `.exists` with the value |
+| Pointer + length pairs | `Binary {value, len}` and `T* name` + `nameCount` hold both together |
+| Enum string lookup | The generated encode emits the table (`enum_type_strings[]` in the example is the hand-written version) |
+| Derived values (`DateTime.presenceMask`) | The caller sets the mask using the generated `TZONE_PRESENCE` and `FRACT_PRESENCE` macros |
+| Many nested fields | Build each sub-object as its own variable and assign it into the parent |
 
-**Generate `create_XXX()` when a struct has ANY of:**
+**Tagged unions are the trade-off.** Nothing stops `.choiceType = basicType_bool` from being paired with `.choice.int_`. Generated encode reads only the member that `choiceType` selects, so a mismatch encodes the wrong data and does not touch invalid memory, and the generated `validate` function is where a mismatch would be reported.
 
-1. **Optional fields** - Needs to set `bool hasXXX` presence flags
-   ```c
-   TypesTest create_types_test(int8_t byte, DateTime dt, EnumType* enumVal) {
-       return (TypesTest){
-           .byteTest = byte,
-           .dateTimeTest = dt,
-           .enumTest = enumVal ? *enumVal : HELLO,
-           .hasEnumTest = (enumVal != NULL)  // Auto-calculate flag
-       };
-   }
-   ```
-
-2. **Pointer + length pairs** - Binary data, arrays, enum lookups
-
-   **Binary data (runtime):**
-   ```c
-   Message create_message(uint8_t* data, size_t len) {
-       return (Message){
-           .binaryData = data,
-           .binaryDataLen = len,
-           .hasBinaryData = (data != NULL && len > 0)
-       };
-   }
-   ```
-
-   **Dynamic arrays (runtime):**
-   ```c
-   struct Person {
-       char** tags;           // Array of strings
-       size_t tagsCount;      // How many elements
-   };
-   ```
-
-   **Enum lookup tables (compile-time):**
-   ```c
-   // Generated for XSD enumerations - avoids strlen() at runtime
-   static const struct {
-       const char* str;
-       size_t len;
-   } enum_type_strings[] = {
-       [HELLO] = {"hello", 5},
-       [HI]    = {"hi", 2},
-       [HEY]   = {"hey", 3},
-       [HEJ]   = {"hej", 3}
-   };
-
-   // Usage: directly map to EXIP String without strlen()
-   errorCode encode_enum(EXIStream* strm, EnumType value) {
-       String exipStr = {
-           .str = (CharType*)enum_type_strings[value].str,
-           .length = enum_type_strings[value].len  // Pre-calculated!
-       };
-       return serialize.stringData(strm, exipStr);
-   }
-   ```
-
-   **Summary:**
-   | Type | Storage | Why Pointer+Length Needed |
-   |------|---------|---------------------------|
-   | **Binary data** | `uint8_t* + size_t` | Not null-terminated, can contain `0x00` bytes |
-   | **Arrays** | `Type* + size_t count` | Can't determine element count from pointer |
-   | **Enum lookup** | `const char* + size_t` (static) | EXIP needs length, avoid `strlen()` overhead |
-   | **Strings** | `char*` (usually no length) | Null-terminated, `strlen()` works |
-
-3. **Tagged unions (choice types)** - Ensures discriminator and union field match
-   ```c
-   // WITHOUT constructor - easy to mismatch
-   BasicType bt = {
-       .choiceType = BASIC_TYPE_BOOL,  // Oops!
-       .choice.intValue = 123          // Set wrong union field
-   };
-
-   // WITH constructor - impossible to mismatch
-   BasicType create_basic_type_int(int value, int id) {
-       return (BasicType){
-           .choiceType = BASIC_TYPE_INT,    // Guaranteed correct
-           .choice.intValue = value,         // Matches discriminator
-           .id = id
-       };
-   }
-
-   BasicType create_basic_type_bool(bool value, int id) {
-       return (BasicType){
-           .choiceType = BASIC_TYPE_BOOL,
-           .choice.boolValue = value,
-           .id = id
-       };
-   }
-   ```
-
-4. **Calculated fields** - Presence masks, checksums, derived values
-   ```c
-   DateTime create_datetime(int year, int month, int day,
-                            int hour, int min, int sec,
-                            int16_t* timezone, uint32_t* fSecs) {
-       uint8_t mask = 0;
-       if (timezone) mask |= TZONE_PRESENCE;
-       if (fSecs) mask |= FRACT_PRESENCE;
-
-       return (DateTime){
-           .dateTime = {
-               .tm_year = year - 1900,
-               .tm_mon = month - 1,
-               .tm_mday = day,
-               .tm_hour = hour,
-               .tm_min = min,
-               .tm_sec = sec
-           },
-           .TimeZone = timezone ? *timezone : 0,
-           .fSecs = fSecs ? *fSecs : 0,
-           .presenceMask = mask  // Auto-calculated
-       };
-   }
-   ```
-
-5. **Multiple nested structs** - More than 5 fields (convenience)
-   ```c
-   // Constructor simplifies initialization of complex structures
-   MultipleXSDsTest create_test_data(
-       EXIPEncoder encoder,
-       const char* description,
-       TestSetup setup,
-       BasicType typeTest,
-       TypesTest* extendedTypeTest
-   );
-   ```
-
-**Skip `create_XXX()` for simple structs with:**
-- Only primitive fields (int, bool, float)
-- No optional elements
-- No dynamic data
-- ≤ 3-4 fields
-
-Users can initialize these directly with **C99 designated initializers**:
+**Enum lookup tables** are emitted by generated encode so EXIP gets the length without `strlen()`:
 
 ```c
-// Simple structs - no constructor needed
-TestSetup setup = {
-    .content = "test content",
-    .goal = "validate encoding"
+static const struct { const char* str; size_t len; } enum_type_strings[] = {
+    [hello] = {"hello", 5}, [hi] = {"hi", 2}, [hey] = {"hey", 3}, [hej] = {"hej", 3}
 };
-
-// Tagged unions with NO additional fields - still generate constructors
-// Even without the `id` attribute, wrappers ensure discriminator/union match
 ```
-
-**Key Principle:** Constructors add value when they **enforce invariants** (discriminator matches union field), **calculate derived data** (flags, lengths, masks), or **hide complexity** (many fields, nested initialization). For simple structs, direct initialization is clearer.
-
-#### Tagged Union Constructor Pattern
-
-For XSD `<xs:choice>` types mapped to tagged unions, **always generate per-choice constructors** even if there are no additional attributes. The constructor ensures the discriminator enum and union field are always synchronized.
-
-```c
-// Schema: choice without attributes
-typedef enum {
-    MESSAGE_TYPE_NONE,
-    MESSAGE_TYPE_TEXT,
-    MESSAGE_TYPE_IMAGE
-} MessageTypeChoice;
-
-typedef struct {
-    MessageTypeChoice choiceType;
-    union {
-        char text[256];
-        ImageData image;
-    } choice;
-} MessageType;
-
-// Generate one constructor per choice option
-MessageType create_message_type_text(const char* text) {
-    MessageType mt = {0};
-    mt.choiceType = MESSAGE_TYPE_TEXT;
-    strncpy(mt.choice.text, text, 255);
-    mt.choice.text[255] = '\0';
-    return mt;
-}
-
-MessageType create_message_type_image(ImageData image) {
-    return (MessageType){
-        .choiceType = MESSAGE_TYPE_IMAGE,
-        .choice.image = image
-    };
-}
-```
-
-**Why:** Without constructors, users must manually set both `.choiceType` and `.choice.xxx`, risking mismatches that C won't catch at compile time. The constructor makes this impossible.
 
 ### Schema vs Schemaless Mode Support
 
