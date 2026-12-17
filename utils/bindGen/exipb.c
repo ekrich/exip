@@ -24,6 +24,7 @@
 #include "emitNames.h"
 #include "bindModel.h"
 #include "emitTypes.h"
+#include "bindUtil.h"
 
 
 #if DEBUG_BINDING == ON
@@ -150,20 +151,48 @@ static void printTreeEntry(TreeTableEntry* entry, int depth, const char* prefix)
 }
 #endif
 
-static errorCode emitBindings(FILE* out, const TreeTable* tt, unsigned int count)
+/** Writes the include guard macro name, built from the first schema's file name */
+static void emitGuardName(FILE* out, const char* path)
+{
+    const char* base = strrchr(path, '/');
+    size_t len;
+
+    base = (base != NULL) ? base + 1 : path;
+    len = strlen(base);
+    if (len > 4 && strcmp(base + len - 4, ".exi") == 0) len -= 4;   /* the .exi of an .xsd.exi file */
+    fprintf(out, "EXIPB_");
+    emitIdent(out, base, len);
+    fprintf(out, "_H_");
+}
+
+static errorCode emitBindings(FILE* out, const char* source, const TreeTable* tt, unsigned int count)
 {
     errorCode tmp_err_code = EXIP_OK;
     BindModel model;
 
     TRY(bindModelBuild(&model, tt, count));
+    fprintf(out, "#ifndef ");
+    emitGuardName(out, source);
+    fprintf(out, "\n#define ");
+    emitGuardName(out, source);
+    fprintf(out, "\n\n");
     fprintf(out, "#include <stddef.h>\n#include <stdint.h>\n#include <stdbool.h>\n#include <time.h>\n\n");
-    emitNamespaceConsts(out, tt, count);
-    TRY(emitNameConsts(out, tt, count));
     emitDateTimeType(out, &model);
     emitBinaryType(out, &model);
     emitOptionalWrappers(out, &model);
     emitEnumTypes(out, &model);
     TRY(emitComplexTypes(out, &model));
+
+    /* The name constants use the EXIP String type, so the types above stay free of EXIP */
+    fprintf(out, "#ifdef EXIPB_NAMES   /* define before including to get the EXIP name constants */\n\n");
+    fprintf(out, "#include \"procTypes.h\"\n\n");
+    emitNamespaceConsts(out, tt, count);
+    TRY(emitNameConsts(out, tt, count));
+    fprintf(out, "#endif /* EXIPB_NAMES */\n\n");
+
+    fprintf(out, "#endif /* ");
+    emitGuardName(out, source);
+    fprintf(out, " */\n");
     bindModelFree(&model);
     return EXIP_OK;
 }
@@ -258,7 +287,7 @@ int main(int argc, char *argv[])
     fprintf(stderr, "Generated %u TreeTable(s), %zu namespaces\n", treeTCount, (size_t)schema.uriTable.count);
 
     int status = EXIT_SUCCESS;
-    err = emitBindings(out, treeT, treeTCount);
+    err = emitBindings(out, schemaFiles[0], treeT, treeTCount);
     if (err != EXIP_OK) {
         fprintf(stderr, "Error generating bindings: %d\n", err);
         status = EXIT_FAILURE;

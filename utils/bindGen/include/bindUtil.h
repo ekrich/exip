@@ -27,4 +27,7 @@ int strIs(const String* s, const char* lit);
 /** Writes the string to out */
 void emitName(FILE* out, const String* s);
 
+/** Writes an upper-case C identifier fragment from a string: non-alphanumerics become '_' */
+void emitIdent(FILE* out, const char* str, size_t len);
+
 #endif /* BINDUTIL_H_ */

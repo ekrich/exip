@@ -18,7 +18,13 @@ exipb [--help] [schema.xsd.exi ...] > schema.h
 - With no arguments it uses the three `examples/simpleEncoding/exipe-test-*xsd.exi`
   schemas, so run it from the repository root.
 - Generated code goes to stdout. Progress and warnings go to stderr.
-- The output uses the EXIP `String` type, so include `procTypes.h` before it.
+- The output is an include-guarded header. The guard is built from the first schema's file name
+  (`exipe-test-xsd.exi` gives `EXIPB_EXIPE_TEST_XSD_H_`).
+- The types in it are plain C and need no EXIP header. The namespace, element and attribute
+  name constants (`NS_*_STR`, `ELEM_*_STR`, `ATTR_*_STR`) use the EXIP `String` type, so they
+  sit in a section you turn on with `#define EXIPB_NAMES` before including the header. That
+  section includes `procTypes.h` itself and declares the constants `static const`, so several
+  files can include it.
 
 Build it with `make utils` in `build/gcc`; the binary is `bin/utils/exipb`.
 
@@ -65,7 +71,8 @@ Strings and `Binary` use an empty value or `NULL` for absent, so they have no wr
 An alternative of a choice is selected or not, so it never gets a wrapper either.
 
 Name constants for namespaces, elements and attributes (`NS_*_STR`, `ELEM_*_STR`,
-`ATTR_*_STR`) are emitted first; they are `String` values for the encoder.
+`ATTR_*_STR`) are emitted last, in the `EXIPB_NAMES` section; they are `String` values for
+the encoder.
 
 ## Warnings
 

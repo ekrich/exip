@@ -21,17 +21,6 @@
 
 /* ---- Namespace and name constants ---------------------------------- */
 
-/** Writes an upper-case C identifier fragment from a string: non-alphanumerics become '_' */
-static void emitIdent(FILE* out, const char* str, size_t len)
-{
-    for (size_t i = 0; i < len; i++) {
-        unsigned char c = (unsigned char)str[i];
-        if (c >= 'a' && c <= 'z') c = (unsigned char)(c - 'a' + 'A');
-        else if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) c = '_';
-        fputc(c, out);
-    }
-}
-
 /** Set of unique names, backed by EXIP's DynArray (layout per DynArray convention) */
 typedef struct {
     DynArray dynArray;
@@ -107,7 +96,7 @@ static errorCode collectAllNames(const TreeTable* tt, unsigned int count, NameSe
 
 static void emitStringConst(FILE* out, const char* prefix, const String* name)
 {
-    fprintf(out, "const String %s_", prefix);
+    fprintf(out, "static const String %s_", prefix);
     emitIdent(out, name->str, name->length);
     fprintf(out, "_STR = {\"%.*s\", %zu};\n", (int)name->length, name->str, (size_t)name->length);
 }
@@ -128,12 +117,12 @@ static String nsSegment(const String* ns)
 void emitNamespaceConsts(FILE* out, const TreeTable* tt, unsigned int count)
 {
     fprintf(out, "/* Namespaces */\n");
-    fprintf(out, "const String NS_EMPTY_STR = {NULL, 0};\n");
+    fprintf(out, "static const String NS_EMPTY_STR = {NULL, 0};\n");
     for (unsigned int i = 0; i < count; i++) {
         const String* ns = &tt[i].globalDefs.targetNs;
         if (ns->str == NULL || ns->length == 0) continue;
         String seg = nsSegment(ns);
-        fprintf(out, "const String NS_");
+        fprintf(out, "static const String NS_");
         if (seg.length > 0) {
             emitIdent(out, seg.str, seg.length);
         } else {

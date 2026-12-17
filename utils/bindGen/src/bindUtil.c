@@ -42,3 +42,14 @@ void emitName(FILE* out, const String* s)
 {
     fprintf(out, "%.*s", (int)s->length, s->str);
 }
+
+/** Writes an upper-case C identifier fragment from a string: non-alphanumerics become '_' */
+void emitIdent(FILE* out, const char* str, size_t len)
+{
+    for (size_t i = 0; i < len; i++) {
+        unsigned char c = (unsigned char)str[i];
+        if (c >= 'a' && c <= 'z') c = (unsigned char)(c - 'a' + 'A');
+        else if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) c = '_';
+        fputc(c, out);
+    }
+}
