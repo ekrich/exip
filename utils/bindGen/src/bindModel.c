@@ -37,7 +37,7 @@ static const char* const xsdNames[XSD_BUILTIN_COUNT] = {
 /** Values used when the schema does not specify them (XSD defaults) */
 static const BindField fieldDefaults = {
     .name = {NULL, 0}, .isAttribute = 0, .minOccurs = 1, .maxOccurs = 1,
-    .kind = XSD_NONE, .maxLength = -1, .enumType = NULL, .complexType = NULL,
+    .kind = XSD_NONE, .maxLength = -1, .enumType = NULL, .complexType = NULL, .ignoredFacets = 0,
     .typeName = {NULL, 0}
 };
 
@@ -154,6 +154,14 @@ static const BindType* findType(const BindModel* model, const TreeTableEntry* ct
     return NULL;
 }
 
+/** Returns non-zero for a facet the model does not carry yet */
+static int isIgnoredFacet(ElemEnum e)
+{
+    return e == ELEMENT_MIN_LENGTH || e == ELEMENT_MIN_INCLUSIVE || e == ELEMENT_MAX_INCLUSIVE ||
+           e == ELEMENT_MIN_EXCLUSIVE || e == ELEMENT_MAX_EXCLUSIVE || e == ELEMENT_TOTAL_DIGITS ||
+           e == ELEMENT_FRACTION_DIGITS || e == ELEMENT_WHITE_SPACE || e == ELEMENT_PATTERN;
+}
+
 /** Resolves a simpleType entry to a kind, an enumeration or a string length facet */
 static void resolveSimpleType(const BindModel* model, const TreeTableEntry* st, BindField* f, int depth)
 {
@@ -161,6 +169,9 @@ static void resolveSimpleType(const BindModel* model, const TreeTableEntry* st, 
 
     if (r == NULL || r->element != ELEMENT_RESTRICTION || depth > 8) return;
 
+    for (const TreeTableEntry* facet = r->child.entry; facet != NULL; facet = facet->next) {
+        if (isIgnoredFacet(facet->element)) f->ignoredFacets |= 1ULL << (unsigned)facet->element;
+    }
     for (const TreeTableEntry* facet = r->child.entry; facet != NULL; facet = facet->next) {
         if (facet->element == ELEMENT_ENUMERATION) {
             /* only a named simpleType is a usable enumeration */

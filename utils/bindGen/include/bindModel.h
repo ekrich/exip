@@ -55,6 +55,7 @@ typedef struct {
     long maxLength;             /* string length facet, -1 if there is none */
     const BindEnum* enumType;   /* the enumeration when kind is XSD_ENUM */
     const struct BindType* complexType;  /* the type when kind is XSD_COMPLEX */
+    unsigned long long ignoredFacets;    /* facets the model does not carry: bit (1 << ElemEnum) for each */
     String typeName;            /* the type= attribute as written (for diagnostics) */
 } BindField;
 

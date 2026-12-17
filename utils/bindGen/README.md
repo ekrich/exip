@@ -70,6 +70,11 @@ Name constants for namespaces, elements and attributes (`NS_*_STR`, `ELEM_*_STR`
 ## Warnings
 
 - `no maxLength, using char* (no size limit)` - a string member with no length facet.
+- `maxOccurs is unbounded, using a pointer and a count (needs heap memory)` - an array
+  with no limit; give it a `maxOccurs` number to get a fixed-size array.
+- `facet '...' is ignored` - the schema constrains a member in a way the generator does
+  not use yet (`pattern`, `whiteSpace`, `minLength`, `min`/`maxInclusive`/`Exclusive`,
+  `totalDigits`, `fractionDigits`). The member is still generated, without the constraint.
 - `unsupported element '...' (type '...')` - the member is written as a `TODO` comment
   in the struct and is not usable yet.
 - `skipping complexType` - the content is not a plain sequence or choice (for example
@@ -84,7 +89,8 @@ Name constants for namespaces, elements and attributes (`NS_*_STR`, `ELEM_*_STR`
 - a choice with `maxOccurs` other than 1, and repeated alternatives inside a choice
 - `fixed` and `default` values and `annotation` text (the shared parser drops them)
 - facets other than `maxLength`, `length` and `enumeration` (`minLength`, `pattern`,
-  `whiteSpace`, `min`/`maxInclusive`, digits and so on) are ignored without a warning
+  `whiteSpace`, `min`/`maxInclusive`/`Exclusive`, `totalDigits`, `fractionDigits`) are
+  ignored; each one is reported with a warning
 - recursive types, and type name collisions across namespaces
 - encode and decode code, and a `release` function for decoded data. `release` is planned to
   free what a struct owns (decoded `char*`, `Binary.value`, array buffers), not the struct

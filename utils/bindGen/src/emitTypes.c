@@ -114,6 +114,19 @@ static void emitTodo(FILE* out, const BindType* t, const BindField* f, int depth
     fprintf(out, "/* TODO unsupported %s '%.*s' (type '%.*s') */\n", what, nl, ns, tl, ts);
 }
 
+/** Warns about the facets the generator does not use yet, so a constraint is never dropped silently */
+static void warnIgnoredFacets(const BindType* t, const BindField* f)
+{
+    for (unsigned int e = 0; e < 64; e++) {
+        if (f->ignoredFacets & (1ULL << e)) {
+            fprintf(stderr, "WARNING: %.*s.%.*s: facet '%s' is ignored\n",
+                    (int)t->name.length, t->name.str,
+                    (int)(f->name.str != NULL ? f->name.length : 1), f->name.str != NULL ? f->name.str : "?",
+                    elemStrings[e]);
+        }
+    }
+}
+
 /** Emits one struct member */
 static void emitMember(FILE* out, const BindType* t, const BindField* f, int depth)
 {
@@ -126,11 +139,16 @@ static void emitMember(FILE* out, const BindType* t, const BindField* f, int dep
         return;
     }
 
+    warnIgnoredFacets(t, f);
     unbounded = (f->maxOccurs < 0);
     array = (f->maxOccurs != 1);
     pointerString = (f->kind == XSD_STRING && f->maxLength < 0);   /* no limit: a char* */
     size = f->maxLength + 1;
 
+    if (array && unbounded) {
+        fprintf(stderr, "WARNING: %.*s.%.*s: maxOccurs is unbounded, using a pointer and a count (needs heap memory)\n",
+                (int)t->name.length, t->name.str, (int)f->name.length, f->name.str);
+    }
     if (pointerString) {
         fprintf(stderr, "WARNING: %.*s.%.*s: no maxLength, using char* (no size limit)\n",
                 (int)t->name.length, t->name.str, (int)f->name.length, f->name.str);
