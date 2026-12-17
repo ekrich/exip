@@ -10,9 +10,6 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\examples\simpleEncoding\encodeTestEXI.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\examples\simpleEncoding\exipe.c">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -27,7 +24,7 @@
     <ClInclude Include="..\..\examples\simpleEncoding\exipe_data.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\examples\simpleEncoding\encodeTestEXI.h">
+    <ClInclude Include="..\..\examples\simpleEncoding\exipe_types.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

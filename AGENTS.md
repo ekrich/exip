@@ -56,8 +56,8 @@ All new source files should include the standard EXIP header:
 /*==================================================================*\
 |                EXIP - Embeddable EXI Processor in C                |
 |--------------------------------------------------------------------|
-|          Licensed under the Apache License, Version 2.0            |
-|  The full license terms and conditions are located in LICENSE.txt  |
+|          This work is licensed under Apache License 2.0            |
+|  The full license terms and conditions, located in LICENSE.txt     |
 \===================================================================*/
 ```
 

@@ -17,6 +17,7 @@
 -Isrc/stringTables/include
 -Iutils
 -Iutils/schemaGen/include
+-Iutils/bindGen/include
 
 # test src
 -Itests

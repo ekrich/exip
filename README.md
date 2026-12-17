@@ -44,7 +44,7 @@ The library is highly portable C code and supports the platforms using CI as sho
 ## Licenses
 
  - Current license: [Apache License, Version 2.0](LICENSE.txt)
- - Original license: [EISLAB](LICENSE-orig.txt)
+ - Original license: [EISLAB](LICENSE-bsd.txt)
 
 ## Users/Developers and Contributors
 

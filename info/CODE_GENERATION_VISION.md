@@ -8,7 +8,12 @@
 
 **Killer Feature: Schema-Enforced Validation.** Unlike Protocol Buffers (no constraints) or hand-written parsers (manual validation), `exipb` bakes XSD constraints directly into generated code. String length limits, numeric ranges, array bounds, and required fields are enforced automatically at encode/decode time—defense-in-depth for embedded systems where malformed input can cause crashes or security vulnerabilities.
 
-**Current Status:** `exipb` is currently a stub/concept. This document describes the target architecture and implementation approach. The EXIP library already provides the foundation (schema parser, EXI encoder/decoder); `exipb` will generate the binding layer on top.
+**Current Status:** `exipb` generates the C header of types (structs, enums, optional wrappers) from EXI-encoded schemas; encode/decode generation is not started. See [utils/bindGen/README.md](../utils/bindGen/README.md) for what is generated today. This document describes the target architecture and implementation approach, and where it differs from the README, the README is current. The main differences:
+- Constructors (`create_*`) are not generated. Structs are filled declaratively with designated initializers, and the examples below that call `create_*` show the idea, not the API.
+- Cleanup is a `release` function (it frees what a struct owns, not the struct), not `destroy_*`/`free`.
+- Strings with no `maxLength` are `char*`; optional strings and `Binary` use `NULL` or empty instead of a wrapper.
+
+The EXIP library already provides the foundation (schema parser, EXI encoder/decoder); `exipb` generates the binding layer on top.
 
 **What Developers Get:**
 ```c
@@ -1146,243 +1151,41 @@ The schema gives the binding essential metadata:
 **Key:** `generateOptimizedTreeTable()` does all TreeTable generation, include/import resolution, and type hierarchy linking in one call. Generated code uses EXIP's existing `serialize.*Data()` API with simple type conversions where needed.
 
 
-Generated bindings follow EXIP's ownership model: **caller owns pointer data**.
+### Ownership and Filling Structs
 
-**Design principle:**
-- Constructor functions accept pointers and store them directly
-- Constructors do NOT malloc/copy pointer data
-- Destroy functions do NOT free pointer data passed to constructors
-- Caller is responsible for managing lifetime of all pointer data
+Generated bindings follow EXIP's ownership model: **the caller owns pointer data**. A struct filled for encoding owns nothing. Its `char*` and `Binary` members point at literals, stack arrays, static buffers or heap buffers that the caller chooses, and the caller frees any it allocated. This supports stack, static, heap and pool allocation, including systems that never call malloc. Only decode allocates, and `release` frees what a decoded struct owns (see "Filling Structs Declaratively (Memory Safety)" below for the encode side).
 
-**Rationale:**
-- Matches EXIP's API design (user owns buffers, EXIP owns internal DynArrays)
-- Supports embedded/real-time systems that avoid malloc entirely
-- Caller controls allocation strategy (stack, static, heap, memory pool)
-- No ownership flags needed - simple, clear contract
-
-**Example:**
 ```c
-// Constructor stores pointer, does not copy
-TypesTest create_types_test(uint8_t* binaryData, size_t binaryLen, EnumType* greeting) {
-    return (TypesTest){
-        .binaryTest = binaryData,        // Store pointer directly
-        .binaryTestLen = binaryLen,
-        .enumTest = greeting ? *greeting : 0
-    };
-}
+uint8_t stackBuf[] = {0x02, 0x6d, 0x2f};     // stack: gone when the function returns
+typesTest t1 = { .byteTest = 11, .binaryTest = { stackBuf, sizeof(stackBuf) } };
+encode_typesTest(&strm, &t1);                // planned generated encode function
 
-// Destroy does not free user's pointer
-void destroy_types_test(TypesTest* data) {
-    // Only frees memory allocated by the struct itself (if any)
-    // Caller must free binaryData if they malloc'd it
-}
-
-// Usage - caller controls allocation
-uint8_t staticBuffer[] = {0x01, 0x02, 0x03};
-TypesTest t1 = create_types_test(staticBuffer, sizeof(staticBuffer), NULL);  // Static
-// No free needed - staticBuffer lives until end of scope
-
-uint8_t* heapBuffer = malloc(100);
-TypesTest t2 = create_types_test(heapBuffer, 100, NULL);  // Heap
-free(heapBuffer);  // Caller frees, not destroy_types_test()
+size_t n = 100;
+uint8_t* heapBuf = malloc(n);                // heap: the caller frees it
+typesTest t2 = { .byteTest = 12, .binaryTest = { heapBuf, n } };
+encode_typesTest(&strm, &t2);
+free(heapBuf);                               // t2 owns nothing, so there is no release
 ```
 
-This pattern supports:
-- **Static allocation**: `uint8_t buffer[100]; create_xxx(buffer, 100)`
-- **Stack allocation**: `uint8_t buffer[100]; /* local variable */`
-- **Heap allocation**: `uint8_t* buf = malloc(100); /* caller frees */`
-- **Memory pools**: Custom allocators for real-time systems
+**No constructors are generated.** Structs are filled with designated initializers. Each reason a constructor was once planned is handled another way:
 
-Alternative design (struct owns data) would require malloc in constructors, breaking embedded/real-time use cases.
+| Reason for a constructor | How it is handled |
+|--------------------------|-------------------|
+| Optional fields need a presence flag | `Optional*` wrappers carry `.exists` with the value |
+| Pointer + length pairs | `Binary {value, len}` and `T* name` + `nameCount` hold both together |
+| Enum string lookup | The generated encode emits the table (`enum_type_strings[]` in the example is the hand-written version) |
+| Derived values (`DateTime.presenceMask`) | The caller sets the mask using the generated `TZONE_PRESENCE` and `FRACT_PRESENCE` macros |
+| Many nested fields | Build each sub-object as its own variable and assign it into the parent |
 
-**Generate `create_XXX()` when a struct has ANY of:**
+**Tagged unions are the trade-off.** Nothing stops `.choiceType = basicType_bool` from being paired with `.choice.int_`. Generated encode reads only the member that `choiceType` selects, so a mismatch encodes the wrong data and does not touch invalid memory, and the generated `validate` function is where a mismatch would be reported.
 
-1. **Optional fields** - Needs to set `bool hasXXX` presence flags
-   ```c
-   TypesTest create_types_test(int8_t byte, DateTime dt, EnumType* enumVal) {
-       return (TypesTest){
-           .byteTest = byte,
-           .dateTimeTest = dt,
-           .enumTest = enumVal ? *enumVal : HELLO,
-           .hasEnumTest = (enumVal != NULL)  // Auto-calculate flag
-       };
-   }
-   ```
-
-2. **Pointer + length pairs** - Binary data, arrays, enum lookups
-
-   **Binary data (runtime):**
-   ```c
-   Message create_message(uint8_t* data, size_t len) {
-       return (Message){
-           .binaryData = data,
-           .binaryDataLen = len,
-           .hasBinaryData = (data != NULL && len > 0)
-       };
-   }
-   ```
-
-   **Dynamic arrays (runtime):**
-   ```c
-   struct Person {
-       char** tags;           // Array of strings
-       size_t tagsCount;      // How many elements
-   };
-   ```
-
-   **Enum lookup tables (compile-time):**
-   ```c
-   // Generated for XSD enumerations - avoids strlen() at runtime
-   static const struct {
-       const char* str;
-       size_t len;
-   } enum_type_strings[] = {
-       [HELLO] = {"hello", 5},
-       [HI]    = {"hi", 2},
-       [HEY]   = {"hey", 3},
-       [HEJ]   = {"hej", 3}
-   };
-
-   // Usage: directly map to EXIP String without strlen()
-   errorCode encode_enum(EXIStream* strm, EnumType value) {
-       String exipStr = {
-           .str = (CharType*)enum_type_strings[value].str,
-           .length = enum_type_strings[value].len  // Pre-calculated!
-       };
-       return serialize.stringData(strm, exipStr);
-   }
-   ```
-
-   **Summary:**
-   | Type | Storage | Why Pointer+Length Needed |
-   |------|---------|---------------------------|
-   | **Binary data** | `uint8_t* + size_t` | Not null-terminated, can contain `0x00` bytes |
-   | **Arrays** | `Type* + size_t count` | Can't determine element count from pointer |
-   | **Enum lookup** | `const char* + size_t` (static) | EXIP needs length, avoid `strlen()` overhead |
-   | **Strings** | `char*` (usually no length) | Null-terminated, `strlen()` works |
-
-3. **Tagged unions (choice types)** - Ensures discriminator and union field match
-   ```c
-   // WITHOUT constructor - easy to mismatch
-   BasicType bt = {
-       .choiceType = BASIC_TYPE_BOOL,  // Oops!
-       .choice.intValue = 123          // Set wrong union field
-   };
-
-   // WITH constructor - impossible to mismatch
-   BasicType create_basic_type_int(int value, int id) {
-       return (BasicType){
-           .choiceType = BASIC_TYPE_INT,    // Guaranteed correct
-           .choice.intValue = value,         // Matches discriminator
-           .id = id
-       };
-   }
-
-   BasicType create_basic_type_bool(bool value, int id) {
-       return (BasicType){
-           .choiceType = BASIC_TYPE_BOOL,
-           .choice.boolValue = value,
-           .id = id
-       };
-   }
-   ```
-
-4. **Calculated fields** - Presence masks, checksums, derived values
-   ```c
-   DateTime create_datetime(int year, int month, int day,
-                            int hour, int min, int sec,
-                            int16_t* timezone, uint32_t* fSecs) {
-       uint8_t mask = 0;
-       if (timezone) mask |= TZONE_PRESENCE;
-       if (fSecs) mask |= FRACT_PRESENCE;
-
-       return (DateTime){
-           .dateTime = {
-               .tm_year = year - 1900,
-               .tm_mon = month - 1,
-               .tm_mday = day,
-               .tm_hour = hour,
-               .tm_min = min,
-               .tm_sec = sec
-           },
-           .TimeZone = timezone ? *timezone : 0,
-           .fSecs = fSecs ? *fSecs : 0,
-           .presenceMask = mask  // Auto-calculated
-       };
-   }
-   ```
-
-5. **Multiple nested structs** - More than 5 fields (convenience)
-   ```c
-   // Constructor simplifies initialization of complex structures
-   MultipleXSDsTest create_test_data(
-       EXIPEncoder encoder,
-       const char* description,
-       TestSetup setup,
-       BasicType typeTest,
-       TypesTest* extendedTypeTest
-   );
-   ```
-
-**Skip `create_XXX()` for simple structs with:**
-- Only primitive fields (int, bool, float)
-- No optional elements
-- No dynamic data
-- ≤ 3-4 fields
-
-Users can initialize these directly with **C99 designated initializers**:
+**Enum lookup tables** are emitted by generated encode so EXIP gets the length without `strlen()`:
 
 ```c
-// Simple structs - no constructor needed
-TestSetup setup = {
-    .content = "test content",
-    .goal = "validate encoding"
+static const struct { const char* str; size_t len; } enum_type_strings[] = {
+    [hello] = {"hello", 5}, [hi] = {"hi", 2}, [hey] = {"hey", 3}, [hej] = {"hej", 3}
 };
-
-// Tagged unions with NO additional fields - still generate constructors
-// Even without the `id` attribute, wrappers ensure discriminator/union match
 ```
-
-**Key Principle:** Constructors add value when they **enforce invariants** (discriminator matches union field), **calculate derived data** (flags, lengths, masks), or **hide complexity** (many fields, nested initialization). For simple structs, direct initialization is clearer.
-
-#### Tagged Union Constructor Pattern
-
-For XSD `<xs:choice>` types mapped to tagged unions, **always generate per-choice constructors** even if there are no additional attributes. The constructor ensures the discriminator enum and union field are always synchronized.
-
-```c
-// Schema: choice without attributes
-typedef enum {
-    MESSAGE_TYPE_NONE,
-    MESSAGE_TYPE_TEXT,
-    MESSAGE_TYPE_IMAGE
-} MessageTypeChoice;
-
-typedef struct {
-    MessageTypeChoice choiceType;
-    union {
-        char text[256];
-        ImageData image;
-    } choice;
-} MessageType;
-
-// Generate one constructor per choice option
-MessageType create_message_type_text(const char* text) {
-    MessageType mt = {0};
-    mt.choiceType = MESSAGE_TYPE_TEXT;
-    strncpy(mt.choice.text, text, 255);
-    mt.choice.text[255] = '\0';
-    return mt;
-}
-
-MessageType create_message_type_image(ImageData image) {
-    return (MessageType){
-        .choiceType = MESSAGE_TYPE_IMAGE,
-        .choice.image = image
-    };
-}
-```
-
-**Why:** Without constructors, users must manually set both `.choiceType` and `.choice.xxx`, risking mismatches that C won't catch at compile time. The constructor makes this impossible.
 
 ### Schema vs Schemaless Mode Support
 
@@ -1434,9 +1237,11 @@ if (exiType == VALUE_TYPE_STRING) {
 
 #### Generation Modes
 
+*Planned. `exipb` does not have a `--mode` option yet; today it takes a list of `.xsd.exi` files and writes the types header.*
+
 **Schema-only mode (default, production/embedded):**
 ```bash
-exipb --mode=schema-only schema.xsd
+exipb --mode=schema-only schema.xsd.exi
 ```
 Generated code uses bindapi functions: `serializeIntValue()`, `serializeFloatValue()`, etc.
 User must compile with schema and run in schema mode.
@@ -1444,7 +1249,7 @@ Smallest code size.
 
 **Dual-mode (development/debugging):**
 ```bash
-exipb --mode=dual schema.xsd
+exipb --mode=dual schema.xsd.exi
 ```
 Generated code works in both schema and schemaless modes.
 bindapi automatically routes based on `strm->schema` presence.
@@ -1477,7 +1282,7 @@ Generated code uses **clean C strings** (no EXIP types exposed to client code):
 
 ### String Type Selection
 
-**Always use fixed-size arrays** - never `char*`:
+**Fixed-size arrays when the schema gives a length, `char*` when it does not** (this is what `exipb` generates today; the original plan was fixed arrays only, see below):
 
 - **`char[N+1]`** when schema defines `maxLength=N`
   ```c
@@ -1491,17 +1296,19 @@ Generated code uses **clean C strings** (no EXIP types exposed to client code):
   };
   ```
 
-- **`char[DEFAULT_MAX+1]`** when schema has NO `maxLength` constraint
+- **`char*`** when the schema has NO `maxLength` constraint (no size limit; `NULL` when absent, and `exipb` prints a warning)
   ```c
   <xs:element name="description" type="xs:string"/>
 
-  // Generated (with --max-string=64):
+  // Generated:
   struct Person {
-      char description[65];  // Configurable default + 1
+      char* description;
   };
   ```
 
-**Benefits of fixed arrays:**
+  The original plan was a fixed `char[DEFAULT_MAX+1]` here, set with `--max-string=N`. That option is not implemented; an unbounded string is a `char*` instead, and the warning tells the schema author to add a `maxLength` to get a fixed array. Decode will allocate the string and `release` will free it. A `--max-string` option or a strict mode that rejects unbounded strings may come later.
+
+**Benefits of fixed arrays (when `maxLength` is given):**
 - No malloc/free overhead
 - No memory leaks possible
 - Predictable memory layout
@@ -1511,10 +1318,12 @@ Generated code uses **clean C strings** (no EXIP types exposed to client code):
 
 ### exipb Command Line Options
 
+*Planned. None of these options exist yet; `exipb` currently takes only a list of `.xsd.exi` files and warns about unbounded strings and arrays on its own.*
+
 ```bash
-exipb --max-string=64 schema.xsd    # Default max for unbounded strings (default)
-exipb --max-string=128 schema.xsd   # Larger default
-exipb --warn-unbounded schema.xsd   # Warn about unbounded strings
+exipb --max-string=64 schema.xsd.exi    # Default max for unbounded strings
+exipb --max-string=128 schema.xsd.exi   # Larger default
+exipb --warn-unbounded schema.xsd.exi   # Warn about unbounded strings
 ```
 
 Example warning output:
@@ -1782,7 +1591,7 @@ int main() {
 - **Key difference from exipg:** exipg calls `convertTreeTablesToEXIPSchema()` to build runtime grammars; exipb stops after TreeTable and generates C code instead
 - **No XML parser needed** - EXIP already has this!
 
-### Phase 2: C Structure Generator
+### Phase 2: C Structure Generator (done for flat schemas, see `utils/bindGen/README.md`)
 - Generate C struct definitions from schema types
 - Handle:
   - Simple types → C primitive types
@@ -1800,7 +1609,7 @@ int main() {
 - **Use helper functions:** `encodeInt()`, `encodeBool()`, `encodeFloat()`, `encodeString()` that auto-switch between schema-informed/schema-less modes
 - **Helpers are reusable:** Generate helpers in utils for use in both generated AND hand-written code
 - **Naming:** Use lowercase type name for parameter (e.g., `Person* person`, `Address* address`)
-- **Reference:** See `examples/simpleEncoding/encodeTestEXI.c` for the pattern
+- **Reference:** See `encode()` in `examples/simpleEncoding/exipe_data.c` for the pattern (it works on the generated `exipe_types.h`)
 
 ### Phase 4: Decode Code Generator (Decoding: EXI → struct)
 - Generate `decode_<typename>(Parser*, Type* type)` - function name includes type, lowercase param name
@@ -1847,6 +1656,7 @@ XSD → BinaryBuffer → generateTreeTable(..., NULL) → TreeTable AST → Walk
 Tool name: **`exipb`** (EXI Processor Binding Generator)
 
 ```bash
+# Planned command line (not implemented: today `exipb schema.xsd.exi ... > schema.h`)
 # Generate code from EXI-encoded schema
 exipb --input person.xsd.exi --output person.h person.c
 
@@ -2159,12 +1969,12 @@ These would return **EXIP `String` types**, not C strings. Generated code curren
 
 ## Proof-of-Concept: Hand-Coded Prototype
 
-The EXIP repository already contains a **working prototype** that demonstrates the target code generation approach:
+The EXIP repository contains a **working prototype** that demonstrated the target code generation approach. The example has since moved to the generated header (`exipe_types.h`), so the listings below show the original hand-written prototype and the reasoning for how the design changed from it:
 
 **Location:** `examples/simpleEncoding/`
-- **[exipe_data.h](../examples/simpleEncoding/exipe_data.h)** - Clean C struct definitions
-- **[exipe_data.c](../examples/simpleEncoding/exipe_data.c)** - Constructor functions
-- **[encodeTestEXI.c](../examples/simpleEncoding/encodeTestEXI.c)** - Manual encoding (what `exipb` would generate)
+- **[exipe_types.h](../examples/simpleEncoding/exipe_types.h)** - Generated by `exipb`: types and name constants (replaced the hand-written struct definitions)
+- **[exipe.c](../examples/simpleEncoding/exipe.c)** - Fills the structs declaratively with designated initializers (replaced the `create_*` constructors)
+- **[exipe_data.c](../examples/simpleEncoding/exipe_data.c)** - `encode` (manual encoding, what `exipb` would generate)
 
 **Schemas:** Based on `exipe-test.xsd`, `exipe-test-nested.xsd`, `exipe-test-types.xsd`
 
@@ -2232,7 +2042,7 @@ MultipleXSDsTest create_test_data(TypesTest typesTest) {
 }
 ```
 
-**encodeTestEXI.c shows manual encoding (283 lines):**
+**`encode()` in exipe_data.c shows manual encoding (about 230 lines):**
 ```c
 errorCode encode(MultipleXSDsTest* testData, EXIPSchema* schemaPtr, FILE *outfile, ...) {
     // Manual EXIP serialization calls (what exipb would auto-generate)
@@ -2357,18 +2167,46 @@ errorCode encode_Person(EXIStream* strm, const Person* person) {
 
 **4. Auto-Generated Encode/Decode (NEW)**
 
-The prototype's `encodeTestEXI.c` contains 283 lines of **manual** `serialize.*()` calls. The vision automates this:
+The prototype's `encode()` in `exipe_data.c` is about 230 lines of **manual** `serialize.*()` calls. The vision automates this:
 
 - **Prototype:** Hand-write every `serialize.startElement()`, `serialize.attribute()`, etc.
 - **Vision:** `exipb` generates all encoding/decoding functions from schema
+
+### Filling Structs Declaratively (Memory Safety)
+
+Wherever a message is built, the generated structs are filled inline with designated initializers, and no constructor functions are generated:
+
+```c
+typesTest types = {
+    .byteTest = 11,
+    .binaryTest = { binaryData, sizeof(binaryData) },
+    .enumTest = { .value = greeting, .exists = true }
+};
+MultipleXSDsTest message = {
+    .description = "A description",
+    .extendedTypeTest = { .value = types, .exists = true }
+};
+```
+
+**Why this is memory safe:**
+
+- **No hidden allocation or ownership.** A struct owns nothing unless the code filling it gives it something. String literals, stack arrays and caller-owned buffers are all valid, and no generated function decides who frees what. The encode path therefore needs no cleanup; `release` only matters for memory a decoder allocated.
+- **No lifetime traps.** `Binary` and the `Optional*` wrappers are assigned in the same scope as the data they point to, so the pointer and its buffer are visible together. A constructor that took pointers could return a struct that outlives the buffer behind them.
+- **No pointer-or-NULL arguments.** Presence is explicit at the point of use (`.exists = true`, or a `NULL` `char*`/`Binary.value` for an absent string or binary), not something a function translates from a pointer parameter.
+- **Less generated code to get wrong.** There are no per-type constructors to keep in step with the schema. When the schema changes, a removed or renamed field becomes a compile error at the initializer.
+- **Composition by value.** Sub-objects are built as separate variables and assigned into the parent, so each piece can be checked and reused on its own.
+
+**Absent values:** for an `Optional*` wrapper, leave the member out (the zero default is `exists = false`). A string or `Binary` has no wrapper, so absent is `NULL` (`char*`, or `Binary.value`) or empty (fixed `char[N]`).
+
+**The cost:** optionals are verbose (`{ .value = x, .exists = true }`). If that gets noisy, `SOME(v)` and `NONE` macros (Rust-style) can be sugar over `{ .value, .exists }` without changing the types.
 
 ### Using the Prototype as Reference
 
 When implementing `exipb`:
 
-1. **Start with struct generation** - `exipe_data.h` shows the target layout
-2. **Add constructors** - `exipe_data.c` shows the pattern
-3. **Generate encode functions** - Automate what `encodeTestEXI.c` does manually
+1. **Start with struct generation** - done for the default schemas (`exipe_types.h`; see `utils/bindGen/README.md`)
+2. **Fill structs declaratively** - done in `exipe.c`; constructors are not generated, structs are filled with designated initializers
+3. **Generate encode functions** - Automate what `encode()` in `exipe_data.c` does manually
 4. **Add decode functions** - Mirror encode pattern but use `parse.*()` API
 5. **Add validation** - New feature not in prototype
 

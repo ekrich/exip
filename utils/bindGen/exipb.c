@@ -2,8 +2,7 @@
 |                EXIP - Embeddable EXI Processor in C                |
 |--------------------------------------------------------------------|
 |          This work is licensed under Apache License 2.0            |
-|  The full license terms and conditions are located in LICENSE.txt  |
-|            Copyright (C) 2024 - 2026, ekrich.org                   |
+|  The full license terms and conditions, located in LICENSE.txt     |
 \===================================================================*/
 
 /**
@@ -14,115 +13,124 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "grammarGenerator.h"
 #include "schemaLoader.h"
 #include "treeTableSchema.h"
-#include "memManagement.h"
 #include "dynamicArray.h"
-#include "stringManipulate.h"
 #include "errorHandle.h"
+#include "emitNames.h"
+#include "bindModel.h"
+#include "emitTypes.h"
+#include "emitC.h"
+
 
 #if DEBUG_BINDING == ON
-// Simple tree printer for development (doesn't use DEBUG_MSG)
+// Simple tree printer for development. Writes to stderr so stdout only has generated code.
+static void printStringErr(const String* s)
+{
+    fprintf(stderr, "%.*s", (int)s->length, s->str);
+}
+
 static void printTreeEntry(TreeTableEntry* entry, int depth, const char* prefix)
 {
     if (entry == NULL) return;
 
     // Print indentation
     for (int i = 0; i < depth; i++) {
-        printf("  ");
+        fprintf(stderr, "  ");
     }
 
     // Print prefix and element type
-    printf("%s[%s]", prefix, elemStrings[entry->element]);
+    fprintf(stderr, "%s[%s]", prefix, elemStrings[entry->element]);
 
     // Print all relevant attributes
     if (entry->attributePointers[ATTRIBUTE_NAME].str != NULL) {
-        printf(" name=\"");
-        printString(&entry->attributePointers[ATTRIBUTE_NAME]);
-        printf("\"");
+        fprintf(stderr, " name=\"");
+        printStringErr(&entry->attributePointers[ATTRIBUTE_NAME]);
+        fprintf(stderr, "\"");
     }
     if (entry->attributePointers[ATTRIBUTE_TYPE].str != NULL) {
-        printf(" type=\"");
-        printString(&entry->attributePointers[ATTRIBUTE_TYPE]);
-        printf("\"");
+        fprintf(stderr, " type=\"");
+        printStringErr(&entry->attributePointers[ATTRIBUTE_TYPE]);
+        fprintf(stderr, "\"");
     }
     if (entry->attributePointers[ATTRIBUTE_REF].str != NULL) {
-        printf(" ref=\"");
-        printString(&entry->attributePointers[ATTRIBUTE_REF]);
-        printf("\"");
+        fprintf(stderr, " ref=\"");
+        printStringErr(&entry->attributePointers[ATTRIBUTE_REF]);
+        fprintf(stderr, "\"");
     }
     if (entry->attributePointers[ATTRIBUTE_BASE].str != NULL) {
-        printf(" base=\"");
-        printString(&entry->attributePointers[ATTRIBUTE_BASE]);
-        printf("\"");
+        fprintf(stderr, " base=\"");
+        printStringErr(&entry->attributePointers[ATTRIBUTE_BASE]);
+        fprintf(stderr, "\"");
     }
     if (entry->attributePointers[ATTRIBUTE_MIN_OCCURS].str != NULL) {
-        printf(" minOccurs=\"");
-        printString(&entry->attributePointers[ATTRIBUTE_MIN_OCCURS]);
-        printf("\"");
+        fprintf(stderr, " minOccurs=\"");
+        printStringErr(&entry->attributePointers[ATTRIBUTE_MIN_OCCURS]);
+        fprintf(stderr, "\"");
     }
     if (entry->attributePointers[ATTRIBUTE_MAX_OCCURS].str != NULL) {
-        printf(" maxOccurs=\"");
-        printString(&entry->attributePointers[ATTRIBUTE_MAX_OCCURS]);
-        printf("\"");
+        fprintf(stderr, " maxOccurs=\"");
+        printStringErr(&entry->attributePointers[ATTRIBUTE_MAX_OCCURS]);
+        fprintf(stderr, "\"");
     }
     if (entry->attributePointers[ATTRIBUTE_USE].str != NULL) {
-        printf(" use=\"");
-        printString(&entry->attributePointers[ATTRIBUTE_USE]);
-        printf("\"");
+        fprintf(stderr, " use=\"");
+        printStringErr(&entry->attributePointers[ATTRIBUTE_USE]);
+        fprintf(stderr, "\"");
     }
     if (entry->attributePointers[ATTRIBUTE_NILLABLE].str != NULL) {
-        printf(" nillable=\"");
-        printString(&entry->attributePointers[ATTRIBUTE_NILLABLE]);
-        printf("\"");
+        fprintf(stderr, " nillable=\"");
+        printStringErr(&entry->attributePointers[ATTRIBUTE_NILLABLE]);
+        fprintf(stderr, "\"");
     }
     if (entry->attributePointers[ATTRIBUTE_FORM].str != NULL) {
-        printf(" form=\"");
-        printString(&entry->attributePointers[ATTRIBUTE_FORM]);
-        printf("\"");
+        fprintf(stderr, " form=\"");
+        printStringErr(&entry->attributePointers[ATTRIBUTE_FORM]);
+        fprintf(stderr, "\"");
     }
     if (entry->attributePointers[ATTRIBUTE_NAMESPACE].str != NULL) {
-        printf(" namespace=\"");
-        printString(&entry->attributePointers[ATTRIBUTE_NAMESPACE]);
-        printf("\"");
+        fprintf(stderr, " namespace=\"");
+        printStringErr(&entry->attributePointers[ATTRIBUTE_NAMESPACE]);
+        fprintf(stderr, "\"");
     }
     if (entry->attributePointers[ATTRIBUTE_MIXED].str != NULL) {
-        printf(" mixed=\"");
-        printString(&entry->attributePointers[ATTRIBUTE_MIXED]);
-        printf("\"");
+        fprintf(stderr, " mixed=\"");
+        printStringErr(&entry->attributePointers[ATTRIBUTE_MIXED]);
+        fprintf(stderr, "\"");
     }
     if (entry->attributePointers[ATTRIBUTE_ABSTRACT].str != NULL) {
-        printf(" abstract=\"");
-        printString(&entry->attributePointers[ATTRIBUTE_ABSTRACT]);
-        printf("\"");
+        fprintf(stderr, " abstract=\"");
+        printStringErr(&entry->attributePointers[ATTRIBUTE_ABSTRACT]);
+        fprintf(stderr, "\"");
     }
     if (entry->attributePointers[ATTRIBUTE_SUBSTITUTION_GROUP].str != NULL) {
-        printf(" substitutionGroup=\"");
-        printString(&entry->attributePointers[ATTRIBUTE_SUBSTITUTION_GROUP]);
-        printf("\"");
+        fprintf(stderr, " substitutionGroup=\"");
+        printStringErr(&entry->attributePointers[ATTRIBUTE_SUBSTITUTION_GROUP]);
+        fprintf(stderr, "\"");
     }
     if (entry->attributePointers[ATTRIBUTE_VALUE].str != NULL) {
-        printf(" value=\"");
-        printString(&entry->attributePointers[ATTRIBUTE_VALUE]);
-        printf("\"");
+        fprintf(stderr, " value=\"");
+        printStringErr(&entry->attributePointers[ATTRIBUTE_VALUE]);
+        fprintf(stderr, "\"");
     }
     if (entry->attributePointers[ATTRIBUTE_ITEM_TYPE].str != NULL) {
-        printf(" itemType=\"");
-        printString(&entry->attributePointers[ATTRIBUTE_ITEM_TYPE]);
-        printf("\"");
+        fprintf(stderr, " itemType=\"");
+        printStringErr(&entry->attributePointers[ATTRIBUTE_ITEM_TYPE]);
+        fprintf(stderr, "\"");
     }
     if (entry->attributePointers[ATTRIBUTE_MEMBER_TYPES].str != NULL) {
-        printf(" memberTypes=\"");
-        printString(&entry->attributePointers[ATTRIBUTE_MEMBER_TYPES]);
-        printf("\"");
+        fprintf(stderr, " memberTypes=\"");
+        printStringErr(&entry->attributePointers[ATTRIBUTE_MEMBER_TYPES]);
+        fprintf(stderr, "\"");
     }
     if (entry->attributePointers[ATTRIBUTE_PROC_CONTENTS].str != NULL) {
-        printf(" processContents=\"");
-        printString(&entry->attributePointers[ATTRIBUTE_PROC_CONTENTS]);
-        printf("\"");
+        fprintf(stderr, " processContents=\"");
+        printStringErr(&entry->attributePointers[ATTRIBUTE_PROC_CONTENTS]);
+        fprintf(stderr, "\"");
     }
-    printf("\n");
+    fprintf(stderr, "\n");
 
     // Print supertype (indented more)
     if (entry->supertype.entry != NULL) {
@@ -141,20 +149,113 @@ static void printTreeEntry(TreeTableEntry* entry, int depth, const char* prefix)
 }
 #endif
 
+/** The include guard macro name, built from the first schema's file name */
+static const char* guardName(Emit* e, const char* path)
+{
+    const char* base = strrchr(path, '/');
+    size_t len;
+    String name;
+
+    base = (base != NULL) ? base + 1 : path;
+    len = strlen(base);
+    if (len > 4 && strcmp(base + len - 4, ".exi") == 0) len -= 4;   /* the .exi of an .xsd.exi file */
+    name.str = (CharType*)base;
+    name.length = (Index)len;
+    return cUpper(e, &name);
+}
+
+static errorCode emitBindings(FILE* out, const char* source, const TreeTable* tt, unsigned int count)
+{
+    errorCode tmp_err_code = EXIP_OK;
+    BindModel model;
+    Emit e;
+
+    emitInit(&e, out);
+    TRY(bindModelBuild(&model, tt, count));
+    emitLine(&e, "/* Generated by exipb. Do not edit. */");
+    emitLine(&e, "#ifndef EXIPB_%s_H_", guardName(&e, source));
+    emitLine(&e, "#define EXIPB_%s_H_", guardName(&e, source));
+    emitBlank(&e);
+    emitLine(&e, "#include <stddef.h>");
+    emitLine(&e, "#include <stdint.h>");
+    emitLine(&e, "#include <stdbool.h>");
+    emitLine(&e, "#include <time.h>");
+    emitBlank(&e);
+    emitDateTimeType(&e, &model);
+    emitBinaryType(&e, &model);
+    emitOptionalWrappers(&e, &model);
+    emitEnumTypes(&e, &model);
+    TRY(emitComplexTypes(&e, &model));
+
+    /* The name constants use the EXIP String type, so the types above stay free of EXIP */
+    emitLine(&e, "#ifdef EXIPB_NAMES   /* define before including to get the EXIP name constants */");
+    emitBlank(&e);
+    emitLine(&e, "#include \"procTypes.h\"");
+    emitBlank(&e);
+    emitNamespaceConsts(&e, tt, count);
+    TRY(emitNameConsts(&e, tt, count));
+    emitLine(&e, "#endif /* EXIPB_NAMES */");
+    emitBlank(&e);
+    emitLine(&e, "#endif /* EXIPB_%s_H_ */", guardName(&e, source));
+    bindModelFree(&model);
+    if (e.failed) {
+        fprintf(stderr, "ERROR: a name was too long for the output buffer\n");
+        return EXIP_UNEXPECTED_ERROR;
+    }
+    return EXIP_OK;
+}
+
+static void printUsage(FILE* f)
+{
+    fprintf(f,
+        "exipb - EXI Binding Generator\n"
+        "\n"
+        "Usage: exipb [--help] [schema.xsd.exi ...]\n"
+        "\n"
+        "Generates C bindings from an EXI-encoded XSD schema (encoded with\n"
+        "preserve prefixes). Generated code is written to stdout; progress,\n"
+        "warnings and errors are written to stderr.\n"
+        "\n"
+        "Options:\n"
+        "  -h, --help   Print this help message and exit\n"
+        "\n"
+        "Several schema files may be given (e.g. a schema and the files it imports).\n"
+        "If none is given, the three examples/simpleEncoding/exipe-test-*xsd.exi\n"
+        "schemas are used (run from the repository root).\n"
+        "\n"
+        "Example:\n"
+        "  exipb schema.xsd.exi > schema.h\n");
+}
+
 int main(int argc, char *argv[])
 {
-    (void)argc;  // Unused for now
-    (void)argv;  // Unused for now
+    if (argc > 1 && (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0)) {
+        printUsage(stdout);
+        return EXIT_SUCCESS;
+    }
 
-    printf("exipb - EXI Binding Generator\n");
+    fprintf(stderr, "Starting exipb ...\n");
 
-    // Hardcoded test with example schema
-    const char* schemaFiles[] = {
-        "examples/simpleDecoding/exipd-test-xsd.exi"
+    FILE* out = stdout;  /* generated code; diagnostics go to stderr */
+
+    // Schema files from the command line, or a default example schema
+    static const char* defaultSchemas[] = {
+        "examples/simpleEncoding/exipe-test-xsd.exi",
+        "examples/simpleEncoding/exipe-test-nested-xsd.exi",
+        "examples/simpleEncoding/exipe-test-types-xsd.exi"
     };
-    const unsigned int fileCount = 1;
+    const char** schemaFiles = defaultSchemas;
+    unsigned int fileCount = (unsigned int)(sizeof(defaultSchemas) / sizeof(defaultSchemas[0]));
+    if (argc > 1) {
+        schemaFiles = (const char**)&argv[1];
+        fileCount = (unsigned int)(argc - 1);
+    }
 
-    BinaryBuffer buffers[1];
+    BinaryBuffer* buffers = (BinaryBuffer*)malloc(fileCount * sizeof(BinaryBuffer));
+    if (buffers == NULL) {
+        fprintf(stderr, "Out of memory\n");
+        return EXIT_FAILURE;
+    }
     TreeTable* treeT = NULL;
     unsigned int treeTCount = 0;
     SubstituteTable subsTbl = {0};
@@ -166,16 +267,19 @@ int main(int argc, char *argv[])
     makeDefaultOpts(&opts);
     SET_PRESERVED(opts.preserve, PRESERVE_PREFIXES);
 
-    printf("Loading schema: %s\n", schemaFiles[0]);
+    for (unsigned int i = 0; i < fileCount; i++) {
+        fprintf(stderr, "Loading schema: %s\n", schemaFiles[i]);
+    }
 
     // Load schema files into buffers
     err = loadSchemaFiles(schemaFiles, fileCount, buffers);
     if (err != EXIP_OK) {
         fprintf(stderr, "Error loading schema files: %d\n", err);
+        free(buffers);
         exit(EXIT_FAILURE);
     }
 
-    printf("Generating optimized TreeTable...\n");
+    fprintf(stderr, "Generating optimized TreeTable...\n");
 
     // Generate optimized TreeTable
     err = generateOptimizedTreeTable(buffers, fileCount, SCHEMA_FORMAT_XSD_EXI, &opts,
@@ -184,24 +288,33 @@ int main(int argc, char *argv[])
     if (err != EXIP_OK) {
         fprintf(stderr, "Error generating TreeTable: %d\n", err);
         freeBinaryBuffers(buffers, fileCount);
+        free(buffers);
         exit(EXIT_FAILURE);
     }
 
-    printf("Success! Generated %u TreeTable(s)\n", treeTCount);
-    printf("Schema has %zu namespaces\n", schema.uriTable.count);
-    printf("Schema has %zu namespaces\n", schema.uriTable.count);
+    fprintf(stderr, "Generated %u TreeTable(s), %zu namespaces\n", treeTCount, (size_t)schema.uriTable.count);
+
+    int status = EXIT_SUCCESS;
+    err = emitBindings(out, schemaFiles[0], treeT, treeTCount);
+    if (err != EXIP_OK) {
+        fprintf(stderr, "Error generating bindings: %d\n", err);
+        status = EXIT_FAILURE;
+    } else if (fflush(out) != 0 || ferror(out)) {
+        fprintf(stderr, "Error writing output\n");
+        status = EXIT_FAILURE;
+    }
 
 #if DEBUG_BINDING == ON
     // Print tree table structure for inspection (debug output only)
-    DEBUG_MSG(INFO, DEBUG_BINDING, ("\n=== Tree Table Structure ===\n"));
+    fprintf(stderr, "\n=== Tree Table Structure ===\n");
     for (unsigned int i = 0; i < treeTCount; i++) {
-        DEBUG_MSG(INFO, DEBUG_BINDING, ("\n--- TreeTable %u (entries: %zu) ---\n", i, treeT[i].count));
+        fprintf(stderr, "\n--- TreeTable %u (entries: %zu) ---\n", i, treeT[i].count);
         for (Index j = 0; j < treeT[i].count; j++) {
-            DEBUG_MSG(INFO, DEBUG_BINDING, ("\nEntry %zu:\n", j));
+            fprintf(stderr, "\nEntry %zu:\n", j);
             printTreeEntry(&treeT[i].tree[j], 0, "");
         }
     }
-    DEBUG_MSG(INFO, DEBUG_BINDING, ("\n=== End Tree Table Structure ===\n\n"));
+    fprintf(stderr, "\n=== End Tree Table Structure ===\n\n");
 #endif
 
     // Cleanup
@@ -217,8 +330,11 @@ int main(int argc, char *argv[])
 
     destroySchema(&schema);
     freeBinaryBuffers(buffers, fileCount);
+    free(buffers);
 
-    printf("Cleanup complete.\n");
+    if (status == EXIT_SUCCESS) {
+        fprintf(stderr, "Done.\n");
+    }
 
-    return EXIT_SUCCESS;
+    return status;
 }

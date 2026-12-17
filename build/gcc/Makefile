@@ -2,7 +2,7 @@
 #|                EXIP - Embeddable EXI Processor in C                |
 #|--------------------------------------------------------------------|
 #|          This work is licensed under BSD 3-Clause License          |
-#|  The full license terms and conditions are located in LICENSE.txt  |
+#|  The full license terms and conditions, located in LICENSE-bsd.txt |
 #\===================================================================*/
 #
 #/**
@@ -93,8 +93,9 @@ VPATH += $(PROJECT_ROOT)/examples/simpleDecoding
 VPATH += $(PROJECT_ROOT)/examples/simpleEncoding
 VPATH += $(PROJECT_ROOT)/utils
 VPATH += $(PROJECT_ROOT)/utils/bindGen
+VPATH += $(PROJECT_ROOT)/utils/bindGen/src
 VPATH += $(PROJECT_ROOT)/utils/schemaGen
-VPATH += $(PROJECT_ROOT)/utils/schemaGen/output
+VPATH += $(PROJECT_ROOT)/utils/schemaGen/src
 VPATH += $(PROJECT_ROOT)/tests
 VPATH += $(TARGET)
 
@@ -123,10 +124,11 @@ TESTS_SRC = $(notdir $(wildcard $(PROJECT_ROOT)/tests/*.c))
 # Source files for the utils
 EXIPG_UTIL_SRC = $(notdir $(wildcard $(PROJECT_ROOT)/utils/*.c))
 EXIPG_UTIL_SRC += $(notdir $(wildcard $(PROJECT_ROOT)/utils/schemaGen/*.c))
-EXIPG_UTIL_SRC += $(notdir $(wildcard $(PROJECT_ROOT)/utils/schemaGen/output/*.c))
+EXIPG_UTIL_SRC += $(notdir $(wildcard $(PROJECT_ROOT)/utils/schemaGen/src/*.c))
 
 EXIPB_UTIL_SRC = $(notdir $(wildcard $(PROJECT_ROOT)/utils/*.c))
 EXIPB_UTIL_SRC += $(notdir $(wildcard $(PROJECT_ROOT)/utils/bindGen/*.c))
+EXIPB_UTIL_SRC += $(notdir $(wildcard $(PROJECT_ROOT)/utils/bindGen/src/*.c))
 
 # Source files for the examples
 EXIPE_EXAMPLE_SRC = $(notdir $(wildcard $(PROJECT_ROOT)/examples/simpleEncoding/*.c))
@@ -166,6 +168,7 @@ INCDIRS += -I$(PROJECT_ROOT)/examples/simpleDecoding
 INCDIRS += -I$(PROJECT_ROOT)/tests
 INCDIRS += -I$(PROJECT_ROOT)/utils
 INCDIRS += -I$(PROJECT_ROOT)/utils/schemaGen/include
+INCDIRS += -I$(PROJECT_ROOT)/utils/bindGen/include
 
 LDFLAGS += -L$(LIB_BIN_DIR) $(ADDITIONAL_LDFLAGS)
 

@@ -32,7 +32,7 @@ scripts/run-examples.bat
 - `exipe-test-nested.xsd` - Nested schema (imported by exipe-test.xsd)
 - `exipe-test-xsd.exi`, `exipe-test-types-xsd.exi`, `exipe-test-nested-xsd.exi` - EXI-encoded schemas
 
-**Important:** The `exipe` example encodes a **fixed, hardcoded XML document** defined in its C source code (`encodeTestEXI.c`). **It cannot encode arbitrary XML input.** The hardcoded document conforms to the `exipe-test.xsd` schema described above.
+**Important:** The `exipe` example encodes a **fixed, hardcoded XML document** defined in its C source code (`exipe.c`). **It cannot encode arbitrary XML input.** The hardcoded document conforms to the `exipe-test.xsd` schema described above.
 
 **Data Files:**
 

@@ -228,7 +228,7 @@ The EXIP codebase is organized into modular components with clear dependencies:
 
 **Build-Time Utilities (utils/):**
 - **exipg** (schemaGen/): Grammar generator - creates static EXI grammar representations from XSD files. Used internally for EXIOptions schema.
-- **exipb** (codeGen/): Binding generator - generates C structs and helper functions from XSD schemas (in development).
+- **exipb** (bindGen/): Binding generator - generates C structs from XSD schemas, encode/decode helpers are planned (in development, see utils/bindGen/README.md).
 - **schemaLoader**: Shared utilities for loading EXI-encoded XSD files, used by both exipg and exipb.
 
 These utilities are **not part of the runtime library** - they're development tools used during build/code generation.

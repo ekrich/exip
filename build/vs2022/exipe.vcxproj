@@ -19,7 +19,6 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\examples\simpleEncoding\encodeTestEXI.c" />
     <ClCompile Include="..\..\examples\simpleEncoding\exipe.c" />
     <ClCompile Include="..\..\examples\simpleEncoding\exipe_data.c" />
     <ClCompile Include="..\..\utils\schemaLoader.c" />
@@ -30,8 +29,8 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\examples\simpleEncoding\encodeTestEXI.h" />
     <ClInclude Include="..\..\examples\simpleEncoding\exipe_data.h" />
+    <ClInclude Include="..\..\examples\simpleEncoding\exipe_types.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <ProjectGuid>{0C4DADDA-6D4C-452F-B2C1-11F40ADC1EBD}</ProjectGuid>
