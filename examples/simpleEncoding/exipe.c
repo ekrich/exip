@@ -18,6 +18,7 @@
 #include "schemaLoader.h"
 
 static void printfHelp();
+static errorCode encodeMessage(EXIPSchema* schemaPtr, FILE* outfile);
 size_t writeFileOutputStream(void* buf, size_t readSize, void* stream);
 static void parseSchema(char* xsdList, EXIPSchema* schema);
 
@@ -64,6 +65,27 @@ int main(int argc, char *argv[])
 		}
 	}
 
+	tmp_err_code = encodeMessage(schemaPtr, outfile);
+
+	if(schemaPtr != NULL)
+		destroySchema(schemaPtr);
+
+	if(tmp_err_code != EXIP_OK)
+		printf("\nError (code: %d) during encoding of: %s\n", tmp_err_code, sourceFile);
+	else
+		printf("\nSuccessful encoding in %s\n", sourceFile);
+
+	fclose(outfile);
+
+	return 0;
+}
+
+/**
+ * Fills the test message and encodes it. The data lives on this function's stack and in string
+ * literals, and encode() only reads it, so nothing needs to be freed afterwards.
+ */
+static errorCode encodeMessage(EXIPSchema* schemaPtr, FILE* outfile)
+{
 	// Fill the test data declaratively: the parts are built separately, then composed
 	uint8_t binaryData[] = {0x02, 0x6d, 0x2f, 0xa5, 0x20, 0xf2, 0x61, 0x9c, 0xee, 0x0f};
 	enumType greeting = hej;   // kept as a variable so a command line option can choose it later
@@ -107,20 +129,7 @@ int main(int argc, char *argv[])
 		.extendedTypeTest = { .value = types, .exists = true }
 	};
 
-	tmp_err_code = encode(&testData, schemaPtr, outfile, writeFileOutputStream);
-
-
-	if(schemaPtr != NULL)
-		destroySchema(schemaPtr);
-
-	if(tmp_err_code != EXIP_OK)
-		printf("\nError (code: %d) during encoding of: %s\n", tmp_err_code, sourceFile);
-	else
-		printf("\nSuccessful encoding in %s\n", sourceFile);
-
-	fclose(outfile);
-
-	return 0;
+	return encode(&testData, schemaPtr, outfile, writeFileOutputStream);
 }
 
 static void printfHelp()
