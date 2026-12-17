@@ -15,13 +15,13 @@
 
 #include <stdio.h>
 #include "errorHandle.h"
-#include "procTypes.h"
 #include "treeTableSchema.h"
+#include "emitC.h"
 
 /** Emits a String constant for each target namespace (and the empty namespace) */
-void emitNamespaceConsts(FILE* out, const TreeTable* tt, unsigned int count);
+void emitNamespaceConsts(Emit* e, const TreeTable* tt, unsigned int count);
 
 /** Emits a String constant for each element and attribute name */
-errorCode emitNameConsts(FILE* out, const TreeTable* tt, unsigned int count);
+errorCode emitNameConsts(Emit* e, const TreeTable* tt, unsigned int count);
 
 #endif /* EMITNAMES_H_ */

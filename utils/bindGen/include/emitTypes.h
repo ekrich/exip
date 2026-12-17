@@ -17,20 +17,21 @@
 #include "errorHandle.h"
 #include "procTypes.h"
 #include "bindModel.h"
+#include "emitC.h"
 
 /** Emits a C enum (and its optional wrapper, if used) for each named enumeration simpleType */
-void emitEnumTypes(FILE* out, const BindModel* model);
+void emitEnumTypes(Emit* e, const BindModel* model);
 
 /** Emits a struct for every complexType, ordered so a type precedes the types that use it */
-errorCode emitComplexTypes(FILE* out, const BindModel* model);
+errorCode emitComplexTypes(Emit* e, const BindModel* model);
 
 /** Emits the DateTime type when any struct uses xs:dateTime, so it precedes the wrappers and structs */
-void emitDateTimeType(FILE* out, const BindModel* model);
+void emitDateTimeType(Emit* e, const BindModel* model);
 
 /** Emits the Binary type when any struct uses xs:base64Binary, so it precedes the structs */
-void emitBinaryType(FILE* out, const BindModel* model);
+void emitBinaryType(Emit* e, const BindModel* model);
 
 /** Emits the Optional wrapper typedefs used by any struct, so they precede the structs */
-void emitOptionalWrappers(FILE* out, const BindModel* model);
+void emitOptionalWrappers(Emit* e, const BindModel* model);
 
 #endif /* EMITTYPES_H_ */

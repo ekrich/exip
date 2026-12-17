@@ -15,8 +15,8 @@
 #include <string.h>
 #include "errorHandle.h"
 #include "bindModel.h"
+#include "emitC.h"
 #include "emitTypes.h"
-#include "bindUtil.h"
 
 /* ---- C types for the model's value kinds ---------------------------- */
 
@@ -43,99 +43,56 @@ static int isOptionalScalar(const BindField* f)
            f->kind != XSD_STRING && f->kind != XSD_BASE64_BINARY;
 }
 
-static void emitIndent(FILE* out, int depth)
+/** The name of the enumeration or complexType a field uses (kind XSD_ENUM or XSD_COMPLEX) */
+static const String* customTypeName(const BindField* f)
 {
-    for (int i = 0; i < depth; i++) fprintf(out, "    ");
+    return (f->kind == XSD_ENUM) ? &f->enumType->name : &f->complexType->name;
 }
 
-static const char* const cKeywords[] = {
-    "auto", "break", "case", "char", "const", "continue", "default", "do", "double", "else",
-    "enum", "extern", "float", "for", "goto", "if", "inline", "int", "long", "register",
-    "restrict", "return", "short", "signed", "sizeof", "static", "struct", "switch", "typedef",
-    "union", "unsigned", "void", "volatile", "while", "_Bool", "_Complex", "_Imaginary",
-    "bool", "true", "false"   /* the stdbool.h macros */
-};
-
-/** Writes a schema name as a C identifier piece: characters that are not valid
- *  (such as '-' and '.') become '_', and a leading digit gets a '_' in front */
-static void emitCNamePart(FILE* out, const String* s)
+/** The C type of a field: a scalar type from kindTable or the typedef name of the enum or struct */
+static const char* typeStr(Emit* e, const BindField* f)
 {
-    for (Index i = 0; i < s->length; i++) {
-        char c = s->str[i];
-        int ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || (c >= '0' && c <= '9');
-        if (i == 0 && c >= '0' && c <= '9') fputc('_', out);
-        fputc(ok ? c : '_', out);
-    }
-}
-
-/** Writes a schema name as a whole C identifier; a C keyword gets a trailing '_' */
-static void emitCName(FILE* out, const String* s)
-{
-    emitCNamePart(out, s);
-    for (size_t k = 0; k < sizeof(cKeywords) / sizeof(cKeywords[0]); k++) {
-        if (strIs(s, cKeywords[k])) {
-            fputc('_', out);
-            return;
-        }
-    }
-}
-
-/** Writes the C type of a field: a scalar type from kindTable or the enum's typedef name */
-static void emitCType(FILE* out, const BindField* f)
-{
-    if (f->kind == XSD_ENUM) emitCName(out, &f->enumType->name);
-    else if (f->kind == XSD_COMPLEX) emitCName(out, &f->complexType->name);
-    else fprintf(out, "%s", kindTable[f->kind].ctype);
-}
-
-/** Writes the name of the optional wrapper typedef for a field's scalar or enum type */
-static void emitOptionalType(FILE* out, const BindField* f)
-{
-    if (f->kind == XSD_ENUM || f->kind == XSD_COMPLEX) {
-        fprintf(out, "Optional_");
-        emitCNamePart(out, f->kind == XSD_ENUM ? &f->enumType->name : &f->complexType->name);
-    } else {
-        fprintf(out, "%s", kindTable[f->kind].optName);
-    }
+    if (f->kind == XSD_ENUM || f->kind == XSD_COMPLEX) return cIdent(e, customTypeName(f));
+    return kindTable[f->kind].ctype;
 }
 
 /** Writes a TODO comment (and a warning) for a member that is not supported yet */
-static void emitTodo(FILE* out, const BindType* t, const BindField* f, int depth)
+static void emitTodo(Emit* e, const BindType* t, const BindField* f)
 {
     const char* what = f->isAttribute ? "attribute" : "element";
-    int nl = (f->name.str != NULL) ? (int)f->name.length : 1;
-    const char* ns = (f->name.str != NULL) ? f->name.str : "?";
-    int tl = (f->typeName.str != NULL) ? (int)f->typeName.length : 1;
-    const char* ts = (f->typeName.str != NULL) ? f->typeName.str : "?";
 
     fprintf(stderr, "WARNING: %.*s: unsupported %s '%.*s' (type '%.*s')\n",
-            (int)t->name.length, t->name.str, what, nl, ns, tl, ts);
-    emitIndent(out, depth);
-    fprintf(out, "/* TODO unsupported %s '%.*s' (type '%.*s') */\n", what, nl, ns, tl, ts);
+            (int)t->name.length, t->name.str, what,
+            (int)(f->name.str != NULL ? f->name.length : 1), f->name.str != NULL ? f->name.str : "?",
+            (int)(f->typeName.str != NULL ? f->typeName.length : 1),
+            f->typeName.str != NULL ? f->typeName.str : "?");
+    emitLine(e, "/* TODO unsupported %s '%s' (type '%s') */", what,
+             f->name.str != NULL ? cRaw(e, &f->name) : "?",
+             f->typeName.str != NULL ? cRaw(e, &f->typeName) : "?");
 }
 
 /** Warns about the facets the generator does not use yet, so a constraint is never dropped silently */
 static void warnIgnoredFacets(const BindType* t, const BindField* f)
 {
-    for (unsigned int e = 0; e < 64; e++) {
-        if (f->ignoredFacets & (1ULL << e)) {
+    for (unsigned int i = 0; i < 64; i++) {
+        if (f->ignoredFacets & (1ULL << i)) {
             fprintf(stderr, "WARNING: %.*s.%.*s: facet '%s' is ignored\n",
                     (int)t->name.length, t->name.str,
                     (int)(f->name.str != NULL ? f->name.length : 1), f->name.str != NULL ? f->name.str : "?",
-                    elemStrings[e]);
+                    elemStrings[i]);
         }
     }
 }
 
 /** Emits one struct member */
-static void emitMember(FILE* out, const BindType* t, const BindField* f, int depth)
+static void emitMember(Emit* e, const BindType* t, const BindField* f)
 {
     int unbounded, array, pointerString;
     long size;
 
     /* a member whose type could not be emitted is a TODO, so the header stays valid C */
     if (f->kind == XSD_NONE || (f->kind == XSD_COMPLEX && !f->complexType->supported)) {
-        emitTodo(out, t, f, depth);
+        emitTodo(e, t, f);
         return;
     }
 
@@ -154,49 +111,27 @@ static void emitMember(FILE* out, const BindType* t, const BindField* f, int dep
                 (int)t->name.length, t->name.str, (int)f->name.length, f->name.str);
     }
 
-    emitIndent(out, depth);
     if (array && unbounded) {
-        if (f->kind == XSD_STRING) {
-            fprintf(out, "char** ");
-        } else {
-            emitCType(out, f);
-            fprintf(out, "* ");
-        }
-        emitCName(out, &f->name);
-        fprintf(out, ";\n");
-        emitIndent(out, depth);
-        fprintf(out, "size_t ");
-        emitCName(out, &f->name);
-        fprintf(out, "Count;\n");
+        if (f->kind == XSD_STRING) emitLine(e, "char** %s;", cIdent(e, &f->name));
+        else emitLine(e, "%s* %s;", typeStr(e, f), cIdent(e, &f->name));
+        emitLine(e, "size_t %sCount;", cIdent(e, &f->name));
     } else if (array) {
-        emitCType(out, f);
-        fprintf(out, "%s", pointerString ? "* " : " ");
-        emitCName(out, &f->name);
-        fprintf(out, "[%ld]", f->maxOccurs);
-        if (f->kind == XSD_STRING && !pointerString) fprintf(out, "[%ld]", size);
-        fprintf(out, ";\n");
-        emitIndent(out, depth);
-        fprintf(out, "size_t ");
-        emitCName(out, &f->name);
-        fprintf(out, "Count;\n");
+        if (pointerString) emitLine(e, "%s* %s[%ld];", typeStr(e, f), cIdent(e, &f->name), f->maxOccurs);
+        else if (f->kind == XSD_STRING) emitLine(e, "%s %s[%ld][%ld];", typeStr(e, f), cIdent(e, &f->name), f->maxOccurs, size);
+        else emitLine(e, "%s %s[%ld];", typeStr(e, f), cIdent(e, &f->name), f->maxOccurs);
+        emitLine(e, "size_t %sCount;", cIdent(e, &f->name));
     } else if (isOptionalScalar(f)) {
-        emitOptionalType(out, f);
-        fprintf(out, " ");
-        emitCName(out, &f->name);
-        fprintf(out, ";\n");
+        if (f->kind == XSD_ENUM || f->kind == XSD_COMPLEX) {
+            emitLine(e, "Optional_%s %s;", cPart(e, customTypeName(f)), cIdent(e, &f->name));
+        } else {
+            emitLine(e, "%s %s;", kindTable[f->kind].optName, cIdent(e, &f->name));
+        }
     } else if (pointerString) {
-        fprintf(out, "char* ");
-        emitCName(out, &f->name);
-        fprintf(out, ";%s\n", f->minOccurs == 0 ? "  /* NULL = not present */" : "");
+        emitLine(e, "char* %s;%s", cIdent(e, &f->name), f->minOccurs == 0 ? "  /* NULL = not present */" : "");
     } else if (f->kind == XSD_STRING) {
-        fprintf(out, "char ");
-        emitCName(out, &f->name);
-        fprintf(out, "[%ld];%s\n", size, f->minOccurs == 0 ? "  /* empty = not present */" : "");
+        emitLine(e, "char %s[%ld];%s", cIdent(e, &f->name), size, f->minOccurs == 0 ? "  /* empty = not present */" : "");
     } else {
-        emitCType(out, f);
-        fprintf(out, " ");
-        emitCName(out, &f->name);
-        fprintf(out, ";\n");
+        emitLine(e, "%s %s;", typeStr(e, f), cIdent(e, &f->name));
     }
 }
 
@@ -271,72 +206,71 @@ static int typeUsedAsOptional(const BindModel* model, const BindType* ct)
     return 0;
 }
 
+/** Emits the wrapper struct for an optional value of a typedef'd type (an enum or a struct) */
+static void emitOptionalOf(Emit* e, const String* name)
+{
+    emitOpen(e, "typedef struct {");
+    emitLine(e, "%s value;", cIdent(e, name));
+    emitLine(e, "bool exists;");
+    emitClose(e, "} Optional_%s;", cPart(e, name));
+    emitBlank(e);
+}
+
 /** Emits a struct for a complexType (a flat sequence plus attributes, or a simple value plus attributes) */
-static void emitComplexType(FILE* out, const BindModel* model, const BindType* t)
+static void emitComplexType(Emit* e, const BindModel* model, const BindType* t)
 {
     if (!t->supported) {
         fprintf(stderr, "WARNING: %.*s: skipping complexType (only a sequence or a choice, plus attributes, supported)\n",
                 (int)t->name.length, t->name.str);
-        fprintf(out, "/* TODO unsupported complexType '%.*s' */\n\n", (int)t->name.length, t->name.str);
+        emitLine(e, "/* TODO unsupported complexType '%s' */", cRaw(e, &t->name));
+        emitBlank(e);
         return;
     }
 
     if (t->hasChoice) {
         /* the tag enum: none (nothing selected, the zero value) then one value per alternative */
-        fprintf(out, "typedef enum {\n    ");
-        emitCNamePart(out, &t->name);
-        fprintf(out, "_none");
+        emitOpen(e, "typedef enum {");
+        emitLine(e, "%s_none%s", cPart(e, &t->name), t->altCount > 0 ? "," : "");
         for (Index j = 0; j < t->altCount; j++) {
-            fprintf(out, ",\n    ");
-            emitCNamePart(out, &t->name);
-            fprintf(out, "_");
-            emitCNamePart(out, &t->alts[j].name);
+            emitLine(e, "%s_%s%s", cPart(e, &t->name), cPart(e, &t->alts[j].name),
+                     (j + 1 < t->altCount) ? "," : "");
         }
-        fprintf(out, "\n} ");
-        emitCNamePart(out, &t->name);
-        fprintf(out, "Choice;\n\n");
+        emitClose(e, "} %sChoice;", cPart(e, &t->name));
+        emitBlank(e);
     }
 
-    fprintf(out, "typedef struct {\n");
+    emitOpen(e, "typedef struct {");
     if (t->hasValue) {
         BindField value = t->value;
         static char valueName[] = "value";   /* the text content of a simpleContent type */
         value.name.str = valueName;
         value.name.length = sizeof(valueName) - 1;
-        emitMember(out, t, &value, 1);
+        emitMember(e, t, &value);
     }
     if (t->hasChoice) {
-        fprintf(out, "    ");
-        emitCNamePart(out, &t->name);
-        fprintf(out, "Choice choiceType;%s\n", t->choiceMin == 0 ? "  /* none = choice not present */" : "");
-        fprintf(out, "    union {\n");
+        emitLine(e, "%sChoice choiceType;%s", cPart(e, &t->name),
+                 t->choiceMin == 0 ? "  /* none = choice not present */" : "");
+        emitOpen(e, "union {");
         for (Index j = 0; j < t->altCount; j++) {
             BindField alt = t->alts[j];
             if (alt.kind != XSD_NONE && alt.maxOccurs != 1) {
                 alt.kind = XSD_NONE;   /* a repeated alternative is not supported yet */
             }
             alt.minOccurs = 1;         /* a union member is either selected or not */
-            emitMember(out, t, &alt, 2);
+            emitMember(e, t, &alt);
         }
-        fprintf(out, "    } choice;\n");
+        emitClose(e, "} choice;");
     }
-    for (Index j = 0; j < t->fieldCount; j++) emitMember(out, t, &t->fields[j], 1);
-    fprintf(out, "} ");
-    emitCName(out, &t->name);
-    fprintf(out, ";\n\n");
+    for (Index j = 0; j < t->fieldCount; j++) emitMember(e, t, &t->fields[j]);
+    emitClose(e, "} %s;", cIdent(e, &t->name));
+    emitBlank(e);
 
-    if (typeUsedAsOptional(model, t)) {
-        fprintf(out, "typedef struct {\n    ");
-        emitCName(out, &t->name);
-        fprintf(out, " value;\n    bool exists;\n} Optional_");
-        emitCNamePart(out, &t->name);
-        fprintf(out, ";\n\n");
-    }
+    if (typeUsedAsOptional(model, t)) emitOptionalOf(e, &t->name);
 }
 
 /** Emits a type after the types its members use, so each is declared before it is used.
  *  state: 0 = not visited, 1 = being emitted (a cycle), 2 = done */
-static void emitTypeInOrder(FILE* out, const BindModel* model, const BindType* t, unsigned char* state)
+static void emitTypeInOrder(Emit* e, const BindModel* model, const BindType* t, unsigned char* state)
 {
     unsigned char* st = &state[t - model->types];
 
@@ -351,99 +285,93 @@ static void emitTypeInOrder(FILE* out, const BindModel* model, const BindType* t
                     (int)t->name.length, t->name.str, (int)f->name.length, f->name.str);
             continue;
         }
-        emitTypeInOrder(out, model, f->complexType, state);
+        emitTypeInOrder(e, model, f->complexType, state);
     }
-    emitComplexType(out, model, t);
+    emitComplexType(e, model, t);
     *st = 2;
 }
 
 /** Emits a struct for every type, ordered so a type precedes the types that use it */
-errorCode emitComplexTypes(FILE* out, const BindModel* model)
+errorCode emitComplexTypes(Emit* e, const BindModel* model)
 {
     unsigned char* state;
 
     if (model->typeCount == 0) return EXIP_OK;
     state = (unsigned char*)calloc(model->typeCount, 1);
     if (state == NULL) return EXIP_MEMORY_ALLOCATION_ERROR;
-    for (Index i = 0; i < model->typeCount; i++) emitTypeInOrder(out, model, &model->types[i], state);
+    for (Index i = 0; i < model->typeCount; i++) emitTypeInOrder(e, model, &model->types[i], state);
     free(state);
     return EXIP_OK;
 }
 
 /** Emits the DateTime type when any struct uses xs:dateTime, so it precedes the wrappers and structs */
-void emitDateTimeType(FILE* out, const BindModel* model)
+void emitDateTimeType(Emit* e, const BindModel* model)
 {
     if (!(collectUsage(model).usedMask & (1u << XSD_DATETIME))) return;
 
-    fprintf(out,
-        "/* xs:dateTime: a C struct tm plus fractional seconds and time zone */\n"
-        "typedef struct {\n"
-        "    struct tm dateTime;      /* year since 1900, month 0-11, day, hour, min, sec */\n"
-        "    uint32_t fSecs;          /* fractional seconds value */\n"
-        "    int8_t fSecsOffset;      /* fSecs is scaled by 10^-fSecsOffset (3 = ms, 6 = us, 9 = ns) */\n"
-        "    int16_t TimeZone;        /* TZHours * 64 + TZMinutes */\n"
-        "    uint8_t presenceMask;    /* TZONE_PRESENCE and/or FRACT_PRESENCE */\n"
-        "} DateTime;\n\n"
-        "#ifndef TZONE_PRESENCE\n"
-        "#define TZONE_PRESENCE 0x01\n"
-        "#endif\n"
-        "#ifndef FRACT_PRESENCE\n"
-        "#define FRACT_PRESENCE 0x02\n"
-        "#endif\n\n");
+    emitLine(e, "/* xs:dateTime: a C struct tm plus fractional seconds and time zone */");
+    emitOpen(e, "typedef struct {");
+    emitLine(e, "struct tm dateTime;      /* year since 1900, month 0-11, day, hour, min, sec */");
+    emitLine(e, "uint32_t fSecs;          /* fractional seconds value */");
+    emitLine(e, "int8_t fSecsOffset;      /* fSecs is scaled by 10^-fSecsOffset (3 = ms, 6 = us, 9 = ns) */");
+    emitLine(e, "int16_t TimeZone;        /* TZHours * 64 + TZMinutes */");
+    emitLine(e, "uint8_t presenceMask;    /* TZONE_PRESENCE and/or FRACT_PRESENCE */");
+    emitClose(e, "} DateTime;");
+    emitBlank(e);
+    emitLine(e, "#ifndef TZONE_PRESENCE");
+    emitLine(e, "#define TZONE_PRESENCE 0x01");
+    emitLine(e, "#endif");
+    emitLine(e, "#ifndef FRACT_PRESENCE");
+    emitLine(e, "#define FRACT_PRESENCE 0x02");
+    emitLine(e, "#endif");
+    emitBlank(e);
 }
 
 /** Emits the Binary type when any struct uses xs:base64Binary, so it precedes the structs */
-void emitBinaryType(FILE* out, const BindModel* model)
+void emitBinaryType(Emit* e, const BindModel* model)
 {
     if (!(collectUsage(model).usedMask & (1u << XSD_BASE64_BINARY))) return;
 
-    fprintf(out,
-        "/* xs:base64Binary: the decoded bytes (value is NULL when not present) */\n"
-        "typedef struct {\n"
-        "    uint8_t* value;\n"
-        "    size_t len;\n"
-        "} Binary;\n\n");
+    emitLine(e, "/* xs:base64Binary: the decoded bytes (value is NULL when not present) */");
+    emitOpen(e, "typedef struct {");
+    emitLine(e, "uint8_t* value;");
+    emitLine(e, "size_t len;");
+    emitClose(e, "} Binary;");
+    emitBlank(e);
 }
 
 /** Emits the Optional wrapper typedefs used by any struct, so they precede the structs */
-void emitOptionalWrappers(FILE* out, const BindModel* model)
+void emitOptionalWrappers(Emit* e, const BindModel* model)
 {
     Usage u = collectUsage(model);
 
     if (u.optMask == 0) return;
 
-    fprintf(out, "/* Wrappers for optional values (strings and binary use an empty value or NULL instead) */\n");
+    emitLine(e, "/* Wrappers for optional values (strings and binary use an empty value or NULL instead) */");
     for (int k = 0; k < XSD_BUILTIN_COUNT; k++) {
         if (u.optMask & (1u << k)) {
-            fprintf(out, "typedef struct {\n    %s value;\n    bool exists;\n} %s;\n\n",
-                    kindTable[k].ctype, kindTable[k].optName);
+            emitOpen(e, "typedef struct {");
+            emitLine(e, "%s value;", kindTable[k].ctype);
+            emitLine(e, "bool exists;");
+            emitClose(e, "} %s;", kindTable[k].optName);
+            emitBlank(e);
         }
     }
 }
 
 /** Emits a C enum for each named enumeration simpleType, so they precede the structs */
-void emitEnumTypes(FILE* out, const BindModel* model)
+void emitEnumTypes(Emit* e, const BindModel* model)
 {
     for (Index i = 0; i < model->enumCount; i++) {
         const BindEnum* en = &model->enums[i];
-        const char* sep = "";
 
-        fprintf(out, "typedef enum {\n");
+        emitOpen(e, "typedef enum {");
         for (Index v = 0; v < en->valueCount; v++) {
-            fprintf(out, "%s    ", sep);
-            emitCName(out, &en->values[v]);
-            sep = ",\n";
+            emitLine(e, "%s%s", cIdent(e, &en->values[v]), (v + 1 < en->valueCount) ? "," : "");
         }
-        fprintf(out, "\n} ");
-        emitCName(out, &en->name);
-        fprintf(out, ";\n\n");
+        emitClose(e, "} %s;", cIdent(e, &en->name));
+        emitBlank(e);
 
-        if (enumUsedAsOptional(model, en)) {
-            fprintf(out, "typedef struct {\n    ");
-            emitCName(out, &en->name);
-            fprintf(out, " value;\n    bool exists;\n} Optional_");
-            emitCNamePart(out, &en->name);
-            fprintf(out, ";\n\n");
-        }
+        if (enumUsedAsOptional(model, en)) emitOptionalOf(e, &en->name);
     }
 }

@@ -13,7 +13,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "dynamicArray.h"
 #include "errorHandle.h"
 #include "treeTableSchema.h"
 #include "bindModel.h"
