@@ -1439,9 +1439,11 @@ if (exiType == VALUE_TYPE_STRING) {
 
 #### Generation Modes
 
+*Planned. `exipb` does not have a `--mode` option yet; today it takes a list of `.xsd.exi` files and writes the types header.*
+
 **Schema-only mode (default, production/embedded):**
 ```bash
-exipb --mode=schema-only schema.xsd
+exipb --mode=schema-only schema.xsd.exi
 ```
 Generated code uses bindapi functions: `serializeIntValue()`, `serializeFloatValue()`, etc.
 User must compile with schema and run in schema mode.
@@ -1449,7 +1451,7 @@ Smallest code size.
 
 **Dual-mode (development/debugging):**
 ```bash
-exipb --mode=dual schema.xsd
+exipb --mode=dual schema.xsd.exi
 ```
 Generated code works in both schema and schemaless modes.
 bindapi automatically routes based on `strm->schema` presence.
@@ -1482,7 +1484,7 @@ Generated code uses **clean C strings** (no EXIP types exposed to client code):
 
 ### String Type Selection
 
-**Always use fixed-size arrays** - never `char*`:
+**Fixed-size arrays when the schema gives a length, `char*` when it does not** (this is what `exipb` generates today; the original plan was fixed arrays only, see below):
 
 - **`char[N+1]`** when schema defines `maxLength=N`
   ```c
@@ -1496,17 +1498,19 @@ Generated code uses **clean C strings** (no EXIP types exposed to client code):
   };
   ```
 
-- **`char[DEFAULT_MAX+1]`** when schema has NO `maxLength` constraint
+- **`char*`** when the schema has NO `maxLength` constraint (no size limit; `NULL` when absent, and `exipb` prints a warning)
   ```c
   <xs:element name="description" type="xs:string"/>
 
-  // Generated (with --max-string=64):
+  // Generated:
   struct Person {
-      char description[65];  // Configurable default + 1
+      char* description;
   };
   ```
 
-**Benefits of fixed arrays:**
+  The original plan was a fixed `char[DEFAULT_MAX+1]` here, set with `--max-string=N`. That option is not implemented; an unbounded string is a `char*` instead, and the warning tells the schema author to add a `maxLength` to get a fixed array. Decode will allocate the string and `release` will free it. A `--max-string` option or a strict mode that rejects unbounded strings may come later.
+
+**Benefits of fixed arrays (when `maxLength` is given):**
 - No malloc/free overhead
 - No memory leaks possible
 - Predictable memory layout
@@ -1516,10 +1520,12 @@ Generated code uses **clean C strings** (no EXIP types exposed to client code):
 
 ### exipb Command Line Options
 
+*Planned. None of these options exist yet; `exipb` currently takes only a list of `.xsd.exi` files and warns about unbounded strings and arrays on its own.*
+
 ```bash
-exipb --max-string=64 schema.xsd    # Default max for unbounded strings (default)
-exipb --max-string=128 schema.xsd   # Larger default
-exipb --warn-unbounded schema.xsd   # Warn about unbounded strings
+exipb --max-string=64 schema.xsd.exi    # Default max for unbounded strings
+exipb --max-string=128 schema.xsd.exi   # Larger default
+exipb --warn-unbounded schema.xsd.exi   # Warn about unbounded strings
 ```
 
 Example warning output:
@@ -1852,6 +1858,7 @@ XSD → BinaryBuffer → generateTreeTable(..., NULL) → TreeTable AST → Walk
 Tool name: **`exipb`** (EXI Processor Binding Generator)
 
 ```bash
+# Planned command line (not implemented: today `exipb schema.xsd.exi ... > schema.h`)
 # Generate code from EXI-encoded schema
 exipb --input person.xsd.exi --output person.h person.c
 
