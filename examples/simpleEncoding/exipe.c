@@ -64,11 +64,48 @@ int main(int argc, char *argv[])
 		}
 	}
 
-	// Create test data using constructors
+	// Fill the test data declaratively: the parts are built separately, then composed
 	uint8_t binaryData[] = {0x02, 0x6d, 0x2f, 0xa5, 0x20, 0xf2, 0x61, 0x9c, 0xee, 0x0f};
-	EnumType greeting = HEJ;
-	TypesTest types = create_types_test(binaryData, sizeof(binaryData), &greeting);
-	MultipleXSDsTest testData = create_test_data(types);
+	enumType greeting = hej;   // kept as a variable so a command line option can choose it later
+
+	typesTest types = {
+		.byteTest = 11,
+		.dateTimeTest = {
+			.dateTime = {
+				.tm_year = 112,
+				.tm_mon = 6,
+				.tm_mday = 31,
+				.tm_hour = 13,
+				.tm_min = 33,
+				.tm_sec = 55
+			},
+			.fSecs = 839,
+			.fSecsOffset = 5,        // 839 x 10^-5 = 0.00839 seconds (8.39 milliseconds)
+			.TimeZone = 0,
+			.presenceMask = FRACT_PRESENCE
+		},
+		.binaryTest = { binaryData, sizeof(binaryData) },
+		.enumTest = { .value = greeting, .exists = true }
+	};
+
+	MultipleXSDsTest testData = {
+		.EXIPEncoder = {
+			.value = "This is an example of serializing EXI streams using EXIP low level API",
+			.version = "0.2",
+			.testByte = { .value = 55, .exists = true }
+		},
+		.description = "This is a test of processing XML schemes with multiple XSD files",
+		.testSetup = {
+			.value = "Simple test element with single attribute",
+			.goal = "Verify that the implementation works!"
+		},
+		.type_test = {
+			.choiceType = basicType_bool,
+			.choice = { .bool_ = true },
+			.id = { .value = 1001, .exists = true }
+		},
+		.extendedTypeTest = { .value = types, .exists = true }
+	};
 
 	tmp_err_code = encode(&testData, schemaPtr, outfile, writeFileOutputStream);
 
