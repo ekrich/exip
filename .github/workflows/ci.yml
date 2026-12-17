@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, macos-14, windows-2022]
+        os: [ubuntu-22.04, ubuntu-24.04, macos-15, windows-2022]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout current branch (full)
@@ -50,7 +50,7 @@ jobs:
             scripts\run-examples.bat
 
       - name: Generate User Documentation
-        if: startsWith(matrix.os, 'ubuntu') && (github.ref == 'refs/heads/main')
+        if: matrix.os == 'ubuntu-22.04' && (github.ref == 'refs/heads/main')
         run: |
           # Download Tectonic (musl version is statically linked, no glibc dependency)
           wget https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.16.9/tectonic-0.16.9-x86_64-unknown-linux-musl.tar.gz
@@ -60,7 +60,7 @@ jobs:
           scripts/create-user-doc.sh
 
       - name: Prepare Pages Content
-        if: startsWith(matrix.os, 'ubuntu') && (github.ref == 'refs/heads/main')
+        if: matrix.os == 'ubuntu-22.04' && (github.ref == 'refs/heads/main')
         run: |
           # Make the dirs
           mkdir -p staging/user staging/doxygen
@@ -72,7 +72,7 @@ jobs:
           cp -r docs/dev/doxygen/html/* staging/doxygen
 
       - name: Upload Pages Artifact
-        if: startsWith(matrix.os, 'ubuntu') && (github.ref == 'refs/heads/main')
+        if: matrix.os == 'ubuntu-22.04' && (github.ref == 'refs/heads/main')
         uses: actions/upload-pages-artifact@v5
         with:
           path: staging/
