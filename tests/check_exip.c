@@ -1290,6 +1290,91 @@ START_TEST (test_substitution_groups)
 }
 END_TEST
 
+/* Decodes a strict, byte-aligned stream of the enum-index schema */
+static errorCode decodeEnumIndex(EXIPSchema* schema, char* buf, Index size)
+{
+	Parser testParser;
+	BinaryBuffer buffer;
+	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+
+	buffer.buf = buf;
+	buffer.bufContent = size;
+	buffer.bufLen = size;
+	buffer.ioStrm.readWriteToStream = NULL;
+	buffer.ioStrm.stream = NULL;
+
+	TRY(initParser(&testParser, buffer, NULL));
+	tmp_err_code = parseHeader(&testParser, true);
+	if(tmp_err_code == EXIP_OK)
+	{
+		SET_STRICT(testParser.strm.header.opts.enumOpt);
+		SET_ALIGNMENT(testParser.strm.header.opts.enumOpt, BYTE_ALIGNMENT);
+		tmp_err_code = setSchema(&testParser, schema);
+	}
+	while(tmp_err_code == EXIP_OK)
+		tmp_err_code = parseNext(&testParser);
+	destroyParser(&testParser);
+	return tmp_err_code;
+}
+
+/* The enumeration index read from the stream must be below the number of values */
+START_TEST (test_enum_index_out_of_range)
+{
+	EXIPSchema schema;
+	char* schemafname[1] = {"enumIndex/enum-index.xsd.exi"};
+	char buf[OUTPUT_BUFFER_SIZE];
+	EXIStream testStrm;
+	String uri;
+	String ln;
+	QName qname = {.uri = &uri, .localName = &ln, .prefix = NULL};
+	String chVal;
+	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+	BinaryBuffer buffer;
+	EXITypeClass valueType;
+	Index size;
+
+	parseSchema(schemafname, 1, &schema);
+
+	buffer.buf = buf;
+	buffer.bufContent = 0;
+	buffer.bufLen = OUTPUT_BUFFER_SIZE;
+	buffer.ioStrm.readWriteToStream = NULL;
+	buffer.ioStrm.stream = NULL;
+
+	serialize.initHeader(&testStrm);
+	SET_STRICT(testStrm.header.opts.enumOpt);
+	SET_ALIGNMENT(testStrm.header.opts.enumOpt, BYTE_ALIGNMENT);
+
+	tmp_err_code = serialize.initStream(&testStrm, buffer, &schema);
+	fail_unless (tmp_err_code == EXIP_OK, "initStream returns an error code %d", tmp_err_code);
+	tmp_err_code += serialize.exiHeader(&testStrm);
+	tmp_err_code += serialize.startDocument(&testStrm);
+	tmp_err_code += asciiToString("urn:foo", &uri, &testStrm.memList, false);
+	tmp_err_code += asciiToString("E", &ln, &testStrm.memList, false);
+	tmp_err_code += serialize.startElement(&testStrm, qname, &valueType);
+	tmp_err_code += asciiToString("c", &chVal, &testStrm.memList, false);
+	tmp_err_code += serialize.stringData(&testStrm, chVal);
+	tmp_err_code += serialize.endElement(&testStrm);
+	tmp_err_code += serialize.endDocument(&testStrm);
+	fail_unless (tmp_err_code == EXIP_OK, "serialization ended with error code %d", tmp_err_code);
+	size = testStrm.buffer.bufContent;
+	tmp_err_code = serialize.closeEXIStream(&testStrm);
+	fail_unless (tmp_err_code == EXIP_OK, "closeEXIStream ended with error code %d", tmp_err_code);
+
+	// Byte-aligned: the last byte is the index of "c" among "a", "b", "c"
+	fail_unless (size > 0 && buf[size - 1] == 2, "unexpected stream layout");
+
+	tmp_err_code = decodeEnumIndex(&schema, buf, size);
+	fail_unless (tmp_err_code == EXIP_PARSING_COMPLETE, "valid stream: decoding returns %d", tmp_err_code);
+
+	buf[size - 1] = 3; // no fourth value
+	tmp_err_code = decodeEnumIndex(&schema, buf, size);
+	fail_unless (tmp_err_code == EXIP_INVALID_EXI_INPUT, "index 3 of 3 values: decoding returns %d", tmp_err_code);
+
+	destroySchema(&schema);
+}
+END_TEST
+
 errorCode encodeNonBlockingStreaming(EXIPSchema* schema, char* flushBuf, int buf_size, int *strmSize, unsigned char alignment);
 
 START_TEST (test_non_blocking_streaming)
@@ -2686,6 +2771,7 @@ Suite* exip_suite(void)
 		TCase *tc_Schema = tcase_create ("Schema-mode");
 		tcase_add_test (tc_Schema, test_large_doc_str_pattern);
 		tcase_add_test (tc_Schema, test_substitution_groups);
+		tcase_add_test (tc_Schema, test_enum_index_out_of_range);
 		tcase_add_test (tc_Schema, test_non_blocking_streaming);
 		tcase_add_test (tc_Schema, test_non_blocking_streaming_bytealigned);
 		tcase_add_test (tc_Schema, test_various_senml);

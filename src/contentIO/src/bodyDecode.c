@@ -1258,6 +1258,8 @@ errorCode decodeValueItem(EXIStream* strm, Index typeId, ContentHandler* handler
 					return EXIP_UNEXPECTED_ERROR;
 
 				TRY(decodeNBitUnsignedInteger(strm, getBitsNumber(eDefFound->count - 1), &indx));
+				if(indx >= eDefFound->count) // untrusted input
+					return EXIP_INVALID_EXI_INPUT;
 				value = ((String*) eDefFound->values)[indx];
 				freeable = false;
 			}
