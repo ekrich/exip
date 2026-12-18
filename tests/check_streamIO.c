@@ -979,6 +979,60 @@ START_TEST (test_encodeDecimalValue)
 }
 END_TEST
 
+START_TEST (test_encodeDateTimeFractionalSecs)
+{
+	// Fractional seconds are sent as an unsigned integer with the digits reversed
+	// (EXI 1.0 section 7.1.8): .102 is sent as 201. Zeros between digits must survive.
+	// value * 10^-(offset+1) seconds
+	const struct { unsigned int value; unsigned char offset; const char* text; } cases[] = {
+		{102, 2, ".102"}, {102, 3, ".0102"}, {1002, 3, ".1002"}, {1, 3, ".0001"},
+		{1, 0, ".1"}, {5, 0, ".5"}, {123456, 5, ".123456"}
+	};
+	EXIStream testStream;
+	char buf[30];
+	errorCode err = EXIP_UNEXPECTED_ERROR;
+	EXIPDateTime dt_val;
+	EXIPDateTime res;
+	size_t i;
+
+	makeDefaultOpts(&testStream.header.opts);
+	testStream.buffer.buf = buf;
+	testStream.buffer.bufLen = 30;
+	testStream.buffer.bufContent = 30;
+	testStream.buffer.ioStrm.readWriteToStream = NULL;
+	testStream.buffer.ioStrm.stream = NULL;
+	initAllocList(&testStream.memList);
+
+	for(i = 0; i < sizeof(cases) / sizeof(cases[0]); i++)
+	{
+		memset(&dt_val, 0, sizeof(dt_val));
+		dt_val.dateTime.tm_year = 126; // 2026
+		dt_val.dateTime.tm_mon = 0;
+		dt_val.dateTime.tm_mday = 1;
+		dt_val.presenceMask = FRACT_PRESENCE;
+		dt_val.fSecs.value = cases[i].value;
+		dt_val.fSecs.offset = cases[i].offset;
+
+		testStream.context.bufferIndx = 0;
+		testStream.context.bitPointer = 0;
+		err = encodeDateTimeValue(&testStream, VALUE_TYPE_DATE_TIME, dt_val);
+		fail_unless (err == EXIP_OK, "encodeDateTimeValue returns error code %d for %s", err, cases[i].text);
+
+		testStream.context.bufferIndx = 0;
+		testStream.context.bitPointer = 0;
+		memset(&res, 0, sizeof(res));
+		err = decodeDateTimeValue(&testStream, VALUE_TYPE_DATE_TIME, &res);
+		fail_unless (err == EXIP_OK, "decodeDateTimeValue returns error code %d for %s", err, cases[i].text);
+		fail_unless (IS_PRESENT(res.presenceMask, FRACT_PRESENCE), "Fractional seconds %s missing after decoding", cases[i].text);
+		fail_unless (res.fSecs.value == cases[i].value && res.fSecs.offset == cases[i].offset,
+				"Fractional seconds %s decoded as value %u offset %u", cases[i].text,
+				(unsigned int) res.fSecs.value, (unsigned int) res.fSecs.offset);
+	}
+
+	freeAllocList(&testStream.memList);
+}
+END_TEST
+
 /* END: streamEncode tests */
 
 
@@ -1078,6 +1132,7 @@ Suite * streamIO_suite (void)
 	  tcase_add_test (tc_sEncode, test_encodeFloatValue);
 	  tcase_add_test (tc_sEncode, test_encodeIntegerValue);
 	  tcase_add_test (tc_sEncode, test_encodeDecimalValue);
+	  tcase_add_test (tc_sEncode, test_encodeDateTimeFractionalSecs);
 	  suite_add_tcase (s, tc_sEncode);
   }
 

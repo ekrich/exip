@@ -307,7 +307,9 @@ errorCode decodeDateTimeValue(EXIStream* strm, EXIType dtType, EXIPDateTime* dt_
 				tmp = fSecs % 10;
 				dt_val->fSecs.offset++;
 
-				if(tmp != 0)
+				// Skip only the leading zeros of the reversed digits (trailing zeros of the fraction),
+				// keep zeros between non-zero digits (.102 is encoded as 201)
+				if(tmp != 0 || dt_val->fSecs.value != 0)
 				{
 					dt_val->fSecs.value = dt_val->fSecs.value*10 + tmp;
 				}
