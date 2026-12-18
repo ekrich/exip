@@ -13,8 +13,9 @@ exipb [--help] [schema.xsd.exi ...] > schema.h
 
 - The schemas must be EXI-encoded with prefixes preserved (the `.xsd.exi` files in
   `examples/simpleEncoding` are).
-- Give every schema that is imported as well as the schema that imports it. There is
-  no import loader; the files you pass are all that `exipb` knows.
+- Give every schema that is imported as well as the schema that imports it. Imports are
+  matched by namespace; `schemaLocation` is not used and nothing is loaded from the network,
+  so the file that provides each imported namespace must be on the command line.
 - With no arguments it uses the three `examples/simpleEncoding/exipe-test-*xsd.exi`
   schemas, so run it from the repository root.
 - Generated code goes to stdout. Progress and warnings go to stderr.
@@ -116,6 +117,7 @@ the encoder.
   `whiteSpace`, `min`/`maxInclusive`/`Exclusive`, `totalDigits`, `fractionDigits`) are
   ignored; each one is reported with a warning
 - recursive types, and type name collisions across namespaces
+- chameleon includes (an included schema with no target namespace)
 - encode and decode code, and a `release` function for decoded data. `release` is planned to
   free what a struct owns (decoded `char*`, `Binary.value`, array buffers), not the struct
   itself, so it is safe on a stack struct. The name follows nanopb's `pb_release`.

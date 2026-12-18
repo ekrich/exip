@@ -66,6 +66,8 @@
 			<li> Datatype Representation Map is not supported </li>
 			<li> Fragments are only partially supported </li>
 			<li> Few XML schema constructs are not implemented yet (e.g., string pattern facets for Restricted Character Sets, global attributes) </li>
+			<li> Imported schemas are never loaded from their schemaLocation or the network; add each imported schema file to the command line </li>
+			<li> Chameleon includes (an included schema with no target namespace) are not supported; give the shared file a target namespace and use xs:import </li>
 		</ul>
 	</main>
 </div>
