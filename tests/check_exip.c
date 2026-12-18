@@ -145,6 +145,86 @@ START_TEST (test_default_options)
 }
 END_TEST
 
+typedef struct
+{
+	char data[OUTPUT_BUFFER_SIZE];
+	size_t len;
+} MemorySink;
+
+static size_t writeMemorySink(void* buf, size_t size, void* stream)
+{
+	MemorySink* sink = (MemorySink*) stream;
+
+	if(sink->len + size > OUTPUT_BUFFER_SIZE)
+		return 0;
+	memcpy(sink->data + sink->len, buf, size);
+	sink->len += size;
+	return size;
+}
+
+/* Encodes a small schema-less document to an output stream. Returns the stream
+ * size that endDocument stores in bufContent. */
+static Index encodeToMemorySink(unsigned char alignment, MemorySink* sink)
+{
+	EXIStream testStrm;
+	String uri;
+	String ln;
+	QName qname = {.uri = &uri, .localName = &ln, .prefix = NULL};
+	String chVal;
+	char buf[OUTPUT_BUFFER_SIZE];
+	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+	BinaryBuffer buffer;
+	EXITypeClass valueType;
+	Index streamSize;
+
+	sink->len = 0;
+	buffer.buf = buf;
+	buffer.bufContent = 0;
+	buffer.bufLen = OUTPUT_BUFFER_SIZE;
+	buffer.ioStrm.readWriteToStream = writeMemorySink;
+	buffer.ioStrm.stream = sink;
+
+	serialize.initHeader(&testStrm);
+	SET_ALIGNMENT(testStrm.header.opts.enumOpt, alignment);
+
+	tmp_err_code = serialize.initStream(&testStrm, buffer, NULL);
+	fail_unless (tmp_err_code == EXIP_OK, "initStream returns an error code %d", tmp_err_code);
+
+	tmp_err_code += serialize.exiHeader(&testStrm);
+	tmp_err_code += serialize.startDocument(&testStrm);
+	tmp_err_code += asciiToString("", &uri, &testStrm.memList, false);
+	tmp_err_code += asciiToString("a", &ln, &testStrm.memList, false);
+	tmp_err_code += serialize.startElement(&testStrm, qname, &valueType);
+	tmp_err_code += asciiToString("text", &chVal, &testStrm.memList, false);
+	tmp_err_code += serialize.stringData(&testStrm, chVal);
+	tmp_err_code += serialize.endElement(&testStrm);
+	tmp_err_code += serialize.endDocument(&testStrm);
+	fail_unless (tmp_err_code == EXIP_OK, "serialization ended with error code %d", tmp_err_code);
+
+	streamSize = testStrm.buffer.bufContent;
+
+	tmp_err_code = serialize.closeEXIStream(&testStrm);
+	fail_unless (tmp_err_code == EXIP_OK, "serialize.closeEXIStream ended with error code %d", tmp_err_code);
+
+	return streamSize;
+}
+
+START_TEST (test_close_stream_output_length)
+{
+	MemorySink sink;
+	Index streamSize;
+
+	streamSize = encodeToMemorySink(BIT_PACKED, &sink);
+	fail_unless (sink.len == streamSize, "bit-packed: %u bytes written to the output stream, expected %u",
+			(unsigned int) sink.len, (unsigned int) streamSize);
+
+	// A byte-aligned stream always ends on a byte boundary, so no partially filled last byte exists
+	streamSize = encodeToMemorySink(BYTE_ALIGNMENT, &sink);
+	fail_unless (sink.len == streamSize, "byte-aligned: %u bytes written to the output stream, expected %u",
+			(unsigned int) sink.len, (unsigned int) streamSize);
+}
+END_TEST
+
 START_TEST (test_fragment_option)
 {
 	EXIStream testStrm;
@@ -2675,6 +2755,7 @@ Suite* exip_suite(void)
 		/* Schema-less test case */
 		TCase *tc_SchLess = tcase_create ("SchemaLess");
 		tcase_add_test (tc_SchLess, test_default_options);
+		tcase_add_test (tc_SchLess, test_close_stream_output_length);
 		tcase_add_test (tc_SchLess, test_fragment_option);
 		tcase_add_test (tc_SchLess, test_value_part_zero);
 		tcase_add_test (tc_SchLess, test_recursive_defs);

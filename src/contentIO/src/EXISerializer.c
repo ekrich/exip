@@ -1036,7 +1036,9 @@ errorCode closeEXIStream(EXIStream* strm)
 	// Flush the buffer first if there is an output Stream
 	if(strm->buffer.ioStrm.readWriteToStream != NULL)
 	{
-		if((Index)strm->buffer.ioStrm.readWriteToStream(strm->buffer.buf, strm->context.bufferIndx + 1, strm->buffer.ioStrm.stream) < strm->context.bufferIndx + 1)
+		// The byte at bufferIndx holds bits of this stream only when bitPointer > 0 (same rule as endDocument)
+		Index lastLen = strm->context.bufferIndx + (strm->context.bitPointer > 0);
+		if((Index)strm->buffer.ioStrm.readWriteToStream(strm->buffer.buf, lastLen, strm->buffer.ioStrm.stream) < lastLen)
 			tmp_err_code = EXIP_BUFFER_END_REACHED;
 	}
 
