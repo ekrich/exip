@@ -806,6 +806,7 @@ errorCode decodeLn(EXIStream* strm, Index uriId, Index* lnId)
 		String lnStr;
 		DEBUG_MSG(INFO, DEBUG_CONTENT_IO, (">local-name table: miss\n"));
 
+		TRY(checkInputLength(strm, tmpVar - 1));
 		TRY(allocateStringMemoryManaged(&(lnStr.str),(Index) (tmpVar - 1), &strm->memList));
 		TRY(decodeStringOnly(strm, (Index)tmpVar - 1, &lnStr));
 
@@ -913,6 +914,7 @@ errorCode decodeStringValue(EXIStream* strm, QNameID qnameID, String* value)
 	{
 		Index vStrLen = (Index) tmpVar - 2;
 
+		TRY(checkInputLength(strm, tmpVar - 2));
 		TRY(allocateStringMemory(&value->str, vStrLen));
 		TRY(decodeStringOnly(strm, vStrLen, value));
 

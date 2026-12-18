@@ -479,6 +479,59 @@ START_TEST (test_decodeBinary)
 }
 END_TEST
 
+/* Without a reader callback, a length read from the stream cannot exceed the buffer */
+START_TEST (test_decodeLengthBeyondInput)
+{
+  EXIStream testStream;
+  char buf[7];
+  String str_val;
+  char* bin_val = NULL;
+  Index nbytes = 0;
+  errorCode err = EXIP_UNEXPECTED_ERROR;
+
+  makeDefaultOpts(&testStream.header.opts);
+  testStream.buffer.buf = buf;
+  testStream.buffer.bufLen = 7;
+  testStream.buffer.ioStrm.readWriteToStream = NULL;
+  testStream.buffer.ioStrm.stream = NULL;
+  initAllocList(&testStream.memList);
+
+  // Length 2 followed by exactly 2 characters: valid
+  buf[0] = (char) 0x02;
+  buf[1] = (char) 0x65; // e
+  buf[2] = (char) 0x54; // T
+  testStream.buffer.bufContent = 3;
+  testStream.context.bitPointer = 0;
+  testStream.context.bufferIndx = 0;
+  err = decodeString(&testStream, &str_val);
+  fail_unless (err == EXIP_OK, "decodeString of a string that fits returns error code %d", err);
+
+  // Length 0x7FFFFFFF followed by 2 bytes
+  buf[0] = (char) 0xFF;
+  buf[1] = (char) 0xFF;
+  buf[2] = (char) 0xFF;
+  buf[3] = (char) 0xFF;
+  buf[4] = (char) 0x07;
+  buf[5] = (char) 0x65;
+  buf[6] = (char) 0x54;
+  testStream.buffer.bufContent = 7;
+
+  testStream.context.bitPointer = 0;
+  testStream.context.bufferIndx = 0;
+  err = decodeString(&testStream, &str_val);
+  fail_unless (err == EXIP_INVALID_EXI_INPUT, "decodeString of length 0x7FFFFFFF returns error code %d", err);
+
+  testStream.context.bitPointer = 0;
+  testStream.context.bufferIndx = 0;
+  err = decodeBinary(&testStream, &bin_val, &nbytes);
+  if(err == EXIP_OK)
+    EXIP_MFREE(bin_val);
+  fail_unless (err == EXIP_INVALID_EXI_INPUT, "decodeBinary of length 0x7FFFFFFF returns error code %d", err);
+
+  freeAllocList(&testStream.memList);
+}
+END_TEST
+
 START_TEST (test_decodeFloat)
 {
 	EXIStream testStream;
@@ -1061,6 +1114,7 @@ Suite * streamIO_suite (void)
 	  tcase_add_test (tc_sDecode, test_decodeUnsignedInteger);
 	  tcase_add_test (tc_sDecode, test_decodeString);
 	  tcase_add_test (tc_sDecode, test_decodeBinary);
+	  tcase_add_test (tc_sDecode, test_decodeLengthBeyondInput);
 	  tcase_add_test (tc_sDecode, test_decodeFloat);
 	  tcase_add_test (tc_sDecode, test_decodeIntegerValue);
 	  tcase_add_test (tc_sDecode, test_decodeDecimalValue);

@@ -57,6 +57,16 @@ errorCode decodeNBitUnsignedInteger(EXIStream* strm, unsigned char n, unsigned l
 	return EXIP_OK;
 }
 
+errorCode checkInputLength(EXIStream* strm, UnsignedInteger len)
+{
+	if(strm->buffer.ioStrm.readWriteToStream != NULL)
+		return EXIP_OK; // the value can be read in several chunks
+	// Without a reader the value has to fit into the buffer (see pushEXIData)
+	if(len > (UnsignedInteger) strm->buffer.bufLen)
+		return EXIP_INVALID_EXI_INPUT;
+	return EXIP_OK;
+}
+
 errorCode decodeBoolean(EXIStream* strm, bool* bool_val)
 {
 	//TODO:  when pattern facets are available in the schema datatype - handle it differently
@@ -94,6 +104,7 @@ errorCode decodeString(EXIStream* strm, String* string_val)
 	UnsignedInteger string_length = 0;
 	DEBUG_MSG(INFO, DEBUG_STREAM_IO, (">> (string)"));
 	TRY(decodeUnsignedInteger(strm, &string_length));
+	TRY(checkInputLength(strm, string_length));
 	TRY(allocateStringMemoryManaged(&(string_val->str),(Index) string_length, &strm->memList));
 
 	return decodeStringOnly(strm,(Index)  string_length, string_val);
@@ -130,6 +141,7 @@ errorCode decodeBinary(EXIStream* strm, char** binary_val, Index* nbytes)
 
 	DEBUG_MSG(INFO, DEBUG_STREAM_IO, (">> (binary)"));
 	TRY(decodeUnsignedInteger(strm, &length));
+	TRY(checkInputLength(strm, length));
 	*nbytes = (Index) length;
 	(*binary_val) = (char*) EXIP_MALLOC(length); // This memory should be manually freed after the content handler is invoked
 	if((*binary_val) == NULL)
