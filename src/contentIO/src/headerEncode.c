@@ -80,6 +80,7 @@ errorCode encodeHeader(EXIStream* strm)
 		options_strm.context.currAttr.uriId = URI_MAX;
 		options_strm.context.expectATData = false;
 		options_strm.context.isNilType = false;
+		options_strm.context.typeCast = false;
 		options_strm.context.attrTypeId = 0;
 		options_strm.gStack = NULL;
 		options_strm.schema = (EXIPSchema*) &ops_schema;

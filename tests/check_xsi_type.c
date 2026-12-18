@@ -15,6 +15,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include <check.h>
 #include "procTypes.h"
 #include "EXISerializer.h"
@@ -322,6 +323,139 @@ START_TEST (test_simple_schema)
 }
 END_TEST
 
+/* Encodes <t:R><t:P xsi:type="t:typeName">[<t:X>a</t:X>]</t:P></t:R> (strict, options in
+ * the header, bit-packed) and returns the stream size. */
+static Index encodeCast(EXIPSchema* schema, const char* typeName, bool withX, char* buf)
+{
+	EXIStream testStrm;
+	String uri;
+	String ln;
+	QName qname = {.uri = &uri, .localName = &ln, .prefix = NULL};
+	String chVal;
+	errorCode tmp_err_code = EXIP_OK;
+	BinaryBuffer buffer;
+	EXITypeClass valueType;
+	Index streamSize;
+
+	buffer.buf = buf;
+	buffer.bufContent = 0;
+	buffer.bufLen = OUTPUT_BUFFER_SIZE;
+	buffer.ioStrm.readWriteToStream = NULL;
+	buffer.ioStrm.stream = NULL;
+
+	serialize.initHeader(&testStrm);
+	testStrm.header.has_options = true;
+	SET_STRICT(testStrm.header.opts.enumOpt);
+
+	tmp_err_code = serialize.initStream(&testStrm, buffer, schema);
+	fail_unless (tmp_err_code == EXIP_OK, "initStream returns an error code %d", tmp_err_code);
+
+	tmp_err_code += serialize.exiHeader(&testStrm);
+	tmp_err_code += serialize.startDocument(&testStrm);
+	tmp_err_code += asciiToString("urn:t", &uri, &testStrm.memList, false);
+	tmp_err_code += asciiToString("R", &ln, &testStrm.memList, false);
+	tmp_err_code += serialize.startElement(&testStrm, qname, &valueType);
+	tmp_err_code += asciiToString("P", &ln, &testStrm.memList, false);
+	tmp_err_code += serialize.startElement(&testStrm, qname, &valueType);
+
+	tmp_err_code += asciiToString(XSI, &uri, &testStrm.memList, false);
+	tmp_err_code += asciiToString("type", &ln, &testStrm.memList, false);
+	tmp_err_code += serialize.attribute(&testStrm, qname, true, &valueType);
+	tmp_err_code += asciiToString("urn:t", &uri, &testStrm.memList, false);
+	tmp_err_code += asciiToString(typeName, &ln, &testStrm.memList, false);
+	tmp_err_code += serialize.qnameData(&testStrm, qname);
+
+	if(withX)
+	{
+		tmp_err_code += asciiToString("X", &ln, &testStrm.memList, false);
+		tmp_err_code += serialize.startElement(&testStrm, qname, &valueType);
+		tmp_err_code += asciiToString("a", &chVal, &testStrm.memList, false);
+		tmp_err_code += serialize.stringData(&testStrm, chVal);
+		tmp_err_code += serialize.endElement(&testStrm);
+	}
+
+	tmp_err_code += serialize.endElement(&testStrm);
+	tmp_err_code += serialize.endElement(&testStrm);
+	tmp_err_code += serialize.endDocument(&testStrm);
+	fail_unless (tmp_err_code == EXIP_OK, "serialization of xsi:type=%s ended with error code %d", typeName, tmp_err_code);
+
+	streamSize = testStrm.buffer.bufContent;
+	tmp_err_code = serialize.closeEXIStream(&testStrm);
+	fail_unless (tmp_err_code == EXIP_OK, "serialize.closeEXIStream ended with error code %d", tmp_err_code);
+
+	return streamSize;
+}
+
+static errorCode countStringData(const String value, void* app_data)
+{
+	(*(int*) app_data)++;
+	return EXIP_OK;
+}
+
+/* Decodes a stream and returns the parser result; *strings counts the character data events. */
+static errorCode decodeCast(EXIPSchema* schema, const unsigned char* data, Index len, int* strings)
+{
+	Parser testParser;
+	BinaryBuffer buffer;
+	char buf[OUTPUT_BUFFER_SIZE];
+	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+
+	memcpy(buf, data, len);
+	buffer.buf = buf;
+	buffer.bufContent = len;
+	buffer.bufLen = OUTPUT_BUFFER_SIZE;
+	buffer.ioStrm.readWriteToStream = NULL;
+	buffer.ioStrm.stream = NULL;
+	*strings = 0;
+
+	tmp_err_code = initParser(&testParser, buffer, strings);
+	fail_unless (tmp_err_code == EXIP_OK, "initParser returns an error code %d", tmp_err_code);
+	testParser.handler.stringData = countStringData;
+
+	tmp_err_code = parseHeader(&testParser, false);
+	if(tmp_err_code == EXIP_OK)
+		tmp_err_code = setSchema(&testParser, schema);
+	while(tmp_err_code == EXIP_OK)
+		tmp_err_code = parseNext(&testParser);
+
+	destroyParser(&testParser);
+	return tmp_err_code;
+}
+
+START_TEST (test_xsi_type_cast_second_level)
+{
+	// EXI 1.0 section 8.5.4.4.2: in strict mode AT(xsi:type) and AT(xsi:nil) are added to element
+	// grammars only. The type grammar selected by xsi:type has no second-level productions, even
+	// when the type has named sub-types. Expected streams are the output of EXIficient 1.0.7 and rexi 0.3.1.
+	const unsigned char subEmpty[] = {0xa0, 0x46, 0x80, 0x38};          // Sub has a named sub-type
+	const unsigned char subWithX[] = {0xa0, 0x46, 0x80, 0x30, 0x0d, 0x84};
+	const unsigned char subSubEmpty[] = {0xa0, 0x46, 0x80, 0x48};       // SubSub has none
+	EXIPSchema schema;
+	char buf[OUTPUT_BUFFER_SIZE];
+	Index size;
+	int strings;
+	errorCode tmp_err_code;
+
+	parseSchema("xsitype/castSubTypes.exs", &schema);
+
+	size = encodeCast(&schema, "Sub", false, buf);
+	fail_unless (size == sizeof(subEmpty) && memcmp(buf, subEmpty, size) == 0, "xsi:type=Sub: wrong encoding (%u bytes)", (unsigned int) size);
+	size = encodeCast(&schema, "Sub", true, buf);
+	fail_unless (size == sizeof(subWithX) && memcmp(buf, subWithX, size) == 0, "xsi:type=Sub with X: wrong encoding (%u bytes)", (unsigned int) size);
+	size = encodeCast(&schema, "SubSub", false, buf);
+	fail_unless (size == sizeof(subSubEmpty) && memcmp(buf, subSubEmpty, size) == 0, "xsi:type=SubSub: wrong encoding (%u bytes)", (unsigned int) size);
+
+	tmp_err_code = decodeCast(&schema, subEmpty, sizeof(subEmpty), &strings);
+	fail_unless (tmp_err_code == EXIP_PARSING_COMPLETE && strings == 0, "xsi:type=Sub: decoding returns %d, %d strings", tmp_err_code, strings);
+	tmp_err_code = decodeCast(&schema, subWithX, sizeof(subWithX), &strings);
+	fail_unless (tmp_err_code == EXIP_PARSING_COMPLETE && strings == 1, "xsi:type=Sub with X: decoding returns %d, %d strings", tmp_err_code, strings);
+	tmp_err_code = decodeCast(&schema, subSubEmpty, sizeof(subSubEmpty), &strings);
+	fail_unless (tmp_err_code == EXIP_PARSING_COMPLETE && strings == 0, "xsi:type=SubSub: decoding returns %d, %d strings", tmp_err_code, strings);
+
+	destroySchema(&schema);
+}
+END_TEST
+
 #if PRINTOUTS
 static void printURI(const String *str) {
 	if	(stringEqualToAscii(*str, XSI))
@@ -544,6 +678,7 @@ Suite* exip_suite(void)
 		/* Schema-mode test case */
 		TCase *tc_Schema = tcase_create ("Schema-mode");
 		tcase_add_test (tc_Schema, test_simple_schema);
+		tcase_add_test (tc_Schema, test_xsi_type_cast_second_level);
 		suite_add_tcase (s, tc_Schema);
 	}
 

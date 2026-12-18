@@ -1158,6 +1158,9 @@ struct StreamContext
 	/** true if the current grammar rule must be processed as EmptyType grammar */
 	bool isNilType;
 
+	/** true right after xsi:type selected a type grammar: in strict mode its first event has no second level */
+	bool typeCast;
+
 	/** Value type of the expected attribute */
 	Index attrTypeId;
 };
