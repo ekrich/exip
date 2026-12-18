@@ -67,6 +67,11 @@ When encoding the XML Schema file, configure the following settings:
 \item EXI output file (output .exi file)
 \end{itemize}
 
+Name the output file after the input file with \texttt{.exi} added, which is the EXIficient default.
+For example, \texttt{myschema.xsd} becomes \texttt{myschema.xsd.exi}. If \texttt{myschema.xsd} imports \texttt{bar.xsd}, encode
+that file too and keep its name (\texttt{bar.xsd.exi}) next to \texttt{myschema.xsd.exi}. Currently every schema
+file must be given to the tool, for example \texttt{exipg -schema=myschema.xsd.exi,bar.xsd.exi}.
+
 If you leave ``Include EXI options'' unchecked, you need to use the \texttt{-ops=0001000} argument
 of the \texttt{exipg utility} to specify the out-of-band options (bit 4 enables Preserve Prefixes).
 

@@ -1150,6 +1150,8 @@ The schema gives the binding essential metadata:
 
 **Key:** `generateOptimizedTreeTable()` does all TreeTable generation, include/import resolution, and type hierarchy linking in one call. Generated code uses EXIP's existing `serialize.*Data()` API with simple type conversions where needed.
 
+**Schema file names:** EXIficient names its output after the input with `.exi` added, so `myschema.xsd` becomes `myschema.xsd.exi`. Today every schema is given on the command line (`exipb myschema.xsd.exi bar.xsd.exi`). Planned: `exipb` resolves `<import schemaLocation="bar.xsd">` itself through the `loadSchemaHandler` callback by looking for `bar.xsd.exi` next to the first schema (and in `-I` directories), with a `bar-xsd.exi` fallback for the example schemas. Only `myschema.xsd.exi` would then need to be given.
+
 
 ### Ownership and Filling Structs
 
