@@ -15,7 +15,6 @@
 #define SCHEMA_LOADER_H_
 
 #include "procTypes.h"
-#include "grammarGenerator.h"
 
 #define MAX_XSD_FILES_COUNT 10
 
