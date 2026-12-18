@@ -415,18 +415,17 @@ void destroyTreeTable(TreeTable* treeT);
 errorCode generateTreeTables(BinaryBuffer* buffers, unsigned int bufCount, SchemaFormat schemaFormat, EXIOptions* opt, TreeTable* treeT, EXIPSchema* schema);
 
 /**
- * @brief Given a set of TreeTable instances, resolve the &lt;include&gt; or &lt;import&gt; dependencies
+ * @brief Given a set of TreeTable instances, check that the &lt;include&gt; and &lt;import&gt; dependencies are loaded
  *
- * @param[in, out] schema the EXIPSchema object
- * @param[in, out] treeT a pointer to an array of tree table objects (can be RE-ALLOCED!)
- * @param[in, out] count the number of tree table objects
- * @param[in] loadSchemaHandler Call-back handler for loading &lt;include&gt;-ed or &lt;import&gt;-ed schema files; Can be left NULL
- * if no &lt;include&gt; or &lt;import&gt; statements are used in the XML schema.
+ * Nothing is loaded: every &lt;import&gt; namespace must be the target namespace of another TreeTable
+ * and every &lt;include&gt; needs another TreeTable with the same target namespace.
  *
- * @return Error handling code
+ * @param[in] treeT an array of tree table objects
+ * @param[in] count the number of tree table objects
+ *
+ * @return Error handling code; EXIP_INVALID_EXIP_CONFIGURATION if a dependency is missing
  */
-errorCode resolveIncludeImportReferences(EXIPSchema* schema, TreeTable** treeT, unsigned int* count,
-		errorCode (*loadSchemaHandler) (String* namespace, String* schemaLocation, BinaryBuffer** buffers, unsigned int* bufCount, SchemaFormat* schemaFormat, EXIOptions** opt));
+errorCode resolveIncludeImportReferences(TreeTable* treeT, unsigned int count);
 
 /**
  * @brief Links derived types to base types, elements to types and references to global elements
@@ -468,11 +467,9 @@ errorCode resolveTypeHierarchy(EXIPSchema* schema, TreeTable* treeT, unsigned in
  * for processing the EXI XSD stream although no options are specified in the EXI header. If there are
  * options defined in the EXI header of the XSD stream then this parameter must be NULL.
  * @param[out] treeT pointer to an array of linked TreeTable structures (allocated by this function)
- * @param[out] treeTCount the number of TreeTable structures in the array (may differ from bufCount due to includes/imports)
+ * @param[out] treeTCount the number of TreeTable structures in the array (equals bufCount)
  * @param[out] subsTbl substitution group table mapping heads to their substitutes (must be initialized before calling)
  * @param[in, out] schema EXIPSchema for string table population during parse (can be NULL for code generation use case)
- * @param[in] loadSchemaHandler Call-back handler for loading &lt;include&gt;-ed or &lt;import&gt;-ed schema files; Can be left NULL
- * if no &lt;include&gt; or &lt;import&gt; statements are used in the XML schema.
  * @return Error handling code
  *
  * @note In the case of &lt;include&gt; - both the host- and included-schema must have identical target namespace.
@@ -481,8 +478,7 @@ errorCode resolveTypeHierarchy(EXIPSchema* schema, TreeTable* treeT, unsigned in
  * namespace, although this is allowed by the XML Schema spec.
  */
 errorCode generateOptimizedTreeTable(const BinaryBuffer* buffers, const unsigned int bufCount, const SchemaFormat schemaFormat, const EXIOptions* opt,
-		TreeTable** treeT, unsigned int* treeTCount, SubstituteTable* subsTbl, EXIPSchema* schema,
-		errorCode (*loadSchemaHandler) (String* namespace, String* schemaLocation, BinaryBuffer** buffers, unsigned int* bufCount, SchemaFormat* schemaFormat, EXIOptions** opt));
+		TreeTable** treeT, unsigned int* treeTCount, SubstituteTable* subsTbl, EXIPSchema* schema);
 
 /**
  * @brief Given types resolved TreeTable objects that are created from a XML schema files,

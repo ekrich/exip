@@ -283,7 +283,7 @@ int main(int argc, char *argv[])
 
     // Generate optimized TreeTable
     err = generateOptimizedTreeTable(buffers, fileCount, SCHEMA_FORMAT_XSD_EXI, &opts,
-                                      &treeT, &treeTCount, &subsTbl, &schema, NULL);
+                                      &treeT, &treeTCount, &subsTbl, &schema);
 
     if (err != EXIP_OK) {
         fprintf(stderr, "Error generating TreeTable: %d\n", err);

@@ -225,8 +225,7 @@ errorCode generateSchemaInformedGrammars(
     unsigned int bufCount,       // Number of schema files
     SchemaFormat schemaFormat,   // SCHEMA_FORMAT_XSD_EXI
     EXIOptions* opt,            // Processing options
-    EXIPSchema* schema,         // Output schema structure
-    loadSchemaHandler handler   // For imports/includes
+    EXIPSchema* schema          // Output schema structure
 );
 ```
 
@@ -239,8 +238,7 @@ tmp_err_code = generateSchemaInformedGrammars(
     schemaFilesCount,
     SCHEMA_FORMAT_XSD_EXI,  // Input format
     opt,                     // Options mask
-    schema,                  // Output
-    NULL                     // No import handler
+    schema                   // Output
 );
 ```
 

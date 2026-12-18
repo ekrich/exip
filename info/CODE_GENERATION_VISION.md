@@ -1143,7 +1143,7 @@ The schema gives the binding essential metadata:
 ## Code Generation Pipeline (Simple Steps)
 
 1. **Load schemas** - Load EXI-encoded XSD files into `BinaryBuffer[]` using `loadSchemaFiles()`
-2. **Parse and optimize TreeTable AST** - Call `generateOptimizedTreeTable(buffers, ..., &treeT, &treeTCount, &subsTbl, NULL, NULL)` - NULL for schema and loadSchemaHandler means no string table population, just build and link AST
+2. **Parse and optimize TreeTable AST** - Call `generateOptimizedTreeTable(buffers, ..., &treeT, &treeTCount, &subsTbl, &schema)` - builds and links the AST; the schema's string tables are filled during the same parse
 3. **Walk TreeTable** - Extract type definitions, element names, attribute names, namespaces from linked AST
 4. **Generate C constants** - Emit static const String declarations for all namespaces and element/attribute names (like exipe example)
 5. **Generate C code** - Emit structs, `encode()`/`decode()` functions using reusable type-conversion helpers

@@ -52,8 +52,7 @@ errorCode generateTreeTables(BinaryBuffer* buffers, unsigned int bufCount, Schem
 }
 
 errorCode generateOptimizedTreeTable(const BinaryBuffer* buffers, const unsigned int bufCount, const SchemaFormat schemaFormat, const EXIOptions* opt,
-		TreeTable** treeT, unsigned int* treeTCount, SubstituteTable* subsTbl, EXIPSchema* schema,
-		errorCode (*loadSchemaHandler) (String* namespace, String* schemaLocation, BinaryBuffer** buffers, unsigned int* bufCount, SchemaFormat* schemaFormat, EXIOptions** opt))
+		TreeTable** treeT, unsigned int* treeTCount, SubstituteTable* subsTbl, EXIPSchema* schema)
 {
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	unsigned int i = 0;
@@ -76,7 +75,7 @@ errorCode generateOptimizedTreeTable(const BinaryBuffer* buffers, const unsigned
 
 	TRY(generateTreeTables((BinaryBuffer*)buffers, bufCount, schemaFormat, (EXIOptions*)opt, *treeT, schema));
 
-	TRY(resolveIncludeImportReferences(schema, treeT, treeTCount, loadSchemaHandler));
+	TRY(resolveIncludeImportReferences(*treeT, *treeTCount));
 
 #if DEBUG_GRAMMAR_GEN == ON && EXIP_DEBUG_LEVEL == INFO
 	{
@@ -151,8 +150,7 @@ errorCode generateOptimizedTreeTable(const BinaryBuffer* buffers, const unsigned
 	return tmp_err_code;
 }
 
-errorCode generateSchemaInformedGrammars(BinaryBuffer* buffers, unsigned int bufCount, SchemaFormat schemaFormat, EXIOptions* opt, EXIPSchema* schema,
-		errorCode (*loadSchemaHandler) (String* namespace, String* schemaLocation, BinaryBuffer** buffers, unsigned int* bufCount, SchemaFormat* schemaFormat, EXIOptions** opt))
+errorCode generateSchemaInformedGrammars(BinaryBuffer* buffers, unsigned int bufCount, SchemaFormat schemaFormat, EXIOptions* opt, EXIPSchema* schema)
 {
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	TreeTable* treeT = NULL;
@@ -160,7 +158,7 @@ errorCode generateSchemaInformedGrammars(BinaryBuffer* buffers, unsigned int buf
 	unsigned int treeTCount = 0;
 	unsigned int i = 0;
 
-	TRY(generateOptimizedTreeTable(buffers, bufCount, schemaFormat, opt, &treeT, &treeTCount, &substituteTbl, schema, loadSchemaHandler));
+	TRY(generateOptimizedTreeTable(buffers, bufCount, schemaFormat, opt, &treeT, &treeTCount, &substituteTbl, schema));
 
 	TRY(convertTreeTablesToExipSchema(treeT, treeTCount, schema, &substituteTbl));
 

@@ -255,7 +255,7 @@ int main(int argc, char *argv[])
 		}
 
 		tmp_err_code = generateSchemaInformedGrammars(buffer, count,
-		                                               SCHEMA_FORMAT_XSD_EXI, &maskOpt, &schema, NULL);
+		                                               SCHEMA_FORMAT_XSD_EXI, &maskOpt, &schema);
 
 		freeBinaryBuffers(buffer, count);
 
