@@ -87,6 +87,7 @@ errorCode initStream(EXIStream* strm, BinaryBuffer buffer, EXIPSchema* schema)
 	strm->context.expectATData = false;
 	strm->context.isNilType = false;
 	strm->context.attrTypeId = INDEX_MAX;
+	strm->context.ownSchema = false;
 	strm->gStack = NULL;
 	strm->valueTable.value = NULL;
 	strm->valueTable.count = 0;
@@ -125,6 +126,7 @@ errorCode initStream(EXIStream* strm, BinaryBuffer buffer, EXIPSchema* schema)
 		if(strm->schema == NULL)
 			return EXIP_MEMORY_ALLOCATION_ERROR;
 
+		strm->context.ownSchema = true;
 		TRY(initSchema(strm->schema, INIT_SCHEMA_BUILD_IN_TYPES));
 
 		if(WITH_FRAGMENT(strm->header.opts.enumOpt))
@@ -175,6 +177,7 @@ errorCode initStream(EXIStream* strm, BinaryBuffer buffer, EXIPSchema* schema)
 		if(strm->schema == NULL)
 			return EXIP_MEMORY_ALLOCATION_ERROR;
 
+		strm->context.ownSchema = true;
 		TRY(initSchema(strm->schema, INIT_SCHEMA_SCHEMA_LESS_MODE));
 
 		if(WITH_FRAGMENT(strm->header.opts.enumOpt))

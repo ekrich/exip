@@ -100,8 +100,9 @@ void freeAllMem(EXIStream* strm)
 		}
 #endif
 
-		// In case a default schema was used for this stream
-		if(strm->schema->staticGrCount <= SIMPLE_TYPE_COUNT)
+		// In case a default schema was used for this stream. A user schema may also have no
+		// grammars beyond the built-in simple types, so staticGrCount cannot tell them apart.
+		if(strm->context.ownSchema)
 		{
 			// No schema-informed grammars. This is an empty EXIPSchema container that needs to be freed
 			// Freeing the string tables

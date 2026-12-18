@@ -81,6 +81,7 @@ errorCode encodeHeader(EXIStream* strm)
 		options_strm.context.expectATData = false;
 		options_strm.context.isNilType = false;
 		options_strm.context.attrTypeId = 0;
+		options_strm.context.ownSchema = false;
 		options_strm.gStack = NULL;
 		options_strm.schema = (EXIPSchema*) &ops_schema;
 
