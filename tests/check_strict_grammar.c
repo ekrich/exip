@@ -1630,6 +1630,32 @@ START_TEST (test_whitespace_facets)
 }
 END_TEST
 
+/* An enumeration restriction whose first facet is xs:whiteSpace: the values must
+ * land in slots 0 and 1 of the enumeration array (count == 2), not past its end. */
+START_TEST (test_enum_with_other_facets)
+{
+	EXIPSchema schema;
+	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+	EnumDefinition* eDef;
+	String* values;
+
+	initSchema(&schema, INIT_SCHEMA_SCHEMA_ENABLED);
+
+	tmp_err_code = parseSchema("xsEnumFacets/enum-facets.xsd.exi", &schema);
+	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
+	fail_unless(schema.enumTable.count == 1, "Expected 1 enumeration, found %u", (unsigned int) schema.enumTable.count);
+
+	eDef = &schema.enumTable.enumDef[0];
+	values = (String*) eDef->values;
+	fail_unless(eDef->count == 2, "Expected 2 enumeration values, found %u", (unsigned int) eDef->count);
+	// Check the length first: before the fix slot 0 was never written
+	fail_unless(values[0].length == 1 && values[0].str[0] == 'A', "First enumeration value is not \"A\"");
+	fail_unless(values[1].length == 1 && values[1].str[0] == 'B', "Second enumeration value is not \"B\"");
+
+	destroySchema(&schema);
+}
+END_TEST
+
 /* Tests annotation handling in schema grammar generation
  * Verifies xs:annotation, xs:documentation, and xs:appinfo are properly ignored
  * Schema contains annotations in 12 different locations
@@ -1911,6 +1937,7 @@ Suite* exip_suite(void)
 	  tcase_add_test (tc_builtin, test_acceptance_for_A_01b);
 	  tcase_add_test (tc_builtin, test_lkab_demo_suit);
 	  tcase_add_test (tc_builtin, test_whitespace_facets);
+	  tcase_add_test (tc_builtin, test_enum_with_other_facets);
 	  tcase_add_test (tc_builtin, test_annotation_handling);
 	  tcase_add_test (tc_builtin, test_malformed_annotation_handling);
 	  tcase_add_test (tc_builtin, test_whitespace_schemaless_decode);
