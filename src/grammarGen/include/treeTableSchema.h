@@ -467,7 +467,7 @@ errorCode resolveTypeHierarchy(EXIPSchema* schema, TreeTable* treeT, unsigned in
 errorCode resolveSchemaReferences(EXIPSchema* schema, TreeTable* treeT, unsigned int count, SubstituteTable* subsTbl);
 
 /**
- * @brief Given a set of XML schema files, generates optimized and linked TreeTable structures
+ * @brief Given a set of XML schema files, generates linked TreeTable structures
  * suitable for code generation or grammar conversion.
  *
  * Performs the following steps:
@@ -492,7 +492,7 @@ errorCode resolveSchemaReferences(EXIPSchema* schema, TreeTable* treeT, unsigned
  * that has non empty target namespace and the referenced/included XML schema have an empty target
  * namespace, although this is allowed by the XML Schema spec.
  */
-errorCode generateOptimizedTreeTable(const BinaryBuffer* buffers, const unsigned int bufCount, const SchemaFormat schemaFormat, const EXIOptions* opt,
+errorCode generateLinkedTreeTables(const BinaryBuffer* buffers, const unsigned int bufCount, const SchemaFormat schemaFormat, const EXIOptions* opt,
 		TreeTable** treeT, unsigned int* treeTCount, SubstituteTable* subsTbl, EXIPSchema* schema);
 
 /**

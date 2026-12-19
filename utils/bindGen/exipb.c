@@ -279,11 +279,11 @@ int main(int argc, char *argv[])
         exit(EXIT_FAILURE);
     }
 
-    fprintf(stderr, "Generating optimized TreeTable...\n");
+    fprintf(stderr, "Generating linked TreeTables...\n");
 
-    // Generate optimized TreeTable
-    err = generateOptimizedTreeTable(buffers, fileCount, SCHEMA_FORMAT_XSD_EXI, &opts,
-                                      &treeT, &treeTCount, &subsTbl, &schema);
+    // Generate linked TreeTables
+    err = generateLinkedTreeTables(buffers, fileCount, SCHEMA_FORMAT_XSD_EXI, &opts,
+                                   &treeT, &treeTCount, &subsTbl, &schema);
 
     if (err != EXIP_OK) {
         fprintf(stderr, "Error generating TreeTable: %d\n", err);

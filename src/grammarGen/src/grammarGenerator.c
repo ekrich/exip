@@ -93,7 +93,7 @@ errorCode resolveSchemaReferences(EXIPSchema* schema, TreeTable* treeT, unsigned
 	return tmp_err_code;
 }
 
-errorCode generateOptimizedTreeTable(const BinaryBuffer* buffers, const unsigned int bufCount, const SchemaFormat schemaFormat, const EXIOptions* opt,
+errorCode generateLinkedTreeTables(const BinaryBuffer* buffers, const unsigned int bufCount, const SchemaFormat schemaFormat, const EXIOptions* opt,
 		TreeTable** treeT, unsigned int* treeTCount, SubstituteTable* subsTbl, EXIPSchema* schema)
 {
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
@@ -184,7 +184,7 @@ errorCode generateSchemaInformedGrammars(BinaryBuffer* buffers, unsigned int buf
 	unsigned int treeTCount = 0;
 	unsigned int i = 0;
 
-	TRY(generateOptimizedTreeTable(buffers, bufCount, schemaFormat, opt, &treeT, &treeTCount, &substituteTbl, schema));
+	TRY(generateLinkedTreeTables(buffers, bufCount, schemaFormat, opt, &treeT, &treeTCount, &substituteTbl, schema));
 
 	TRY(convertTreeTablesToExipSchema(treeT, treeTCount, schema, &substituteTbl));
 
