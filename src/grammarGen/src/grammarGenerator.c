@@ -33,6 +33,17 @@ static int compareUri(const void* uriRow1, const void* uriRow2);
  */
 static void sortUriTable(UriTable* uriTable);
 
+/**
+ * While a schema file is parsed, every nested TreeTableEntry stores a raw pointer to the
+ * TreeTable that holds it (child.treeT). When the TreeTables live in a growing array
+ * (DynArray) the array can move as tables are added, which leaves those pointers stale.
+ * Before linking, a non-NULL child.treeT can only refer to the entry's own table, so this
+ * resets it to the table's current address. Must run before resolveTypeHierarchy(),
+ * which links entries to definitions in other tables.
+ */
+static void updateOwnTreeTablePointers(TreeTable* treeT);
+static void updateEntryTreeTablePointers(TreeTableEntry* entry, TreeTable* treeT);
+
 errorCode generateTreeTables(BinaryBuffer* buffers, unsigned int bufCount, SchemaFormat schemaFormat, EXIOptions* opt, TreeTable* treeT, EXIPSchema* schema)
 {
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
@@ -51,11 +62,41 @@ errorCode generateTreeTables(BinaryBuffer* buffers, unsigned int bufCount, Schem
 	return EXIP_OK;
 }
 
+errorCode resolveSchemaReferences(EXIPSchema* schema, TreeTable* treeT, unsigned int count, SubstituteTable* subsTbl)
+{
+	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+	unsigned int i;
+
+	TRY(resolveIncludeImportReferences(treeT, count));
+
+	/* The TreeTable array may have moved while it grew; fix the pointers before linking */
+	for(i = 0; i < count; i++)
+	{
+		updateOwnTreeTablePointers(&treeT[i]);
+	}
+
+	if(schema != NULL)
+	{
+		// Sort the string tables
+		sortUriTable(&schema->uriTable);
+
+		// Find the correct targetNsId in the string tables for each TreeTable
+		for(i = 0; i < count; i++)
+		{
+			if(!lookupUri(&schema->uriTable, treeT[i].globalDefs.targetNs, &treeT[i].globalDefs.targetNsId))
+				return EXIP_UNEXPECTED_ERROR;
+		}
+	}
+
+	TRY(resolveTypeHierarchy(schema, treeT, count, subsTbl));
+
+	return tmp_err_code;
+}
+
 errorCode generateOptimizedTreeTable(const BinaryBuffer* buffers, const unsigned int bufCount, const SchemaFormat schemaFormat, const EXIOptions* opt,
 		TreeTable** treeT, unsigned int* treeTCount, SubstituteTable* subsTbl, EXIPSchema* schema)
 {
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
-	unsigned int i = 0;
 
 	// TODO: again in error cases all the memory must be released
 
@@ -75,11 +116,9 @@ errorCode generateOptimizedTreeTable(const BinaryBuffer* buffers, const unsigned
 
 	TRY(generateTreeTables((BinaryBuffer*)buffers, bufCount, schemaFormat, (EXIOptions*)opt, *treeT, schema));
 
-	TRY(resolveIncludeImportReferences(*treeT, *treeTCount));
-
 #if DEBUG_GRAMMAR_GEN == ON && EXIP_DEBUG_LEVEL == INFO
 	{
-		unsigned int j;
+		unsigned int i, j;
 		for(i = 0; i < *treeTCount; i++)
 		{
 			DEBUG_MSG(INFO, DEBUG_GRAMMAR_GEN, ("\nElement tree %d before resolving:\n", i));
@@ -116,24 +155,11 @@ errorCode generateOptimizedTreeTable(const BinaryBuffer* buffers, const unsigned
 	}
 #endif
 
-	if(schema != NULL)
-	{
-		// Sort the string tables
-		sortUriTable(&schema->uriTable);
-
-		// Find the correct targetNsId in the string tables for each TreeTable
-		for(i = 0; i < *treeTCount; i++)
-		{
-			if(!lookupUri(&schema->uriTable, (*treeT)[i].globalDefs.targetNs, &(*treeT)[i].globalDefs.targetNsId))
-				return EXIP_UNEXPECTED_ERROR;
-		}
-	}
-
-	TRY(resolveTypeHierarchy(schema, *treeT, *treeTCount, subsTbl));
+	TRY(resolveSchemaReferences(schema, *treeT, *treeTCount, subsTbl));
 
 #if DEBUG_GRAMMAR_GEN == ON && EXIP_DEBUG_LEVEL == INFO
 	{
-		unsigned int j;
+		unsigned int i, j;
 
 		for(i = 0; i < *treeTCount; i++)
 		{
@@ -201,6 +227,29 @@ void destroySchema(EXIPSchema* schema)
 	freeAllocList(&schema->memList);
 }
 
+
+static void updateOwnTreeTablePointers(TreeTable* treeT)
+{
+	Index i;
+
+	for(i = 0; i < treeT->count; i++)
+	{
+		updateEntryTreeTablePointers(&treeT->tree[i], treeT);
+	}
+}
+
+static void updateEntryTreeTablePointers(TreeTableEntry* entry, TreeTable* treeT)
+{
+	/* Nested entries hang off child.entry; entries in the same group are chained through next */
+	for(; entry != NULL; entry = entry->next)
+	{
+		if(entry->child.treeT != NULL)
+		{
+			entry->child.treeT = treeT;
+			updateEntryTreeTablePointers(entry->child.entry, treeT);
+		}
+	}
+}
 
 static int compareLn(const void* lnRow1, const void* lnRow2)
 {

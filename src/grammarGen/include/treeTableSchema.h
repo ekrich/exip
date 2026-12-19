@@ -450,14 +450,29 @@ errorCode resolveIncludeImportReferences(TreeTable* treeT, unsigned int count);
 errorCode resolveTypeHierarchy(EXIPSchema* schema, TreeTable* treeT, unsigned int count, SubstituteTable* subsTbl);
 
 /**
+ * @brief Links a complete set of TreeTables (the second phase of schema loading)
+ *
+ * Call once, after every schema file has its TreeTable. Performs the following steps:
+ * -# Check the &lt;include&gt; and &lt;import&gt; dependencies with resolveIncludeImportReferences()
+ * -# Point the nested entries of each TreeTable back at their TreeTable (the array may have moved while it grew)
+ * -# Sort the string tables and update the targetNsId of each TreeTable (if schema is non-NULL)
+ * -# Link type hierarchy with resolveTypeHierarchy()
+ *
+ * @param[in, out] schema the EXIPSchema object whose string tables were filled while the TreeTables were built
+ * @param[in, out] treeT an array of tree table objects
+ * @param[in] count the number of tree table objects
+ * @param[in, out] subsTbl substitution group table mapping heads to their substitutes (must be initialized before calling)
+ * @return Error handling code
+ */
+errorCode resolveSchemaReferences(EXIPSchema* schema, TreeTable* treeT, unsigned int count, SubstituteTable* subsTbl);
+
+/**
  * @brief Given a set of XML schema files, generates optimized and linked TreeTable structures
  * suitable for code generation or grammar conversion.
  *
  * Performs the following steps:
  * -# Parse each schema buffer to TreeTable using generateTreeTable()
- * -# Resolve include/import dependencies with resolveIncludeImportReferences()
- * -# Sort string tables (if schema is non-NULL)
- * -# Link type hierarchy with resolveTypeHierarchy()
+ * -# Link the TreeTables with resolveSchemaReferences()
  *
  * @param[in] buffers an array of input buffers holding the representation of the schema.
  * 			  Each buffer refers to one schema file.
