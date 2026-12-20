@@ -496,6 +496,15 @@ errorCode generateLinkedTreeTables(const BinaryBuffer* buffers, const unsigned i
 		TreeTable** treeT, unsigned int* treeTCount, SubstituteTable* subsTbl, EXIPSchema* schema);
 
 /**
+ * @brief Frees the TreeTables and substitution groups returned by generateLinkedTreeTables()
+ *
+ * @param[in, out] treeT the array of TreeTables; the array itself is freed too
+ * @param[in] count the number of TreeTables in the array
+ * @param[in, out] subsTbl the substitution group table
+ */
+void destroyLinkedTreeTables(TreeTable* treeT, unsigned int count, SubstituteTable* subsTbl);
+
+/**
  * @brief Given types resolved TreeTable objects that are created from a XML schema files,
  * builds the EXIP grammars in the EXIPSchema object.
  *

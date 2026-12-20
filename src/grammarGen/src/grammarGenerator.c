@@ -182,30 +182,35 @@ errorCode generateSchemaInformedGrammars(BinaryBuffer* buffers, unsigned int buf
 	TreeTable* treeT = NULL;
 	SubstituteTable substituteTbl = {0};
 	unsigned int treeTCount = 0;
-	unsigned int i = 0;
 
 	TRY(generateLinkedTreeTables(buffers, bufCount, schemaFormat, opt, &treeT, &treeTCount, &substituteTbl, schema));
 
 	TRY(convertTreeTablesToExipSchema(treeT, treeTCount, schema, &substituteTbl));
 
+	destroyLinkedTreeTables(treeT, treeTCount, &substituteTbl);
+
+	return tmp_err_code;
+}
+
+void destroyLinkedTreeTables(TreeTable* treeT, unsigned int count, SubstituteTable* subsTbl)
+{
+	unsigned int i;
+
 	/* Destroy all tree tables */
-	for(i = 0; i < treeTCount; i++)
+	for(i = 0; i < count; i++)
 	{
 		destroyTreeTable(&treeT[i]);
 	}
+	EXIP_MFREE(treeT);
 
 	/* Destroy all substitution group heads if any */
-	for(i = 0; i < substituteTbl.count; i++)
+	for(i = 0; i < subsTbl->count; i++)
 	{
-		destroyDynArray(&substituteTbl.head[i].dynArray);
+		destroyDynArray(&subsTbl->head[i].dynArray);
 	}
 
 	/* Destroy the substitution group table */
-	destroyDynArray(&substituteTbl.dynArray);
-
-	EXIP_MFREE(treeT);
-
-	return tmp_err_code;
+	destroyDynArray(&subsTbl->dynArray);
 }
 
 void destroySchema(EXIPSchema* schema)

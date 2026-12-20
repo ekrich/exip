@@ -318,16 +318,7 @@ int main(int argc, char *argv[])
 #endif
 
     // Cleanup
-    for (unsigned int i = 0; i < treeTCount; i++) {
-        destroyTreeTable(&treeT[i]);
-    }
-    EXIP_MFREE(treeT);
-
-    for (unsigned int i = 0; i < subsTbl.count; i++) {
-        destroyDynArray(&subsTbl.head[i].dynArray);
-    }
-    destroyDynArray(&subsTbl.dynArray);
-
+    destroyLinkedTreeTables(treeT, treeTCount, &subsTbl);
     destroySchema(&schema);
     freeBinaryBuffers(buffers, fileCount);
     free(buffers);
