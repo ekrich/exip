@@ -26,9 +26,16 @@ errorCode loadSchemaFile(const char* filename, BinaryBuffer* buffer)
 	}
 
 	// Get file length
-	fseek(file, 0, SEEK_END);
-	size_t fileLen = ftell(file) + 1;
-	fseek(file, 0, SEEK_SET);
+	long endPos = -1;
+	if (fseek(file, 0, SEEK_END) == 0)
+		endPos = ftell(file);
+	if (endPos <= 0 || fseek(file, 0, SEEK_SET) != 0)
+	{
+		fprintf(stderr, "Unable to read the size of file %s, or the file is empty\n", filename);
+		fclose(file);
+		return EXIP_UNEXPECTED_ERROR;
+	}
+	size_t fileLen = (size_t) endPos;
 
 	// Allocate and read file contents
 	char* fileBuf = (char *) malloc(fileLen);
@@ -38,7 +45,14 @@ errorCode loadSchemaFile(const char* filename, BinaryBuffer* buffer)
 		fclose(file);
 		return EXIP_MEMORY_ALLOCATION_ERROR;
 	}
-	fread(fileBuf, fileLen, 1, file);
+	size_t bytesRead = fread(fileBuf, 1, fileLen, file);
+	if (bytesRead != fileLen)
+	{
+		fprintf(stderr, "Unable to read file %s: read %zu of %zu bytes\n", filename, bytesRead, fileLen);
+		free(fileBuf);
+		fclose(file);
+		return EXIP_UNEXPECTED_ERROR;
+	}
 	fclose(file);
 
 	// Initialize buffer in file mode
