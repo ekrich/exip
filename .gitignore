@@ -9,6 +9,9 @@
 /bin/
 error.log
 
+# EXIficient jar fetched by scripts/exificient.sh
+/scripts/exificient-gui-jar-with-dependencies.jar*
+
 # VSCode
 .vscode/
 
