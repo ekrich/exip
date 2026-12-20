@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Included by main.xsd; its own include is relative to this file's directory (types/) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:inc="urn:exip:include-test"
+           targetNamespace="urn:exip:include-test"
+           elementFormDefault="qualified">
+
+    <xs:include schemaLocation="base.xsd"/>
+
+    <xs:complexType name="Customer">
+        <xs:sequence>
+            <xs:element name="name" type="xs:string"/>
+            <xs:element name="status" type="inc:Status"/>
+        </xs:sequence>
+    </xs:complexType>
+
+</xs:schema>

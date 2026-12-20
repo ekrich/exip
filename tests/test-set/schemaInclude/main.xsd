@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Root of the include test: includes a file in a subdirectory, which includes a
+     third file that this schema also includes (the second include must be skipped) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:inc="urn:exip:include-test"
+           targetNamespace="urn:exip:include-test"
+           elementFormDefault="qualified">
+
+    <xs:include schemaLocation="types/common.xsd"/>
+    <xs:include schemaLocation="types/base.xsd"/>
+
+    <xs:element name="order">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="id" type="xs:int"/>
+                <xs:element name="customer" type="inc:Customer"/>
+                <xs:element name="status" type="inc:Status"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>

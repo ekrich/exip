@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Included twice: by main.xsd as "types/base.xsd" and by types/common.xsd as "base.xsd" -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:exip:include-test"
+           elementFormDefault="qualified">
+
+    <xs:simpleType name="Status">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="new"/>
+            <xs:enumeration value="shipped"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+</xs:schema>
