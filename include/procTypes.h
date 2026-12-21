@@ -1051,6 +1051,10 @@ typedef struct SimpleTypeTable SimpleTypeTable;
 
 #define XML_SCHEMA_NAMESPACE_ID           3
 
+/** Number of fixed URI table entries in schema mode (ids 0-3: empty, xml, xsi, XML Schema);
+ *  namespaces from the schemas start at this id */
+#define SCHEMA_FIXED_URI_COUNT            4
+
 /** Holds all EXI grammars defined for particular EXI processing (build-in + schema-defined) */
 struct SchemaGrammarTable {
 #if DYN_ARRAY_USE == ON

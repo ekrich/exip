@@ -118,7 +118,7 @@ void emitNamespaceConsts(Emit* e, const UriTable* uriTable)
     emitLine(e, "/* Namespaces */");
     emitLine(e, "static const String NS_EMPTY_STR = {NULL, 0};");
     /* The URI table holds each namespace once; ids 0-3 are the built-ins (empty, xml, xsi, XML Schema) */
-    for (unsigned int i = XML_SCHEMA_NAMESPACE_ID + 1; i < uriTable->count; i++) {
+    for (unsigned int i = SCHEMA_FIXED_URI_COUNT; i < uriTable->count; i++) {
         const String* ns = &uriTable->uri[i].uriStr;
         String seg = nsSegment(ns);
         if (seg.length > 0) {

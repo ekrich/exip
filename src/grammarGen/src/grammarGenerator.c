@@ -309,5 +309,5 @@ static void sortUriTable(UriTable* uriTable)
 	//	URI	1	"http://www.w3.org/XML/1998/namespace"
 	//	URI	2	"http://www.w3.org/2001/XMLSchema-instance"
 	//	URI	3	"http://www.w3.org/2001/XMLSchema"
-	qsort(&uriTable->uri[4], uriTable->count - 4, sizeof(UriEntry), compareUri);
+	qsort(&uriTable->uri[SCHEMA_FIXED_URI_COUNT], uriTable->count - SCHEMA_FIXED_URI_COUNT, sizeof(UriEntry), compareUri);
 }
