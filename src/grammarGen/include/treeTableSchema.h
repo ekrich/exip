@@ -408,8 +408,8 @@ void destroyTreeTable(TreeTable* treeT);
  * for processing the EXI XSD stream although no options are specified in the EXI header. If there are
  * options defined in the EXI header of the XSD stream then this parameter must be NULL.
  * @param[out] treeT pointer to pre-allocated TreeTable array (size must be bufCount)
- * @param[out] schema partly built schema information (only the string tables) used for processing EXI streams.
- * Can be NULL for code generation (saves memory - TreeTable AST only, no runtime string table population).
+ * @param[in, out] schema partly built schema information (only the string tables) used for processing EXI streams.
+ * Must not be NULL: parsing fills the string tables, also for code generation.
  * @return Error handling code
  */
 errorCode generateTreeTables(BinaryBuffer* buffers, unsigned int bufCount, SchemaFormat schemaFormat, EXIOptions* opt, TreeTable* treeT, EXIPSchema* schema);
@@ -455,7 +455,7 @@ errorCode resolveTypeHierarchy(EXIPSchema* schema, TreeTable* treeT, unsigned in
  * Call once, after every schema file has its TreeTable. Performs the following steps:
  * -# Check the &lt;include&gt; and &lt;import&gt; dependencies with resolveIncludeImportReferences()
  * -# Point the nested entries of each TreeTable back at their TreeTable (the array may have moved while it grew)
- * -# Sort the string tables and update the targetNsId of each TreeTable (if schema is non-NULL)
+ * -# Sort the string tables and update the targetNsId of each TreeTable
  * -# Link type hierarchy with resolveTypeHierarchy()
  *
  * @param[in, out] schema the EXIPSchema object whose string tables were filled while the TreeTables were built
@@ -484,8 +484,8 @@ errorCode resolveSchemaReferences(EXIPSchema* schema, TreeTable* treeT, unsigned
  * options defined in the EXI header of the XSD stream then this parameter must be NULL.
  * @param[out] treeT pointer to an array of linked TreeTable structures (allocated by this function)
  * @param[out] treeTCount the number of TreeTable structures in the array (equals bufCount)
- * @param[out] subsTbl substitution group table mapping heads to their substitutes (must be initialized before calling)
- * @param[in, out] schema EXIPSchema for string table population during parse (can be NULL for code generation use case)
+ * @param[out] subsTbl substitution group table mapping heads to their substitutes; created by resolveSchemaReferences()
+ * @param[in, out] schema EXIPSchema for string table population during parse; must not be NULL
  * @return Error handling code
  *
  * @note In the case of &lt;include&gt; - both the host- and included-schema must have identical target namespace.

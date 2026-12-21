@@ -49,6 +49,10 @@ errorCode generateTreeTables(BinaryBuffer* buffers, unsigned int bufCount, Schem
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	unsigned int i;
 
+	// Parsing fills the schema's string tables, so a schema is required
+	if(schema == NULL)
+		return EXIP_NULL_POINTER_REF;
+
 	for(i = 0; i < bufCount; i++)
 	{
 		TRY(initTreeTable(&treeT[i]));
@@ -67,6 +71,9 @@ errorCode resolveSchemaReferences(EXIPSchema* schema, TreeTable* treeT, unsigned
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	unsigned int i;
 
+	if(schema == NULL)
+		return EXIP_NULL_POINTER_REF;
+
 	/* Substitution groups are found while linking (resolveTypeHierarchy), so their table is created here */
 	TRY(createDynArray(&subsTbl->dynArray, sizeof(SubtGroupHead), 5));
 
@@ -78,17 +85,14 @@ errorCode resolveSchemaReferences(EXIPSchema* schema, TreeTable* treeT, unsigned
 		updateOwnTreeTablePointers(&treeT[i]);
 	}
 
-	if(schema != NULL)
-	{
-		// Sort the string tables
-		sortUriTable(&schema->uriTable);
+	// Sort the string tables
+	sortUriTable(&schema->uriTable);
 
-		// Find the correct targetNsId in the string tables for each TreeTable
-		for(i = 0; i < count; i++)
-		{
-			if(!lookupUri(&schema->uriTable, treeT[i].globalDefs.targetNs, &treeT[i].globalDefs.targetNsId))
-				return EXIP_UNEXPECTED_ERROR;
-		}
+	// Find the correct targetNsId in the string tables for each TreeTable
+	for(i = 0; i < count; i++)
+	{
+		if(!lookupUri(&schema->uriTable, treeT[i].globalDefs.targetNs, &treeT[i].globalDefs.targetNsId))
+			return EXIP_UNEXPECTED_ERROR;
 	}
 
 	TRY(resolveTypeHierarchy(schema, treeT, count, subsTbl));
@@ -101,6 +105,9 @@ errorCode generateLinkedTreeTables(const BinaryBuffer* buffers, const unsigned i
 {
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
+	if(schema == NULL)
+		return EXIP_NULL_POINTER_REF;
+
 	// TODO: again in error cases all the memory must be released
 
 	*treeT = (TreeTable*) EXIP_MALLOC(sizeof(TreeTable)*bufCount);
@@ -109,10 +116,7 @@ errorCode generateLinkedTreeTables(const BinaryBuffer* buffers, const unsigned i
 
 	*treeTCount = bufCount;
 
-	if(schema != NULL)
-	{
-		TRY(initSchema(schema, INIT_SCHEMA_SCHEMA_ENABLED));
-	}
+	TRY(initSchema(schema, INIT_SCHEMA_SCHEMA_ENABLED));
 
 	TRY(generateTreeTables((BinaryBuffer*)buffers, bufCount, schemaFormat, (EXIOptions*)opt, *treeT, schema));
 
@@ -141,16 +145,13 @@ errorCode generateLinkedTreeTables(const BinaryBuffer* buffers, const unsigned i
 			}
 		}
 
-		if(schema != NULL)
+		DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("\nURI Table\n"));
+		for(i = 0; i < schema->uriTable.count; i++)
 		{
-			DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("\nURI Table\n"));
-			for(i = 0; i < schema->uriTable.count; i++)
-			{
-				DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("index: %u\n", i));
-				DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("uri: "));
-				printString(&schema->uriTable.uri[i].uriStr);
-				DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("\n"));
-			}
+			DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("index: %u\n", i));
+			DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("uri: "));
+			printString(&schema->uriTable.uri[i].uriStr);
+			DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("\n"));
 		}
 	}
 #endif
