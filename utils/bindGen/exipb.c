@@ -164,7 +164,8 @@ static const char* guardName(Emit* e, const char* path)
     return cUpper(e, &name);
 }
 
-static errorCode emitBindings(FILE* out, const char* source, const TreeTable* tt, unsigned int count)
+static errorCode emitBindings(FILE* out, const char* source, const EXIPSchema* schema, const TreeTable* tt,
+                              unsigned int count)
 {
     errorCode tmp_err_code = EXIP_OK;
     BindModel model;
@@ -192,7 +193,7 @@ static errorCode emitBindings(FILE* out, const char* source, const TreeTable* tt
     emitBlank(&e);
     emitLine(&e, "#include \"procTypes.h\"");
     emitBlank(&e);
-    emitNamespaceConsts(&e, tt, count);
+    emitNamespaceConsts(&e, &schema->uriTable);
     TRY(emitNameConsts(&e, tt, count));
     emitLine(&e, "#endif /* EXIPB_NAMES */");
     emitBlank(&e);
@@ -295,7 +296,7 @@ int main(int argc, char *argv[])
     fprintf(stderr, "Generated %u TreeTable(s), %zu namespaces\n", treeTCount, (size_t)schema.uriTable.count);
 
     int status = EXIT_SUCCESS;
-    err = emitBindings(out, schemaFiles[0], treeT, treeTCount);
+    err = emitBindings(out, schemaFiles[0], &schema, treeT, treeTCount);
     if (err != EXIP_OK) {
         fprintf(stderr, "Error generating bindings: %d\n", err);
         status = EXIT_FAILURE;
