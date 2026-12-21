@@ -59,8 +59,10 @@ errorCode loadSchemaFiles(const char** filenames, unsigned int count,
  * @brief Load schema files into linked TreeTables, one file at a time
  *
  * Each file is read into a buffer and parsed into a TreeTable, and the buffer is freed before
- * the next file is read. The TreeTables are kept in a growing array. After all files are
- * loaded, every <xs:import> must name the target namespace of a loaded file (nothing is
+ * the next file is read. The TreeTables are kept in a growing array. <xs:include> is followed
+ * from the first file and, recursively, from the files it includes: the location is resolved
+ * against the including file's directory with ".exi" appended; a file already loaded is skipped.
+ * After all files are loaded, every <xs:import> must name the target namespace of a loaded file (nothing is
  * loaded from schemaLocation); then the TreeTables are linked with resolveSchemaReferences().
  *
  * @param[in] files EXI-encoded XSD files; the first is the main schema

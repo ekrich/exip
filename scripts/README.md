@@ -25,3 +25,21 @@ The schemas are encoded with the settings EXIP expects (see `docs/user/Schema-in
 These are the same settings as the EXIficient GUI steps in the user guide; they reproduce
 `tests/test-set/schemaImport/main.xsd.exi` and `tests/test-set/xsWhitespace/whitespace-test.xsd.exi`
 byte for byte.
+
+## test-exipb.sh
+
+Checks the binding generator by hand (it is not run in CI). Build first, then run from the exip
+directory (on Windows from Git Bash):
+
+```sh
+scripts/test-exipb.sh
+```
+
+It compares exipb's output with the committed headers (`examples/simpleEncoding/exipe_types.h`,
+and `tests/test-set/schemaInclude/main_types.h` for `xs:include`), and checks that exipb fails on
+the bad include fixtures in `tests/test-set/schemaInclude`. After an intended change to the output,
+regenerate the header and review its diff, e.g.
+
+```sh
+bin/utils/exipb tests/test-set/schemaInclude/main.xsd.exi > tests/test-set/schemaInclude/main_types.h
+```
