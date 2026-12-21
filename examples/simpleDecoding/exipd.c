@@ -128,9 +128,10 @@ static void printfHelp()
     printf("           Author: Rumen Kyusakov\n");
     printf("  Usage:   exipd [options] [exi_in]\n\n");
     printf("           Options: [-help | [ -xml | -exi ] [-ops=<ops_mask>] -schema=<xsd_in>] \n");
-    printf("           -schema :   uses schema defined in <xsd_in> for decoding. All referenced schema files should be included in <xsd_in>\n");
+    printf("           -schema :   uses schema defined in <xsd_in> for decoding. Every imported schema file must be included in <xsd_in>\n");
     printf("           <xsd_in>:   Comma-separated list of schema documents encoded in EXI with Preserve.prefixes. The first schema is the\n");
     printf("                       main one and the rest are schemas that are referenced from the main one through the <xs:import> statement.\n");
+    printf("                       Files that the main schema includes with <xs:include> are loaded automatically (file.xsd -> file.xsd.exi).\n");
     printf("           ops_mask:   Specify out-of-band options used for encoding. Fields are delimited by %%.\n");
     printf("                       Use this argument only for specifying out-of-band options. That is if no options are specified in the header of the <exi_in>\n");
     printf("                       The format is: <1>%%<2>%%<3>%%<4>%%<5> where:\n");
@@ -159,12 +160,14 @@ size_t readFileInputStream(void* buf, size_t readSize, void* stream)
 static void parseSchema(char* xsdList, EXIPSchema* schema)
 {
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
-	BinaryBuffer buffer[MAX_XSD_FILES_COUNT];
 	char schemaFileName[500];
 	unsigned int count = 0;
 	unsigned int i;
 	char *token;
 	const char* filenames[MAX_XSD_FILES_COUNT];
+	TreeTable* treeT = NULL;
+	unsigned int treeTCount = 0;
+	SubstituteTable subsTbl;
 
 	for (token = strtok(xsdList, "=,"), i = 0; token != NULL; token = strtok(NULL, "=,"), i++)
 	{
@@ -179,7 +182,8 @@ static void parseSchema(char* xsdList, EXIPSchema* schema)
 		filenames[i] = token;
 	}
 
-	tmp_err_code = loadSchemaFiles(filenames, count, buffer);
+	// Load the schema files into linked TreeTables (the options come from each file's EXI header)
+	tmp_err_code = loadLinkedTreeTables(filenames, count, NULL, &treeT, &treeTCount, &subsTbl, schema);
 	if(tmp_err_code != EXIP_OK)
 	{
 		fprintf(stderr, "Error loading schema files: %d", tmp_err_code);
@@ -187,9 +191,8 @@ static void parseSchema(char* xsdList, EXIPSchema* schema)
 	}
 
 	// Generate the EXI grammars based on the schema information
-	tmp_err_code = generateSchemaInformedGrammars(buffer, count, SCHEMA_FORMAT_XSD_EXI, NULL, schema);
-
-	freeBinaryBuffers(buffer, count);
+	tmp_err_code = convertTreeTablesToExipSchema(treeT, treeTCount, schema, &subsTbl);
+	destroyLinkedTreeTables(treeT, treeTCount, &subsTbl);
 
 	if(tmp_err_code != EXIP_OK)
 	{
