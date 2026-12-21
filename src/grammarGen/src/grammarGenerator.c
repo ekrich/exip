@@ -67,6 +67,9 @@ errorCode resolveSchemaReferences(EXIPSchema* schema, TreeTable* treeT, unsigned
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	unsigned int i;
 
+	/* Substitution groups are found while linking (resolveTypeHierarchy), so their table is created here */
+	TRY(createDynArray(&subsTbl->dynArray, sizeof(SubtGroupHead), 5));
+
 	TRY(resolveIncludeImportReferences(treeT, count));
 
 	/* The TreeTable array may have moved while it grew; fix the pointers before linking */
@@ -105,9 +108,6 @@ errorCode generateLinkedTreeTables(const BinaryBuffer* buffers, const unsigned i
 		return EXIP_MEMORY_ALLOCATION_ERROR;
 
 	*treeTCount = bufCount;
-
-	/* Initialize the SubstituteTable in case there are substitution groups defined in the schema */
-	TRY(createDynArray(&subsTbl->dynArray, sizeof(SubtGroupHead), 5));
 
 	if(schema != NULL)
 	{

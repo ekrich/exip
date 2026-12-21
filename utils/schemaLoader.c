@@ -290,16 +290,18 @@ errorCode loadLinkedTreeTables(const char** files, unsigned int fileCount, EXIOp
 	Loader ld = { .fileCount = fileCount, .opt = opt, .schema = schema, .subsTbl = subsTbl };
 	Index id;
 
+	// resolveSchemaReferences() creates the substitution table; zeroed so that cleanup before linking is safe
+	*subsTbl = (SubstituteTable) {0};
+
 	if (fileCount == 0)
 		return EXIP_UNEXPECTED_ERROR;
 
 	// The schema's string tables are filled while each TreeTable is built
 	TRY(initSchema(schema, INIT_SCHEMA_SCHEMA_ENABLED));
-	TRY_CATCH(createDynArray(&subsTbl->dynArray, sizeof(SubtGroupHead), 5), destroySchema(schema));
 	TRY_CATCH(createDynArray(&ld.tables.dynArray, sizeof(TreeTable), (uint16_t) fileCount),
-			  destroyDynArray(&subsTbl->dynArray); destroySchema(schema));
+			  destroySchema(schema));
 	TRY_CATCH(createDynArray(&ld.paths.dynArray, sizeof(char*), (uint16_t) fileCount),
-			  destroyLinkedTreeTables(ld.tables.table, 0, subsTbl); destroySchema(schema));
+			  destroyDynArray(&ld.tables.dynArray); destroySchema(schema));
 
 	for (unsigned int i = 0; i < fileCount; i++)
 	{

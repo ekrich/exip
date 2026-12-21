@@ -461,7 +461,8 @@ errorCode resolveTypeHierarchy(EXIPSchema* schema, TreeTable* treeT, unsigned in
  * @param[in, out] schema the EXIPSchema object whose string tables were filled while the TreeTables were built
  * @param[in, out] treeT an array of tree table objects
  * @param[in] count the number of tree table objects
- * @param[in, out] subsTbl substitution group table mapping heads to their substitutes (must be initialized before calling)
+ * @param[out] subsTbl substitution group table mapping heads to their substitutes; created here,
+ * free it with destroyLinkedTreeTables()
  * @return Error handling code
  */
 errorCode resolveSchemaReferences(EXIPSchema* schema, TreeTable* treeT, unsigned int count, SubstituteTable* subsTbl);
