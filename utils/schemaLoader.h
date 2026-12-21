@@ -15,6 +15,7 @@
 #define SCHEMA_LOADER_H_
 
 #include "procTypes.h"
+#include "treeTableSchema.h"
 
 #define MAX_XSD_FILES_COUNT 10
 
@@ -53,5 +54,28 @@ void freeBinaryBuffers(BinaryBuffer* buffers, unsigned int count);
  */
 errorCode loadSchemaFiles(const char** filenames, unsigned int count,
                            BinaryBuffer* buffers);
+
+/**
+ * @brief Load schema files into linked TreeTables, one file at a time
+ *
+ * Each file is read into a buffer and parsed into a TreeTable, and the buffer is freed before
+ * the next file is read. The TreeTables are kept in a growing array. After all files are
+ * loaded, every <xs:import> must name the target namespace of a loaded file (nothing is
+ * loaded from schemaLocation); then the TreeTables are linked with resolveSchemaReferences().
+ *
+ * @param[in] files EXI-encoded XSD files; the first is the main schema
+ * @param[in] fileCount number of files (at least 1)
+ * @param[in] opt options for decoding the schema files (e.g. preserve prefixes)
+ * @param[out] treeT the linked TreeTables
+ * @param[out] treeTCount number of TreeTables
+ * @param[out] subsTbl substitution group table
+ * @param[out] schema string tables, filled while the TreeTables are built
+ * @return EXIP_OK on success; on error everything allocated here is freed
+ *
+ * Free with destroyLinkedTreeTables(*treeT, *treeTCount, subsTbl) and destroySchema(schema).
+ */
+errorCode loadLinkedTreeTables(const char** files, unsigned int fileCount, EXIOptions* opt,
+                               TreeTable** treeT, unsigned int* treeTCount,
+                               SubstituteTable* subsTbl, EXIPSchema* schema);
 
 #endif /* SCHEMA_LOADER_H_ */

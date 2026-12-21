@@ -252,11 +252,6 @@ int main(int argc, char *argv[])
         fileCount = (unsigned int)(argc - 1);
     }
 
-    BinaryBuffer* buffers = (BinaryBuffer*)malloc(fileCount * sizeof(BinaryBuffer));
-    if (buffers == NULL) {
-        fprintf(stderr, "Out of memory\n");
-        return EXIT_FAILURE;
-    }
     TreeTable* treeT = NULL;
     unsigned int treeTCount = 0;
     SubstituteTable subsTbl = {0};
@@ -268,28 +263,10 @@ int main(int argc, char *argv[])
     makeDefaultOpts(&opts);
     SET_PRESERVED(opts.preserve, PRESERVE_PREFIXES);
 
-    for (unsigned int i = 0; i < fileCount; i++) {
-        fprintf(stderr, "Loading schema: %s\n", schemaFiles[i]);
-    }
-
-    // Load schema files into buffers
-    err = loadSchemaFiles(schemaFiles, fileCount, buffers);
+    // Load each schema file into a TreeTable, then link them
+    err = loadLinkedTreeTables(schemaFiles, fileCount, &opts, &treeT, &treeTCount, &subsTbl, &schema);
     if (err != EXIP_OK) {
-        fprintf(stderr, "Error loading schema files: %d\n", err);
-        free(buffers);
-        exit(EXIT_FAILURE);
-    }
-
-    fprintf(stderr, "Generating linked TreeTables...\n");
-
-    // Generate linked TreeTables
-    err = generateLinkedTreeTables(buffers, fileCount, SCHEMA_FORMAT_XSD_EXI, &opts,
-                                   &treeT, &treeTCount, &subsTbl, &schema);
-
-    if (err != EXIP_OK) {
-        fprintf(stderr, "Error generating TreeTable: %d\n", err);
-        freeBinaryBuffers(buffers, fileCount);
-        free(buffers);
+        fprintf(stderr, "Error loading schemas: %d\n", err);
         exit(EXIT_FAILURE);
     }
 
@@ -321,8 +298,6 @@ int main(int argc, char *argv[])
     // Cleanup
     destroyLinkedTreeTables(treeT, treeTCount, &subsTbl);
     destroySchema(&schema);
-    freeBinaryBuffers(buffers, fileCount);
-    free(buffers);
 
     if (status == EXIT_SUCCESS) {
         fprintf(stderr, "Done.\n");
