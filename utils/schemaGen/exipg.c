@@ -216,14 +216,16 @@ int main(int argc, char *argv[])
 		return 1;
 	}
 
-	// Parse schema files and output now that all options are processed
+	// Load the schema files into linked TreeTables, build the grammars, then free the TreeTables
 	{
-		BinaryBuffer buffer[MAX_XSD_FILES_COUNT];
 		char schemaFileName[FILENAME_MAX];
 		unsigned int count = 0;
 		unsigned int i;
 		char *token;
 		const char* filenames[MAX_XSD_FILES_COUNT];
+		TreeTable* treeT = NULL;
+		unsigned int treeTCount = 0;
+		SubstituteTable subsTbl;
 
 		for (token = strtok(schemaFiles, ","), i = 0; token != NULL; token = strtok(NULL, ","), i++)
 		{
@@ -247,17 +249,15 @@ int main(int argc, char *argv[])
 			}
 		}
 
-		tmp_err_code = loadSchemaFiles(filenames, count, buffer);
+		tmp_err_code = loadLinkedTreeTables(filenames, count, &maskOpt, &treeT, &treeTCount, &subsTbl, &schema);
 		if(tmp_err_code != EXIP_OK)
 		{
 			printf("\nError loading schema files: %d", tmp_err_code);
 			exit(1);
 		}
 
-		tmp_err_code = generateSchemaInformedGrammars(buffer, count,
-		                                               SCHEMA_FORMAT_XSD_EXI, &maskOpt, &schema);
-
-		freeBinaryBuffers(buffer, count);
+		tmp_err_code = convertTreeTablesToExipSchema(treeT, treeTCount, &schema, &subsTbl);
+		destroyLinkedTreeTables(treeT, treeTCount, &subsTbl);
 
 		if(tmp_err_code != EXIP_OK)
 		{
@@ -323,9 +323,10 @@ static void printfHelp()
     printf("                            EXI encoded schema files but some options are used during encoding.\n");
     printf("                            This argument is useful for generating the \"EXI Options\" grammar where STRICT is set and the rest are default options. \n");
     printf("                            In this way the bootstrapping of the code is easier. The mask to use for EXIOptions-xsd.exi is -ops=0001000 \n");
-    printf("           -schema      :   The source schema definitions - all referenced schema files should be included in <xsd_in>\n");
+    printf("           -schema      :   The source schema definitions - every imported schema file must be included in <xsd_in>\n");
     printf("           xsd_in       :   Comma-separated list of schema documents encoded in EXI with Preserve.prefixes. The first schema is the main one and\n");
     printf("                            the rest are schemas that are referenced from the main one through the <xs:import> statement.\n");
+    printf("                            Files that the main schema includes with <xs:include> are loaded automatically (file.xsd -> file.xsd.exi).\n");
     printf("           grammar_out  :   Destination file for the grammar output (Default is the standard output) \n\n");
     printf("  Purpose: Manipulation of EXIP schemas\n");
     printf("\n" );
