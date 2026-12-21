@@ -26,6 +26,26 @@ These are the same settings as the EXIficient GUI steps in the user guide; they 
 `tests/test-set/schemaImport/main.xsd.exi` and `tests/test-set/xsWhitespace/whitespace-test.xsd.exi`
 byte for byte.
 
+## test-exipg.sh
+
+Checks the grammar generator by hand (it is not run in CI). Build first, then run from the exip
+directory (on Windows from Git Bash):
+
+```sh
+scripts/test-exipg.sh
+```
+
+It regenerates the two committed static grammars (`src/contentIO/src/staticEXIOptions.c` and
+`src/grammarGen/xmlSchema/staticXmlSchema.c`, the same commands as `regen-static-grammars.sh`)
+into a temporary directory and compares them with the committed files, ignoring the
+AUTO-GENERATED timestamp line.
+
+To read the grammars of a schema in text form, run exipg with `-text`, e.g.
+
+```sh
+bin/utils/exipg -text -schema=examples/simpleEncoding/exipe-test-xsd.exi,examples/simpleEncoding/exipe-test-types-xsd.exi,examples/simpleEncoding/exipe-test-nested-xsd.exi
+```
+
 ## test-exipb.sh
 
 Checks the binding generator by hand (it is not run in CI). Build first, then run from the exip

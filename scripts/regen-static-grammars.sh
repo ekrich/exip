@@ -9,7 +9,7 @@ if [[ "$(uname -s)" == MINGW* ]] || [[ "$(uname -s)" == MSYS* ]]; then
     EXIPG="./build/vs2022/Debug/exipg.exe"
 else
     # Linux/macOS/WSL
-    EXIPG="./bin/exipg"
+    EXIPG="./bin/utils/exipg"
 fi
 
 # Regenerate staticEXIOptions.c
