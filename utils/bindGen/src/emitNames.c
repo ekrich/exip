@@ -113,6 +113,19 @@ static String nsSegment(const String* ns)
     return r;
 }
 
+/** True if a TreeTable before index i has the same target namespace (several schema files share
+ *  one namespace when they include each other). targetNsId is the namespace's index in the
+ *  schema's URI table, which holds each namespace once, so equal ids mean the same namespace */
+static bool namespaceSeenBefore(const TreeTable* tt, unsigned int i)
+{
+    for (unsigned int j = 0; j < i; j++) {
+        if (tt[j].globalDefs.targetNsId == tt[i].globalDefs.targetNsId) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void emitNamespaceConsts(Emit* e, const TreeTable* tt, unsigned int count)
 {
     emitLine(e, "/* Namespaces */");
@@ -120,6 +133,7 @@ void emitNamespaceConsts(Emit* e, const TreeTable* tt, unsigned int count)
     for (unsigned int i = 0; i < count; i++) {
         const String* ns = &tt[i].globalDefs.targetNs;
         if (ns->str == NULL || ns->length == 0) continue;
+        if (namespaceSeenBefore(tt, i)) continue;
         String seg = nsSegment(ns);
         if (seg.length > 0) {
             emitLine(e, "static const String NS_%s_STR = {\"%s\", %zu};", cUpper(e, &seg), cRaw(e, ns),
