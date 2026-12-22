@@ -216,16 +216,13 @@ int main(int argc, char *argv[])
 		return 1;
 	}
 
-	// Load the schema files into linked TreeTables, build the grammars, then free the TreeTables
+	// Load the schema files and build their grammars
 	{
 		char schemaFileName[FILENAME_MAX];
 		unsigned int count = 0;
 		unsigned int i;
 		char *token;
 		const char* filenames[MAX_XSD_FILES_COUNT];
-		TreeTable* treeT = NULL;
-		unsigned int treeTCount = 0;
-		SubstituteTable subsTbl;
 
 		for (token = strtok(schemaFiles, ","), i = 0; token != NULL; token = strtok(NULL, ","), i++)
 		{
@@ -249,19 +246,10 @@ int main(int argc, char *argv[])
 			}
 		}
 
-		tmp_err_code = loadLinkedTreeTables(filenames, count, &maskOpt, &treeT, &treeTCount, &subsTbl, &schema);
+		tmp_err_code = loadSchema(filenames, count, &maskOpt, &schema);
 		if(tmp_err_code != EXIP_OK)
 		{
-			printf("\nError loading schema files: %d", tmp_err_code);
-			exit(1);
-		}
-
-		tmp_err_code = convertTreeTablesToExipSchema(treeT, treeTCount, &schema, &subsTbl);
-		destroyLinkedTreeTables(treeT, treeTCount, &subsTbl);
-
-		if(tmp_err_code != EXIP_OK)
-		{
-			printf("\nGrammar generation error occurred: %d", tmp_err_code);
+			fprintf(stderr, "Error loading schema files: %d\n", tmp_err_code);
 			exit(1);
 		}
 	}

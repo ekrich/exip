@@ -91,4 +91,19 @@ errorCode loadLinkedTreeTables(const char** files, unsigned int fileCount, EXIOp
                                TreeTable** treeT, unsigned int* treeTCount,
                                SubstituteTable* subsTbl, EXIPSchema* schema);
 
+/**
+ * @brief Load schema files and build their grammars into schema
+ *
+ * The file-based counterpart of generateSchemaInformedGrammars(): loads the files with
+ * loadLinkedTreeTables() (following <xs:include>), builds the grammars with
+ * convertTreeTablesToExipSchema(), then frees the TreeTables.
+ *
+ * @param[in] files EXI-encoded XSD files; the first is the main schema
+ * @param[in] fileCount number of files (at least 1)
+ * @param[in] opt options for decoding the schema files, or NULL to use each file's EXI header
+ * @param[out] schema the schema with its grammars
+ * @return EXIP_OK on success; the caller owns schema and frees it with destroySchema(), also after an error
+ */
+errorCode loadSchema(const char** files, unsigned int fileCount, EXIOptions* opt, EXIPSchema* schema);
+
 #endif /* SCHEMA_LOADER_H_ */

@@ -163,9 +163,6 @@ static void parseSchema(char* xsdList, EXIPSchema* schema)
 	unsigned int i;
 	char *token;
 	const char* filenames[MAX_XSD_FILES_COUNT];
-	TreeTable* treeT = NULL;
-	unsigned int treeTCount = 0;
-	SubstituteTable subsTbl;
 
 	for (token = strtok(xsdList, "=,"), i = 0; token != NULL; token = strtok(NULL, "=,"), i++)
 	{
@@ -180,21 +177,11 @@ static void parseSchema(char* xsdList, EXIPSchema* schema)
 		filenames[i] = token;
 	}
 
-	// Load the schema files into linked TreeTables (the options come from each file's EXI header)
-	tmp_err_code = loadLinkedTreeTables(filenames, count, NULL, &treeT, &treeTCount, &subsTbl, schema);
+	// Load the schema files and build their grammars (the options come from each file's EXI header)
+	tmp_err_code = loadSchema(filenames, count, NULL, schema);
 	if(tmp_err_code != EXIP_OK)
 	{
-		fprintf(stderr, "Error loading schema files: %d", tmp_err_code);
-		exit(1);
-	}
-
-	// Generate the EXI grammars based on the schema information
-	tmp_err_code = convertTreeTablesToExipSchema(treeT, treeTCount, schema, &subsTbl);
-	destroyLinkedTreeTables(treeT, treeTCount, &subsTbl);
-
-	if(tmp_err_code != EXIP_OK)
-	{
-		printf("\nGrammar generation error occurred: %d", tmp_err_code);
+		fprintf(stderr, "Error loading schema files: %d\n", tmp_err_code);
 		exit(1);
 	}
 }

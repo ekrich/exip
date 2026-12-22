@@ -333,3 +333,19 @@ errorCode loadLinkedTreeTables(const char** files, unsigned int fileCount, EXIOp
 	*treeTCount = (unsigned int) ld.tables.count;
 	return EXIP_OK;
 }
+
+errorCode loadSchema(const char** files, unsigned int fileCount, EXIOptions* opt, EXIPSchema* schema)
+{
+	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+	TreeTable* treeT = NULL;
+	unsigned int treeTCount = 0;
+	SubstituteTable subsTbl = {0};
+
+	TRY(loadLinkedTreeTables(files, fileCount, opt, &treeT, &treeTCount, &subsTbl, schema));
+
+	tmp_err_code = convertTreeTablesToExipSchema(treeT, treeTCount, schema, &subsTbl);
+	destroyLinkedTreeTables(treeT, treeTCount, &subsTbl);
+	if (tmp_err_code != EXIP_OK)
+		fprintf(stderr, "Grammar generation error occurred: %d\n", tmp_err_code);
+	return tmp_err_code;
+}
