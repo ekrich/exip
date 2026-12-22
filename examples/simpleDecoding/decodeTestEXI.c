@@ -113,7 +113,6 @@ errorCode decode(EXIPSchema* schemaPtr, unsigned char outFlag, FILE *infile, boo
 	testParser.handler.qnameData = sample_qnameData;
 
 	// IV: Parse the header of the stream
-	// From here on the parser owns memory, so an error must free it with destroyParser()
 
 	TRY_CATCH(parse.parseHeader(&testParser, outOfBandOpts), parse.destroyParser(&testParser));
 

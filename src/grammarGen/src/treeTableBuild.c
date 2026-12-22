@@ -150,11 +150,11 @@ errorCode generateTreeTable(BinaryBuffer buffer, SchemaFormat schemaFormat, EXIO
 	if(opt != NULL)
 	{
 		xsdParser.strm.header.opts = *opt;
-		TRY(parseHeader(&xsdParser, true));
+		TRY_CATCH(parseHeader(&xsdParser, true), destroyParser(&xsdParser));
 	}
 	else
 	{
-		TRY(parseHeader(&xsdParser, false));
+		TRY_CATCH(parseHeader(&xsdParser, false), destroyParser(&xsdParser));
 	}
 
 	if(IS_PRESERVED(xsdParser.strm.header.opts.preserve, PRESERVE_PREFIXES) == false)
@@ -175,7 +175,7 @@ errorCode generateTreeTable(BinaryBuffer buffer, SchemaFormat schemaFormat, EXIO
 	if(stringEqual(xsdParser.strm.header.opts.schemaID, XML_SCHEMA_NAMESPACE))
 	{
 		// EXI encoded XML schema in schema mode
-		TRY(setSchema(&xsdParser, &xmlscm_schema));
+		TRY_CATCH(setSchema(&xsdParser, &xmlscm_schema), destroyParser(&xsdParser));
 	}
 	else
 	{
@@ -183,7 +183,7 @@ errorCode generateTreeTable(BinaryBuffer buffer, SchemaFormat schemaFormat, EXIO
 	{
 #endif
 		// EXI encoded XML schema in schema-less mode
-		TRY(setSchema(&xsdParser, NULL));
+		TRY_CATCH(setSchema(&xsdParser, NULL), destroyParser(&xsdParser));
 	}
 
 	while(tmp_err_code == EXIP_OK)
