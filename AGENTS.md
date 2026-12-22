@@ -285,9 +285,9 @@ When adding features, update:
 - [src/grammarGen/README.md](src/grammarGen/README.md) - Regenerating staticXmlSchema.c
 
 ### Scripts
-- [scripts/run-examples](scripts/run-examples) - Run functional examples
-- [scripts/run-valgrind-tests](scripts/run-valgrind-tests) - Memory leak testing
-- [scripts/run-valgrind-examples](scripts/run-valgrind-examples) - Profile examples
+- [scripts/run-examples.sh](scripts/run-examples.sh) - Run functional examples
+- [scripts/run-valgrind-tests.sh](scripts/run-valgrind-tests.sh) - Memory leak testing
+- [scripts/run-valgrind-examples.sh](scripts/run-valgrind-examples.sh) - Profile examples
 
 ### Examples
 - [examples/simpleDecoding/exipd.c](examples/simpleDecoding/exipd.c) - Decoder (arbitrary input)

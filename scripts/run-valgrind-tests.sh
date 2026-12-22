@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Run valgrind memory tests on exipd with malformed input files
-# Run from exip directory: scripts/run-valgrind-tests
+# Run from exip directory: scripts/run-valgrind-tests.sh
 #
 
 set -euo pipefail

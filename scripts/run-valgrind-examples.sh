@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Run valgrind memory tests on examples
-# Run from exip directory: scripts/run-valgrind-examples
+# Run from exip directory: scripts/run-valgrind-examples.sh
 #
 
 set -euo pipefail

@@ -5,7 +5,7 @@ This directory contains example programs demonstrating EXI encoding and decoding
 ## Running Examples
 
 ```bash
-scripts/run-examples
+scripts/run-examples.sh
 scripts/run-examples.bat
 ```
 
