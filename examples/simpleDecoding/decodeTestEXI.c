@@ -113,8 +113,9 @@ errorCode decode(EXIPSchema* schemaPtr, unsigned char outFlag, FILE *infile, boo
 	testParser.handler.qnameData = sample_qnameData;
 
 	// IV: Parse the header of the stream
+	// From here on the parser owns memory, so an error must free it with destroyParser()
 
-	TRY(parse.parseHeader(&testParser, outOfBandOpts));
+	TRY_CATCH(parse.parseHeader(&testParser, outOfBandOpts), parse.destroyParser(&testParser));
 
 	// IV.1: Set the schema to be used for parsing.
 	// The schemaID mode and schemaID field can be read at
@@ -122,7 +123,7 @@ errorCode decode(EXIPSchema* schemaPtr, unsigned char outFlag, FILE *infile, boo
 	// parser.strm.header.opts.schemaID respectively
 	// If schemaless mode, use setSchema(&parser, NULL);
 
-	TRY(parse.setSchema(&testParser, schemaPtr));
+	TRY_CATCH(parse.setSchema(&testParser, schemaPtr), parse.destroyParser(&testParser));
 
 	// V: Parse the body of the EXI stream
 
