@@ -396,9 +396,9 @@ void destroyTreeTable(TreeTable* treeT);
  * Handles the required two-phase pattern (initialize all, then generate all) internally.
  *
  * -# From the XML schema definitions builds analogous treeTables
- * -# Fills in the pre-populated entries in the string tables of the EXIPSchema object (if schema is not NULL)
+ * -# Fills in the pre-populated entries in the string tables of the EXIPSchema object
  *
- * The pre-populated entries in the string tables are sorted in generateSchemaInformedGrammars()
+ * The pre-populated entries in the string tables are sorted in resolveSchemaReferences()
  * after all the treeTables are generated.
  *
  * @param[in] buffers array of input buffers holding schema representations
@@ -409,7 +409,7 @@ void destroyTreeTable(TreeTable* treeT);
  * options defined in the EXI header of the XSD stream then this parameter must be NULL.
  * @param[out] treeT pointer to pre-allocated TreeTable array (size must be bufCount)
  * @param[in, out] schema partly built schema information (only the string tables) used for processing EXI streams.
- * Must not be NULL: parsing fills the string tables, also for code generation.
+ * Must be set up with initSchema() first and must not be NULL: parsing fills the string tables, also for code generation.
  * @return Error handling code
  */
 errorCode generateTreeTables(BinaryBuffer* buffers, unsigned int bufCount, SchemaFormat schemaFormat, EXIOptions* opt, TreeTable* treeT, EXIPSchema* schema);
