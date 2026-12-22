@@ -47,11 +47,14 @@ typedef enum SchemaFormat SchemaFormat;
  * @param[in] opt options used for EXI schemaFormat - otherwise NULL. If options are set then they will be used
  * for processing the EXI XSD stream although no options are specified in the EXI header. If there are
  * options defined in the EXI header of the XSD stream then this parameter must be NULL.
- * @param[out] schema the resulted schema information used for processing EXI streams
+ * @param[out] schema the resulted schema information used for processing EXI streams; the caller
+ * frees it with destroySchema(), also after an error
  * @return Error handling code
  *
  * @note All the schema files must be in the buffers array: the files referenced by &lt;include&gt;
  * and the files providing the namespaces referenced by &lt;import&gt;. Nothing is loaded by this function.
+ * An &lt;import&gt; is matched by its namespace (schemaLocation is ignored) and an &lt;include&gt;
+ * by the target namespace; if one cannot be matched, EXIP_INVALID_EXIP_CONFIGURATION is returned.
  *
  * @note In the case of &lt;include&gt; - both the host- and included-schema must have identical target namespace.
  * That is, the current implementation does not support the case of using &lt;include&gt; from XML Schema
