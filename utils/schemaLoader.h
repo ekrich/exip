@@ -42,6 +42,17 @@ errorCode loadSchemaFile(const char* filename, BinaryBuffer* buffer);
 void freeBinaryBuffer(BinaryBuffer* buffer);
 
 /**
+ * @brief Join a directory and a file name: dir + "/" + name
+ *
+ * @param[in] dir directory
+ * @param[in] name file name, or a path relative to dir
+ * @param[out] path buffer of FILENAME_MAX chars, owned by the caller, that receives the joined path
+ * @return EXIP_OK; EXIP_OUT_OF_BOUND_BUFFER if the joined path does not fit in FILENAME_MAX chars
+ *         (the reason is printed)
+ */
+errorCode joinPath(const char* dir, const char* name, char* path);
+
+/**
  * @brief Free an array of BinaryBuffers
  *
  * Calls freeBinaryBuffer() on each buffer in the array.
