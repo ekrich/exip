@@ -44,15 +44,6 @@ void initBinaryBuffer(BinaryBuffer* buf, char* data, const Index bufLen,
 	};
 }
 
-void freeBinaryBuffer(BinaryBuffer* buf)
-{
-	if (buf != NULL && buf->buf != NULL)
-	{
-		free(buf->buf);
-		buf->buf = NULL;
-	}
-}
-
 errorCode checkOptionValues(EXIOptions* opts)
 {
 	/** Mismatch in the header options.

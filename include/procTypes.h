@@ -1373,20 +1373,14 @@ void makeDefaultOpts(EXIOptions* opts);
  * @param[in] bufContent Size of valid data currently in buffer
  * @param[in] readWriteToStream Optional I/O callback for streaming (NULL for files)
  * @param[in] stream Optional stream handle (NULL for files)
+ *
+ * Does not allocate or copy: the data stays owned by the caller, who frees it (if it was allocated)
+ * when the buffer is no longer used.
  */
 void initBinaryBuffer(BinaryBuffer* buf, char* data, const Index bufLen,
                       const Index bufContent,
                       size_t (*readWriteToStream)(void* buf, size_t size, void* stream),
                       void* stream);
-
-/**
- * @brief Free memory allocated for a BinaryBuffer
- *
- * Frees the buffer data and zeros out the structure. Safe to call multiple times.
- *
- * @param[in, out] buf BinaryBuffer to free
- */
-void freeBinaryBuffer(BinaryBuffer* buf);
 
 /**
  * @brief Check if the EXI options are set correctly

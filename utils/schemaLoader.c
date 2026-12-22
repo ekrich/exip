@@ -95,6 +95,15 @@ errorCode loadSchemaFile(const char* filename, BinaryBuffer* buffer)
 	return EXIP_OK;
 }
 
+void freeBinaryBuffer(BinaryBuffer* buffer)
+{
+	if (buffer != NULL && buffer->buf != NULL)
+	{
+		free(buffer->buf);
+		buffer->buf = NULL;
+	}
+}
+
 void freeBinaryBuffers(BinaryBuffer* buffers, unsigned int count)
 {
 	for (unsigned int i = 0; i < count; i++)

@@ -32,6 +32,16 @@
 errorCode loadSchemaFile(const char* filename, BinaryBuffer* buffer);
 
 /**
+ * @brief Free the data of a buffer filled by loadSchemaFile()
+ *
+ * The data must come from malloc, as loadSchemaFile() allocates it. Sets the data pointer to
+ * NULL, so calling it again is safe.
+ *
+ * @param[in, out] buffer BinaryBuffer to free
+ */
+void freeBinaryBuffer(BinaryBuffer* buffer);
+
+/**
  * @brief Free an array of BinaryBuffers
  *
  * Calls freeBinaryBuffer() on each buffer in the array.
