@@ -23,14 +23,13 @@
 #include "grammarGenerator.h"
 #include "schemaLoader.h"
 
-#define MAX_PATH_LEN 200
 #define OUTPUT_BUFFER_SIZE 2000
 /* Location for external test data */
 static char *dataDir;
 
 static size_t writeFileOutputStream(void* buf, size_t readSize, void* stream);
 static size_t readFileInputStream(void* buf, size_t readSize, void* stream);
-static void parseSchema(char** xsdList, int count, EXIPSchema* schema);
+static void parseSchema(const char* name, EXIPSchema* schema);
 
 #define TRY_CATCH_ENCODE(func) TRY_CATCH(func, serialize.closeEXIStream(&testStrm))
 
@@ -900,7 +899,7 @@ START_TEST (test_large_doc_str_pattern)
 	EXIPSchema schema;
 //	struct timespec start;
 //	struct timespec end;
-	char* schemafname[1] = {"exip/schema_demo.exi"};
+	const char* schemafname = "exip/schema_demo.exi";
 	EXIStream testStrm;
 	String uri;
 	String ln;
@@ -915,7 +914,7 @@ START_TEST (test_large_doc_str_pattern)
 	buffer.bufLen = OUTPUT_BUFFER_SIZE_LARGE_DOC;
 	buffer.bufContent = 0;
 
-	parseSchema(schemafname, 1, &schema);
+	parseSchema(schemafname, &schema);
 
 	outfile = fopen(sourceFile, "wb" );
 	fail_if(!outfile, "Unable to open file %s", sourceFile);
@@ -1183,7 +1182,7 @@ START_TEST (test_large_doc_str_pattern)
     	// Parsing steps:
 
     	// I.A: First, read in the schema
-    	parseSchema(schemafname, 1, &schema);
+    	parseSchema(schemafname, &schema);
 
     	// I.B: Define an external stream for the input to the parser if any
     	infile = fopen(sourceFile, "rb" );
@@ -1232,7 +1231,9 @@ START_TEST (test_substitution_groups)
 	char buf[INPUT_BUFFER_SIZE];
 	char* schemafname[2] = {"exip/subsGroups/root-xsd.exi","exip/subsGroups/sub-xsd.exi"};
 	char *exifname = "exip/subsGroups/root.exi";
-	char exipath[MAX_PATH_LEN + sizeof(exifname) - 1];
+	char exipath[FILENAME_MAX];
+	BinaryBuffer schemaBuf[2] = {0};
+	int i;
 	unsigned int eventCount;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	BinaryBuffer buffer;
@@ -1243,14 +1244,24 @@ START_TEST (test_substitution_groups)
 
 	// Parsing steps:
 
-	// I.A: First, read in the schema
-	parseSchema(schemafname, 2, &schema);
+	// I.A: First, read in the schema. This test reads the two schema files into buffers and calls
+	// the library's generateSchemaInformedGrammars() on purpose, so that its buffer API stays tested.
+	tmp_err_code = EXIP_OK;
+	for (i = 0; i < 2 && tmp_err_code == EXIP_OK; i++)
+	{
+		tmp_err_code = joinPath(dataDir, schemafname[i], exipath);
+		if (tmp_err_code == EXIP_OK)
+			tmp_err_code = loadSchemaFile(exipath, &schemaBuf[i]);
+	}
+	if (tmp_err_code == EXIP_OK)
+		tmp_err_code = generateSchemaInformedGrammars(schemaBuf, 2, SCHEMA_FORMAT_XSD_EXI, NULL, &schema);
+	freeBinaryBuffer(&schemaBuf[0]);
+	freeBinaryBuffer(&schemaBuf[1]);
+	fail_unless(tmp_err_code == EXIP_OK, "Unable to load the schema: %d", tmp_err_code);
 
 	// I.B: Define an external stream for the input to the parser if any
-	size_t pathlen = strlen(dataDir);
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], exifname, strlen(exifname)+1);
+	tmp_err_code = joinPath(dataDir, exifname, exipath);
+	fail_unless(tmp_err_code == EXIP_OK, "Unable to build the path of %s", exifname);
 
 	infile = fopen(exipath, "rb" );
 	if(!infile)
@@ -1299,13 +1310,13 @@ START_TEST (test_non_blocking_streaming)
 	int strmSize = 0;
 	BinaryBuffer buffer;
 	Parser testParser;
-	char* schemafname[1] = {"exip/NonBlockingStreaming-xsd.exi"};
+	const char* schemafname = "exip/NonBlockingStreaming-xsd.exi";
 	EXIPSchema schema;
 	char tmpBuf[40];
 	unsigned int flushMarker;
 	unsigned int bytesRead;
 
-	parseSchema(schemafname, 1, &schema);
+	parseSchema(schemafname, &schema);
 
 	tmp_err_code = encodeNonBlockingStreaming(&schema, flushBuf, OUTPUT_BUFFER_SIZE, &strmSize, BIT_PACKED);
 	fail_unless(tmp_err_code == EXIP_OK, "There is an error in the encoding of non blocking EXI stream");
@@ -1373,13 +1384,13 @@ START_TEST (test_non_blocking_streaming_bytealigned)
 	int strmSize = 0;
 	BinaryBuffer buffer;
 	Parser testParser;
-	char* schemafname[1] = {"exip/NonBlockingStreaming-xsd.exi"};
+	const char* schemafname = "exip/NonBlockingStreaming-xsd.exi";
 	EXIPSchema schema;
 	char tmpBuf[40];
 	unsigned int flushMarker;
 	unsigned int bytesRead;
 
-	parseSchema(schemafname, 1, &schema);
+	parseSchema(schemafname, &schema);
 
 	tmp_err_code = encodeNonBlockingStreaming(&schema, flushBuf, OUTPUT_BUFFER_SIZE, &strmSize, BYTE_ALIGNMENT);
 	fail_unless(tmp_err_code == EXIP_OK, "There is an error in the encoding of non blocking EXI stream");
@@ -2503,7 +2514,7 @@ START_TEST (test_various_senml)
 {
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	char buf[OUTPUT_BUFFER_SIZE];
-	char* schemafname[1] = {"exip/SenML-xsd.exi"};
+	const char* schemafname = "exip/SenML-xsd.exi";
 	EXIPSchema schema;
 	size_t exiSize = 0;
 	senml_elem eArr[E_ELEM_COUNT];
@@ -2512,7 +2523,7 @@ START_TEST (test_various_senml)
 	senml senMLParsed;
 	int i;
 
-	parseSchema(schemafname, 1, &schema);
+	parseSchema(schemafname, &schema);
 
 	strcpy(senML_instance.bn, "urn:dev:mac:0024befffe804ff1");
 	senML_instance.bt = 1415355691;
@@ -2632,39 +2643,17 @@ static size_t readFileInputStream(void* buf, size_t readSize, void* stream)
 	return fread(buf, 1, readSize, infile);
 }
 
-static void parseSchema(char** xsdList, int count, EXIPSchema* schema)
+static void parseSchema(const char* name, EXIPSchema* schema)
 {
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
-	BinaryBuffer buffer[MAX_XSD_FILES_COUNT];
-	size_t pathlen = strlen(dataDir);
-	char exipath[MAX_PATH_LEN + sizeof(xsdList[0]) - 1];
-	int i;
+	char path[FILENAME_MAX];
+	const char* file = path;
 
-	// Load schema files into buffers
-	for (i = 0; i < count; i++)
-	{
-		memcpy(exipath, dataDir, pathlen);
-		exipath[pathlen] = '/';
-		memcpy(&exipath[pathlen+1], xsdList[i], strlen(xsdList[i])+1);
+	tmp_err_code = joinPath(dataDir, name, path);
+	fail_unless(tmp_err_code == EXIP_OK, "Unable to build the path of %s", name);
 
-		tmp_err_code = loadSchemaFile(exipath, &buffer[i]);
-		if (tmp_err_code != EXIP_OK)
-		{
-			freeBinaryBuffers(buffer, i);
-			fail("Unable to load file %s", exipath);
-			return;
-		}
-	}
-
-	// Generate the EXI grammars based on the schema information
-	tmp_err_code = generateSchemaInformedGrammars(buffer, count, SCHEMA_FORMAT_XSD_EXI, NULL, schema);
-
-	freeBinaryBuffers(buffer, count);
-
-	if(tmp_err_code != EXIP_OK)
-	{
-		fail("\nGrammar generation error occurred: %d", tmp_err_code);
-	}
+	tmp_err_code = loadSchema(&file, 1, NULL, schema);
+	fail_unless(tmp_err_code == EXIP_OK, "Unable to load the schema %s: %d", path, tmp_err_code);
 }
 
 
@@ -2706,12 +2695,6 @@ int main (int argc, char *argv[])
 		printf("ERR: Expected test data directory\n");
 		exit(1);
 	}
-	if (strlen(argv[1]) > MAX_PATH_LEN)
-	{
-		printf("ERR: Test data pathname too long: %u", (unsigned int) strlen(argv[1]));
-		exit(1);
-	}
-
 	dataDir = argv[1];
 	srunner_set_fork_status(sr, CK_NOFORK);
 #ifdef _MSC_VER
