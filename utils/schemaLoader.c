@@ -346,7 +346,7 @@ errorCode loadLinkedTreeTables(const char** files, unsigned int fileCount, EXIOp
 	return EXIP_OK;
 }
 
-errorCode loadSchema(const char** files, unsigned int fileCount, EXIOptions* opt, EXIPSchema* schema)
+errorCode loadSchemas(const char** files, unsigned int fileCount, EXIOptions* opt, EXIPSchema* schema)
 {
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	TreeTable* treeT = NULL;
@@ -360,4 +360,14 @@ errorCode loadSchema(const char** files, unsigned int fileCount, EXIOptions* opt
 	if (tmp_err_code != EXIP_OK)
 		fprintf(stderr, "Grammar generation error occurred: %d\n", tmp_err_code);
 	return tmp_err_code;
+}
+
+errorCode loadSchema(const char* dir, const char* name, EXIPSchema* schema)
+{
+	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+	char path[FILENAME_MAX];
+	const char* file = path;
+
+	TRY(joinPath(dir, name, path));
+	return loadSchemas(&file, 1, NULL, schema);
 }

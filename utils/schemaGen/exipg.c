@@ -246,7 +246,7 @@ int main(int argc, char *argv[])
 			}
 		}
 
-		tmp_err_code = loadSchema(filenames, count, &maskOpt, &schema);
+		tmp_err_code = loadSchemas(filenames, count, &maskOpt, &schema);
 		if(tmp_err_code != EXIP_OK)
 		{
 			fprintf(stderr, "Error loading schema files: %d\n", tmp_err_code);

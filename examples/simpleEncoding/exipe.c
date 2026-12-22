@@ -178,7 +178,7 @@ static void parseSchema(char* xsdList, EXIPSchema* schema)
 	}
 
 	// Load the schema files and build their grammars (the options come from each file's EXI header)
-	tmp_err_code = loadSchema(filenames, count, NULL, schema);
+	tmp_err_code = loadSchemas(filenames, count, NULL, schema);
 	if(tmp_err_code != EXIP_OK)
 	{
 		fprintf(stderr, "Error loading schema files: %d\n", tmp_err_code);

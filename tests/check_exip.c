@@ -29,7 +29,6 @@ static char *dataDir;
 
 static size_t writeFileOutputStream(void* buf, size_t readSize, void* stream);
 static size_t readFileInputStream(void* buf, size_t readSize, void* stream);
-static void parseSchema(const char* name, EXIPSchema* schema);
 
 #define TRY_CATCH_ENCODE(func) TRY_CATCH(func, serialize.closeEXIStream(&testStrm))
 
@@ -914,7 +913,8 @@ START_TEST (test_large_doc_str_pattern)
 	buffer.bufLen = OUTPUT_BUFFER_SIZE_LARGE_DOC;
 	buffer.bufContent = 0;
 
-	parseSchema(schemafname, &schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &schema);
+	fail_unless(tmp_err_code == EXIP_OK, "Unable to load the schema %s: %d", schemafname, tmp_err_code);
 
 	outfile = fopen(sourceFile, "wb" );
 	fail_if(!outfile, "Unable to open file %s", sourceFile);
@@ -1182,7 +1182,8 @@ START_TEST (test_large_doc_str_pattern)
     	// Parsing steps:
 
     	// I.A: First, read in the schema
-    	parseSchema(schemafname, &schema);
+    	tmp_err_code = loadSchema(dataDir, schemafname, &schema);
+    	fail_unless(tmp_err_code == EXIP_OK, "Unable to load the schema %s: %d", schemafname, tmp_err_code);
 
     	// I.B: Define an external stream for the input to the parser if any
     	infile = fopen(sourceFile, "rb" );
@@ -1316,7 +1317,8 @@ START_TEST (test_non_blocking_streaming)
 	unsigned int flushMarker;
 	unsigned int bytesRead;
 
-	parseSchema(schemafname, &schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &schema);
+	fail_unless(tmp_err_code == EXIP_OK, "Unable to load the schema %s: %d", schemafname, tmp_err_code);
 
 	tmp_err_code = encodeNonBlockingStreaming(&schema, flushBuf, OUTPUT_BUFFER_SIZE, &strmSize, BIT_PACKED);
 	fail_unless(tmp_err_code == EXIP_OK, "There is an error in the encoding of non blocking EXI stream");
@@ -1390,7 +1392,8 @@ START_TEST (test_non_blocking_streaming_bytealigned)
 	unsigned int flushMarker;
 	unsigned int bytesRead;
 
-	parseSchema(schemafname, &schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &schema);
+	fail_unless(tmp_err_code == EXIP_OK, "Unable to load the schema %s: %d", schemafname, tmp_err_code);
 
 	tmp_err_code = encodeNonBlockingStreaming(&schema, flushBuf, OUTPUT_BUFFER_SIZE, &strmSize, BYTE_ALIGNMENT);
 	fail_unless(tmp_err_code == EXIP_OK, "There is an error in the encoding of non blocking EXI stream");
@@ -2523,7 +2526,8 @@ START_TEST (test_various_senml)
 	senml senMLParsed;
 	int i;
 
-	parseSchema(schemafname, &schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &schema);
+	fail_unless(tmp_err_code == EXIP_OK, "Unable to load the schema %s: %d", schemafname, tmp_err_code);
 
 	strcpy(senML_instance.bn, "urn:dev:mac:0024befffe804ff1");
 	senML_instance.bt = 1415355691;
@@ -2641,19 +2645,6 @@ static size_t readFileInputStream(void* buf, size_t readSize, void* stream)
 {
 	FILE *infile = (FILE*) stream;
 	return fread(buf, 1, readSize, infile);
-}
-
-static void parseSchema(const char* name, EXIPSchema* schema)
-{
-	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
-	char path[FILENAME_MAX];
-	const char* file = path;
-
-	tmp_err_code = joinPath(dataDir, name, path);
-	fail_unless(tmp_err_code == EXIP_OK, "Unable to build the path of %s", name);
-
-	tmp_err_code = loadSchema(&file, 1, NULL, schema);
-	fail_unless(tmp_err_code == EXIP_OK, "Unable to load the schema %s: %d", path, tmp_err_code);
 }
 
 

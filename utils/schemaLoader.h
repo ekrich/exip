@@ -115,6 +115,18 @@ errorCode loadLinkedTreeTables(const char** files, unsigned int fileCount, EXIOp
  * @param[out] schema the schema with its grammars
  * @return EXIP_OK on success; the caller owns schema and frees it with destroySchema(), also after an error
  */
-errorCode loadSchema(const char** files, unsigned int fileCount, EXIOptions* opt, EXIPSchema* schema);
+errorCode loadSchemas(const char** files, unsigned int fileCount, EXIOptions* opt, EXIPSchema* schema);
+
+/**
+ * @brief Load one schema file, dir/name, and build its grammars into schema
+ *
+ * joinPath() followed by loadSchemas() with one file and no options (they come from the file's EXI header).
+ *
+ * @param[in] dir directory of the file
+ * @param[in] name file name, or a path relative to dir
+ * @param[out] schema the schema with its grammars
+ * @return EXIP_OK on success; the caller owns schema and frees it with destroySchema(), also after an error
+ */
+errorCode loadSchema(const char* dir, const char* name, EXIPSchema* schema);
 
 #endif /* SCHEMA_LOADER_H_ */
