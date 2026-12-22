@@ -82,7 +82,8 @@ errorCode loadSchemaFiles(const char** filenames, unsigned int count,
  * @param[out] treeTCount number of TreeTables
  * @param[out] subsTbl substitution group table
  * @param[out] schema string tables, filled while the TreeTables are built
- * @return EXIP_OK on success; on error everything allocated here is freed
+ * @return EXIP_OK on success; on error the TreeTables and the substitution table are freed,
+ *         but the schema is not: the caller owns it and frees it with destroySchema()
  *
  * Free with destroyLinkedTreeTables(*treeT, *treeTCount, subsTbl) and destroySchema(schema).
  */

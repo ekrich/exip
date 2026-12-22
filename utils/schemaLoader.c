@@ -138,12 +138,11 @@ static void freePaths(Loader* ld)
 	destroyDynArray(&ld->paths.dynArray);
 }
 
-/** Free everything loaded so far, after an error */
+/** Free everything loaded so far, after an error. The schema stays with the caller. */
 static void destroyLoaded(Loader* ld)
 {
 	freePaths(ld);
 	destroyLinkedTreeTables(ld->tables.table, (unsigned int) ld->tables.count, ld->subsTbl);
-	destroySchema(ld->schema);
 }
 
 /** Read one schema file, parse it into a new TreeTable at the end of the array, then free the buffer */
@@ -302,15 +301,16 @@ errorCode loadLinkedTreeTables(const char** files, unsigned int fileCount, EXIOp
 	// resolveSchemaReferences() creates the substitution table; zeroed so that cleanup before linking is safe
 	*subsTbl = (SubstituteTable) {0};
 
+	// The schema's string tables are filled while each TreeTable is built. It is initialized first,
+	// so that the caller can always free it with destroySchema(), also after an error.
+	TRY(initSchema(schema, INIT_SCHEMA_SCHEMA_ENABLED));
+
 	if (fileCount == 0)
 		return EXIP_UNEXPECTED_ERROR;
 
-	// The schema's string tables are filled while each TreeTable is built
-	TRY(initSchema(schema, INIT_SCHEMA_SCHEMA_ENABLED));
-	TRY_CATCH(createDynArray(&ld.tables.dynArray, sizeof(TreeTable), (uint16_t) fileCount),
-			  destroySchema(schema));
+	TRY(createDynArray(&ld.tables.dynArray, sizeof(TreeTable), (uint16_t) fileCount));
 	TRY_CATCH(createDynArray(&ld.paths.dynArray, sizeof(char*), (uint16_t) fileCount),
-			  destroyDynArray(&ld.tables.dynArray); destroySchema(schema));
+			  destroyDynArray(&ld.tables.dynArray));
 
 	for (unsigned int i = 0; i < fileCount; i++)
 	{
