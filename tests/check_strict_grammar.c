@@ -21,7 +21,7 @@
 #include "EXIParser.h"
 #include "stringManipulate.h"
 #include "grammarGenerator.h"
-#include "initSchemaInstance.h"
+#include "schemaLoader.h"
 #include "memManagement.h"
 
 #define INPUT_BUFFER_SIZE 200
@@ -56,52 +56,6 @@ size_t writeFileOutputStream(void* buf, size_t readSize, void* stream)
 	FILE *outfile = (FILE*) stream;
 	return fwrite(buf, 1, readSize, outfile);
 }
-
-static errorCode parseSchema(const char* fileName, EXIPSchema* schema)
-{
-	FILE *schemaFile;
-	BinaryBuffer buffer;
-	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
-	size_t pathlen = strlen(dataDir);
-	char exipath[MAX_PATH_LEN + sizeof(fileName - 1)];
-
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], fileName, strlen(fileName)+1);
-	schemaFile = fopen(exipath, "rb" );
-	if(!schemaFile)
-	{
-		fail("Unable to open file %s", exipath);
-	}
-
-	//Get file length
-	fseek(schemaFile, 0, SEEK_END);
-	buffer.bufLen = ftell(schemaFile) + 1;
-	fseek(schemaFile, 0, SEEK_SET);
-
-	//Allocate memory
-	buffer.buf = (char *)malloc(buffer.bufLen);
-	if (!buffer.buf)
-	{
-		fclose(schemaFile);
-		fail("Memory allocation error!");
-	}
-
-	//Read file contents into buffer
-	fread(buffer.buf, buffer.bufLen, 1, schemaFile);
-	fclose(schemaFile);
-
-	buffer.bufContent = buffer.bufLen;
-	buffer.ioStrm.readWriteToStream = NULL;
-	buffer.ioStrm.stream = NULL;
-
-	tmp_err_code = generateSchemaInformedGrammars(&buffer, 1, SCHEMA_FORMAT_XSD_EXI, NULL, schema);
-
-	free(buffer.buf);
-
-	return tmp_err_code;
-}
-
 
 /* Document callbacks */
 
@@ -283,7 +237,7 @@ START_TEST (test_acceptance_for_A_01)
 	// Parsing steps:
 
 	// I.A: First, read in the schema
-	tmp_err_code = parseSchema(schemafname, &schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// I.B: Define an external stream for the input to the parser if any
@@ -446,7 +400,7 @@ START_TEST (test_acceptance_for_A_01_exip1)
 	// Parsing steps:
 
 	// I.A: First, read in the schema
-	tmp_err_code = parseSchema(schemafname, &schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// I.B: Define an external stream for the input to the parser if any
@@ -569,7 +523,7 @@ START_TEST (test_acceptance_for_A_01b)
 	// Serialization steps:
 
 	// I.A: First, read in the schema
-	tmp_err_code = parseSchema(schemafname, &schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// I: First initialize the header of the stream
@@ -841,7 +795,7 @@ static error_code serializeIOMsg(char* buf, unsigned int buf_size, unsigned int*
 	// Serialization steps:
 
 	// I.A: First, read in the schema
-	tmp_err_code = parseSchema(schemafname, &lkab_schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &lkab_schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// I: First initialize the header of the stream
@@ -939,7 +893,7 @@ static error_code serializeDevDescMsg(char* buf, unsigned int buf_size, unsigned
 	// Serialization steps:
 
 	// I.A: First, read in the schema
-	tmp_err_code = parseSchema(schemafname, &lkab_schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &lkab_schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// I: First initialize the header of the stream
@@ -1079,7 +1033,7 @@ static error_code parseIOMsg(char* buf, unsigned int buf_size, BoolValue *val)
 	// Parsing steps:
 
 	// I.A: First, read in the schema
-	tmp_err_code = parseSchema(schemafname, &lkab_schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &lkab_schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// I: First, define an external stream for the input to the parser if any
@@ -1153,7 +1107,7 @@ static error_code parseDevDescMsg(char* buf, unsigned int buf_size, DevDescribti
 	// Parsing steps:
 
 	// I.A: First, read in the schema
-	tmp_err_code = parseSchema(schemafname, &lkab_schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &lkab_schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// I: First, define an external stream for the input to the parser if any
@@ -1618,12 +1572,10 @@ START_TEST (test_whitespace_facets)
 	EXIPSchema schema;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
-	initSchema(&schema, INIT_SCHEMA_SCHEMA_ENABLED);
-
-	tmp_err_code = parseSchema("xsWhitespace/whitespace-test.xsd.exi", &schema);
+	tmp_err_code = loadSchema(dataDir, "xsWhitespace/whitespace-test.xsd.exi", &schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
-	// Before fix: parseSchema fails with EXIP_NOT_IMPLEMENTED_YET
+	// Before fix: loading fails with EXIP_NOT_IMPLEMENTED_YET
 	// After fix: should return EXIP_OK and load all whiteSpace facets
 
 	destroySchema(&schema);
@@ -1639,9 +1591,7 @@ START_TEST (test_annotation_handling)
 	EXIPSchema schema;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
-	initSchema(&schema, INIT_SCHEMA_SCHEMA_ENABLED);
-
-	tmp_err_code = parseSchema("xsAnnotation/annotation-test.xsd.exi", &schema);
+	tmp_err_code = loadSchema(dataDir, "xsAnnotation/annotation-test.xsd.exi", &schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// Annotations should be filtered during parsing (treeTableBuild.c)
@@ -1661,9 +1611,7 @@ START_TEST (test_malformed_annotation_handling)
 	EXIPSchema schema;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
-	initSchema(&schema, INIT_SCHEMA_SCHEMA_ENABLED);
-
-	tmp_err_code = parseSchema("xsAnnotation/malformed-annotation-test.xsd.exi", &schema);
+	tmp_err_code = loadSchema(dataDir, "xsAnnotation/malformed-annotation-test.xsd.exi", &schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// Even malformed schemas should not crash
@@ -1760,8 +1708,7 @@ START_TEST (test_whitespace_schema_decode)
 	BinaryBuffer buffer;
 
 	// Load schema
-	initSchema(&schema, INIT_SCHEMA_SCHEMA_ENABLED);
-	tmp_err_code = parseSchema(schemafname, &schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	buffer.buf = buf;
@@ -1836,8 +1783,7 @@ START_TEST (test_simple_content_empty)
 	BinaryBuffer buffer;
 
 	// Load schema
-	initSchema(&schema, INIT_SCHEMA_SCHEMA_ENABLED);
-	tmp_err_code = parseSchema(schemafname, &schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// Open EXI instance file
@@ -1886,10 +1832,8 @@ START_TEST (test_missing_import)
 	EXIPSchema schema;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
-	initSchema(&schema, INIT_SCHEMA_SCHEMA_ENABLED);
-
 	// This should fail with EXIP_INVALID_EXIP_CONFIGURATION because missing.xsd is not provided
-	tmp_err_code = parseSchema("schemaImport/main.xsd.exi", &schema);
+	tmp_err_code = loadSchema(dataDir, "schemaImport/main.xsd.exi", &schema);
 
 	destroySchema(&schema);
 

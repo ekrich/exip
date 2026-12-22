@@ -9,5 +9,8 @@
     <ClCompile Include="..\..\tests\check_xsi_type.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\utils\schemaLoader.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

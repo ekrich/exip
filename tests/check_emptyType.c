@@ -19,6 +19,7 @@
 #include "EXIParser.h"
 #include "stringManipulate.h"
 #include "grammarGenerator.h"
+#include "schemaLoader.h"
 
 #define MAX_PATH_LEN 200
 
@@ -41,56 +42,6 @@ size_t readFileInputStream(void* buf, size_t readSize, void* stream)
 {
 	FILE *infile = (FILE*) stream;
 	return fread(buf, 1, readSize, infile);
-}
-
-static void parseSchema(const char* fileName, EXIPSchema* schema)
-{
-	FILE *schemaFile;
-	BinaryBuffer buffer;
-	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
-	size_t pathlen = strlen(dataDir);
-	char exipath[MAX_PATH_LEN + sizeof(fileName) - 1];
-
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], fileName, strlen(fileName)+1);
-	schemaFile = fopen(exipath, "rb" );
-	if(!schemaFile)
-	{
-		fail("Unable to open file %s", exipath);
-	}
-	else
-	{
-		//Get file length
-		fseek(schemaFile, 0, SEEK_END);
-		buffer.bufLen = ftell(schemaFile) + 1;
-		fseek(schemaFile, 0, SEEK_SET);
-
-		//Allocate memory
-		buffer.buf = (char *)malloc(buffer.bufLen);
-		if (!buffer.buf)
-		{
-			fclose(schemaFile);
-			fail("Memory allocation error!");
-		}
-
-		//Read file contents into buffer
-		fread(buffer.buf, buffer.bufLen, 1, schemaFile);
-		fclose(schemaFile);
-
-		buffer.bufContent = buffer.bufLen;
-		buffer.ioStrm.readWriteToStream = NULL;
-		buffer.ioStrm.stream = NULL;
-
-		tmp_err_code = generateSchemaInformedGrammars(&buffer, 1, SCHEMA_FORMAT_XSD_EXI, NULL, schema);
-
-		if(tmp_err_code != EXIP_OK)
-		{
-			fail("\n Error reading schema: %d", tmp_err_code);
-		}
-
-		free(buffer.buf);
-	}
 }
 
 /* Document callbacks */
@@ -244,7 +195,8 @@ START_TEST (test_default_options)
 	// Parsing steps:
 
 	// I.A: First, read in the schema
-	parseSchema(EMPTY_TYPE_SCHEMA, &schema);
+	tmp_err_code = loadSchema(dataDir, EMPTY_TYPE_SCHEMA, &schema);
+	fail_unless(tmp_err_code == EXIP_OK, "Unable to load the schema %s: %d", EMPTY_TYPE_SCHEMA, tmp_err_code);
 
 	// I.B: Define an external stream for the input to the parser if any
 	pathlen = strlen(dataDir);
@@ -318,7 +270,8 @@ START_TEST (test_strict_option)
 	// Parsing steps:
 
 	// I.A: First, read in the schema
-	parseSchema(EMPTY_TYPE_SCHEMA, &schema);
+	tmp_err_code = loadSchema(dataDir, EMPTY_TYPE_SCHEMA, &schema);
+	fail_unless(tmp_err_code == EXIP_OK, "Unable to load the schema %s: %d", EMPTY_TYPE_SCHEMA, tmp_err_code);
 
 	// I.B: Define an external stream for the input to the parser if any
 	pathlen = strlen(dataDir);
