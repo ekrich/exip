@@ -111,10 +111,6 @@ errorCode encodeHeader(EXIStream* strm)
 
 static void closeOptionsStream(EXIStream* strm)
 {
-	while(strm->gStack != NULL)
-	{
-		popGrammar(&strm->gStack);
-	}
 	freeAllMem(strm);
 }
 

@@ -57,6 +57,9 @@ void freeAllMem(EXIStream* strm)
 {
 	Index i;
 
+	while(strm->gStack != NULL)
+		popGrammar(&strm->gStack);
+
 	if(strm->schema != NULL) // can be, in case of error during EXIStream initialization
 	{
 #if BUILD_IN_GRAMMARS_USE
