@@ -259,8 +259,6 @@ int main(int argc, char *argv[])
 static void printUsage(FILE* f)
 {
     fprintf(f, "\n" );
-    fprintf(f, "  EXIP     Copyright (c) 2010 - 2012, EISLAB - Luleå University of Technology Version 0.5.1 \n");
-    fprintf(f, "           Author: Rumen Kyusakov\n");
     fprintf(f, "  Usage:   exipg [options] -schema=<xsd_in> [grammar_out] \n\n");
     fprintf(f, "           Options: [-help | [[-exip | -text | -dynamic | -static[=<deviations>]] [-pfx=<prefix>] [-ops=<ops_mask>]] ] \n");
     fprintf(f, "           -help        :   Prints this help message\n");

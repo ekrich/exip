@@ -126,8 +126,6 @@ int main(int argc, char *argv[])
 static void printUsage(FILE* f)
 {
     fprintf(f, "\n" );
-    fprintf(f, "  EXIP     Copyright (c) 2010 - 2012, EISLAB - Luleå University of Technology Version 0.4 \n");
-    fprintf(f, "           Author: Rumen Kyusakov\n");
     fprintf(f, "  Usage:   exipd [options] [exi_in]\n\n");
     fprintf(f, "           Options: [-help | [ -xml | -exi ] [-ops=<ops_mask>] -schema=<xsd_in>] \n");
     fprintf(f, "           -schema :   uses schema defined in <xsd_in> for decoding. Every imported schema file must be included in <xsd_in>\n");

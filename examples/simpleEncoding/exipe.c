@@ -134,8 +134,6 @@ static errorCode encodeMessage(EXIPSchema* schemaPtr, FILE* outfile)
 static void printUsage(FILE* f)
 {
     fprintf(f, "\n" );
-    fprintf(f, "  EXIP     Copyright (c) 2010 - 2012, EISLAB - Luleå University of Technology Version 0.4 \n");
-    fprintf(f, "           Author: Rumen Kyusakov\n");
     fprintf(f, "  Usage:   exipe [options] [exi_out]\n\n");
     fprintf(f, "           Options: [-help | -schema=<xsd_in>] \n");
     fprintf(f, "           -schema :   uses schema defined in <xsd_in> for encoding. Every imported schema file must be included in <xsd_in>\n");
