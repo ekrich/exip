@@ -1390,8 +1390,24 @@ void initBinaryBuffer(BinaryBuffer* buf, char* data, const Index bufLen,
  */
 errorCode checkOptionValues(EXIOptions* opts);
 
+/**
+ * @brief Push an item on top of a stack; an empty stack is a NULL pointer
+ *
+ * Allocates one node for the item; the item itself is not copied. Pop every item with popFromStack(),
+ * or free the nodes that are left with destroyGenericStack().
+ *
+ * @param[in, out] stack the stack
+ * @param[in] item the item
+ * @return EXIP_OK; EXIP_MEMORY_ALLOCATION_ERROR
+ */
 errorCode pushOnStack(GenericStack** stack, void* item);
 
+/**
+ * @brief Pop the item off the top of a stack and free its node; the item is not freed
+ *
+ * @param[in, out] stack the stack
+ * @param[out] item the item, or NULL if the stack is empty
+ */
 void popFromStack(GenericStack** stack, void** item);
 
 /**
