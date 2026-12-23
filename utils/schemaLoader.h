@@ -18,8 +18,6 @@
 #include "treeTableSchema.h"
 #include <stdio.h>
 
-#define MAX_XSD_FILES_COUNT 10
-
 /**
  * @brief Load a single schema file into a BinaryBuffer
  *
@@ -59,30 +57,6 @@ errorCode joinPath(const char* dir, const char* name, char* path);
  * @return the open file, or NULL if the path is too long (the reason is printed) or fopen() fails
  */
 FILE* openFile(const char* dir, const char* name, const char* mode);
-
-/**
- * @brief Free an array of BinaryBuffers
- *
- * Calls freeBinaryBuffer() on each buffer in the array.
- *
- * @param[in, out] buffers Array of BinaryBuffers to free
- * @param[in] count Number of buffers in the array
- */
-void freeBinaryBuffers(BinaryBuffer* buffers, unsigned int count);
-
-/**
- * @brief Load multiple schema files into BinaryBuffer array
- *
- * Takes an array of filenames and loads each into a buffer.
- * Does NOT call generateSchemaInformedGrammars - just loads files.
- *
- * @param[in] filenames Array of schema file paths
- * @param[in] count Number of files to load
- * @param[out] buffers Array to store loaded buffers (caller must free with freeBinaryBuffers)
- * @return Error code (EXIP_OK on success, buffers freed on error)
- */
-errorCode loadSchemaFiles(const char** filenames, unsigned int count,
-                           BinaryBuffer* buffers);
 
 /**
  * @brief Load schema files into linked TreeTables, one file at a time
@@ -136,5 +110,15 @@ errorCode loadSchemas(const char** files, unsigned int fileCount, EXIOptions* op
  * @return EXIP_OK on success; the caller owns schema and frees it with destroySchema(), also after an error
  */
 errorCode loadSchema(const char* dir, const char* name, EXIPSchema* schema);
+
+/**
+ * @brief Load the schema files in a comma-separated list and build their grammars
+ *
+ * The list is split at the commas, e.g. "a.xsd.exi,b.xsd.exi", and the names are passed to loadSchemas().
+ *
+ * @return as loadSchemas(); EXIP_INVALID_EXIP_CONFIGURATION if a name in the list is empty (the reason is printed),
+ *         EXIP_MEMORY_ALLOCATION_ERROR; in these two cases the schema is not set up
+ */
+errorCode loadSchemaList(const char* list, EXIOptions* opt, EXIPSchema* schema);
 
 #endif /* SCHEMA_LOADER_H_ */

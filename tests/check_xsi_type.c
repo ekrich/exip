@@ -166,7 +166,6 @@ END_TEST
 char *XSI = "http://www.w3.org/2001/XMLSchema-instance";
 char *XS = "http://www.w3.org/2001/XMLSchema";
 char *EXEMPLE = "http://www.exemple.com/XMLNameSpace";
-#define MAX_XSD_FILES_COUNT 10 // up to 10 XSD files
 static char *dataDir;
 
 #define PRINTOUTS 0

@@ -216,42 +216,11 @@ int main(int argc, char *argv[])
 		return 1;
 	}
 
-	// Load the schema files and build their grammars
+	tmp_err_code = loadSchemaList(schemaFiles, &maskOpt, &schema);
+	if(tmp_err_code != EXIP_OK)
 	{
-		char schemaFileName[FILENAME_MAX];
-		unsigned int count = 0;
-		unsigned int i;
-		char *token;
-		const char* filenames[MAX_XSD_FILES_COUNT];
-
-		for (token = strtok(schemaFiles, ","), i = 0; token != NULL; token = strtok(NULL, ","), i++)
-		{
-			count++;
-			if(count > MAX_XSD_FILES_COUNT)
-			{
-				fprintf(stderr, "Too many xsd files given as an input: %d\n", count);
-				exit(1);
-			}
-
-			if(strlen(token) < FILENAME_MAX)
-			{
-				strcpy(schemaFileName, token);
-				filenames[i] = token;
-			}
-			else
-			{
-				fprintf(stderr, "Schema filename too long: %zu chars (max %d): %s\n",
-					strlen(token), FILENAME_MAX - 1, token);
-				exit(1);
-			}
-		}
-
-		tmp_err_code = loadSchemas(filenames, count, &maskOpt, &schema);
-		if(tmp_err_code != EXIP_OK)
-		{
-			fprintf(stderr, "Error loading schema files: %d\n", tmp_err_code);
-			exit(1);
-		}
+		fprintf(stderr, "Error loading schema files: %d\n", tmp_err_code);
+		exit(1);
 	}
 
 	switch(outputFormat)

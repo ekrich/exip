@@ -126,32 +126,6 @@ FILE* openFile(const char* dir, const char* name, const char* mode)
 	return fopen(path, mode);
 }
 
-void freeBinaryBuffers(BinaryBuffer* buffers, unsigned int count)
-{
-	for (unsigned int i = 0; i < count; i++)
-	{
-		freeBinaryBuffer(&buffers[i]);
-	}
-}
-
-errorCode loadSchemaFiles(const char** filenames, unsigned int count,
-                           BinaryBuffer* buffers)
-{
-	errorCode tmp_err_code = EXIP_OK;
-
-	for (unsigned int i = 0; i < count; i++)
-	{
-		tmp_err_code = loadSchemaFile(filenames[i], &buffers[i]);
-		if (tmp_err_code != EXIP_OK)
-		{
-			freeBinaryBuffers(buffers, i);
-			return tmp_err_code;
-		}
-	}
-
-	return EXIP_OK;
-}
-
 /** Free the paths allocated for included files, and the path list */
 static void freePaths(Loader* ld)
 {
@@ -380,4 +354,75 @@ errorCode loadSchema(const char* dir, const char* name, EXIPSchema* schema)
 
 	TRY(joinPath(dir, name, path));
 	return loadSchemas(&file, 1, NULL, schema);
+}
+
+/** File names split from a comma-separated list */
+typedef struct
+{
+	const char** names;
+	unsigned int count;
+} Filenames;
+
+/** Split a comma-separated list into one allocation: the pointer array followed by a copy of the list */
+static errorCode splitFilenames(const char* list, Filenames* files)
+{
+	size_t len = strlen(list);
+	unsigned int count = 1;
+	unsigned int n = 0;
+	const char** names = NULL;
+	char* copy = NULL;
+
+	files->names = NULL;
+	files->count = 0;
+	for (size_t p = 0; p < len; p++)
+		if (list[p] == ',')
+			count++;
+
+	names = malloc(count * sizeof(*names) + len + 1);
+	if (names == NULL)
+		return EXIP_MEMORY_ALLOCATION_ERROR;
+	copy = (char*) (names + count);
+	memcpy(copy, list, len + 1);
+
+	names[n++] = copy;
+	for (size_t p = 0; p < len; p++)
+	{
+		if (copy[p] == ',')
+		{
+			copy[p] = '\0';
+			names[n++] = &copy[p + 1];
+		}
+	}
+
+	for (n = 0; n < count; n++)
+	{
+		if (names[n][0] == '\0')
+		{
+			fprintf(stderr, "Empty file name in the list: \"%s\"\n", list);
+			free((void*) names);
+			return EXIP_INVALID_EXIP_CONFIGURATION;
+		}
+	}
+
+	files->names = names;
+	files->count = count;
+	return EXIP_OK;
+}
+
+static void freeFilenames(Filenames* files)
+{
+	free((void*) files->names);
+	files->names = NULL;
+	files->count = 0;
+}
+
+errorCode loadSchemaList(const char* list, EXIOptions* opt, EXIPSchema* schema)
+{
+	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+	Filenames files = {0};
+
+	TRY(splitFilenames(list, &files));
+	tmp_err_code = loadSchemas(files.names, files.count, opt, schema);
+	freeFilenames(&files);
+	return tmp_err_code;
 }

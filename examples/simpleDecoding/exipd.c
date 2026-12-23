@@ -18,7 +18,6 @@
 #include "schemaLoader.h"
 
 static void printfHelp();
-static void parseSchema(char* xsdList, EXIPSchema* schema);
 static void parseOpsMask(char* mask, EXIOptions* ops);
 
 size_t readFileInputStream(void* buf, size_t readSize, void* stream);
@@ -80,11 +79,14 @@ int main(int argc, char *argv[])
 			argIndex += 1;
 		}
 
-		if(strncmp(argv[argIndex], "-schema", 7) == 0)
+		if(strncmp(argv[argIndex], "-schema=", 8) == 0)
 		{
-			char *xsdList = argv[argIndex] + 7;
-
-			parseSchema(xsdList, &schema);
+			tmp_err_code = loadSchemaList(argv[argIndex] + 8, NULL, &schema);
+			if(tmp_err_code != EXIP_OK)
+			{
+				fprintf(stderr, "Error loading schema files: %d\n", tmp_err_code);
+				exit(1);
+			}
 			schemaPtr = &schema;
 
 			argIndex += 1;
@@ -155,37 +157,6 @@ size_t readFileInputStream(void* buf, size_t readSize, void* stream)
 {
 	FILE *infile = (FILE*) stream;
 	return fread(buf, 1, readSize, infile);
-}
-
-static void parseSchema(char* xsdList, EXIPSchema* schema)
-{
-	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
-	char schemaFileName[500];
-	unsigned int count = 0;
-	unsigned int i;
-	char *token;
-	const char* filenames[MAX_XSD_FILES_COUNT];
-
-	for (token = strtok(xsdList, "=,"), i = 0; token != NULL; token = strtok(NULL, "=,"), i++)
-	{
-		count++;
-		if(count > MAX_XSD_FILES_COUNT)
-		{
-			fprintf(stderr, "Too many xsd files given as an input: %d", count);
-			exit(1);
-		}
-
-		strcpy(schemaFileName, token);
-		filenames[i] = token;
-	}
-
-	// Load the schema files and build their grammars (the options come from each file's EXI header)
-	tmp_err_code = loadSchemas(filenames, count, NULL, schema);
-	if(tmp_err_code != EXIP_OK)
-	{
-		fprintf(stderr, "Error loading schema files: %d\n", tmp_err_code);
-		exit(1);
-	}
 }
 
 static void parseOpsMask(char* mask, EXIOptions* ops)
