@@ -316,6 +316,7 @@ START_TEST (test_simple_schema)
 	}
 
 	destroyParser(&testParser);
+	destroySchema(&schema);
 	fail_unless (tmp_err_code == EXIP_PARSING_COMPLETE, "Error during parsing of the EXI body %d", tmp_err_code);
 }
 END_TEST

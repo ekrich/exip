@@ -366,6 +366,7 @@ START_TEST (test_acceptance_for_A_01)
 	// VI: Free the memory allocated by the parser object
 	freeAllocList(&parsingData.allocList);
 	destroyParser(&testParser);
+	destroySchema(&schema);
 	fclose(infile);
 	fail_unless (tmp_err_code == EXIP_PARSING_COMPLETE, "Error during parsing of the EXI body %d", tmp_err_code);
 }
@@ -469,6 +470,7 @@ START_TEST (test_acceptance_for_A_01_exip1)
 	// VI: Free the memory allocated by the parser object
 	freeAllocList(&parsingData.allocList);
 	destroyParser(&testParser);
+	destroySchema(&schema);
 	fclose(infile);
 	fail_unless (tmp_err_code == EXIP_PARSING_COMPLETE, "Error during parsing of the EXI body %d", tmp_err_code);
 }
@@ -563,6 +565,7 @@ START_TEST (test_acceptance_for_A_01b)
 
 	// VI: Free the memory allocated by the EXI stream object
 	tmp_err_code = serialize.closeEXIStream(&testStrm);
+	destroySchema(&schema);
 }
 END_TEST
 
@@ -854,6 +857,7 @@ static error_code serializeIOMsg(char* buf, unsigned int buf_size, unsigned int*
 
 	// VI: Free the memory allocated by the EXI stream object
 	tmp_err_code = serialize.closeEXIStream(&strm);
+	destroySchema(&lkab_schema);
 
 	return EXIP_OK;
 }
@@ -999,6 +1003,7 @@ static error_code serializeDevDescMsg(char* buf, unsigned int buf_size, unsigned
 
 	// VI: Free the memory allocated by the EXI stream object
 	tmp_err_code = serialize.closeEXIStream(&strm);
+	destroySchema(&lkab_schema);
 
 	return EXIP_OK;
 }
@@ -1065,6 +1070,7 @@ static error_code parseIOMsg(char* buf, unsigned int buf_size, BoolValue *val)
 	// VI: Free the memory allocated by the parser object
 
 	destroyParser(&lkabParser);
+	destroySchema(&lkab_schema);
 
 	val->ts = parsingData.val.ts;
 	val->val = parsingData.val.val;
@@ -1137,6 +1143,7 @@ static error_code parseDevDescMsg(char* buf, unsigned int buf_size, DevDescribti
 	// VI: Free the memory allocated by the parser object
 
 	destroyParser(&lkabParser);
+	destroySchema(&lkab_schema);
 
 	strcpy(devDesc->id, parsingData.devDesc.id);
 	strcpy(devDesc->location, parsingData.devDesc.location);
