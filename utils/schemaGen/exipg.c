@@ -22,7 +22,7 @@
 #define OUT_SRC_DYN  2
 #define OUT_SRC_STAT 3
 
-static void printfHelp();
+static void printfHelp(void);
 static bool validateAndParseUInt(const char *str, char **endPtr, unsigned int *result, char expectedDelim);
 
 int main(int argc, char *argv[])
@@ -256,7 +256,7 @@ int main(int argc, char *argv[])
 	return 0;
 }
 
-static void printfHelp()
+static void printfHelp(void)
 {
     printf("\n" );
     printf("  EXIP     Copyright (c) 2010 - 2012, EISLAB - Luleå University of Technology Version 0.5.1 \n");

@@ -17,7 +17,7 @@
 #include "grammarGenerator.h"
 #include "schemaLoader.h"
 
-static void printfHelp();
+static void printfHelp(void);
 static void parseOpsMask(char* mask, EXIOptions* ops);
 
 size_t readFileInputStream(void* buf, size_t readSize, void* stream);
@@ -32,7 +32,7 @@ int main(int argc, char *argv[])
 	EXIOptions* opsPtr = NULL;
 	bool outOfBandOpts = false;
 	unsigned char outFlag = OUT_EXI; // Default output option
-	unsigned int argIndex = 1;
+	int argIndex = 1;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
 	strcpy(sourceFileName, "stdin");
@@ -123,7 +123,7 @@ int main(int argc, char *argv[])
 	}
 }
 
-static void printfHelp()
+static void printfHelp(void)
 {
     printf("\n" );
     printf("  EXIP     Copyright (c) 2010 - 2012, EISLAB - Luleå University of Technology Version 0.4 \n");

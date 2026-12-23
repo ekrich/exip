@@ -17,7 +17,7 @@
 #include "grammarGenerator.h"
 #include "schemaLoader.h"
 
-static void printfHelp();
+static void printfHelp(void);
 static errorCode encodeMessage(EXIPSchema* schemaPtr, FILE* outfile);
 size_t writeFileOutputStream(void* buf, size_t readSize, void* stream);
 
@@ -131,7 +131,7 @@ static errorCode encodeMessage(EXIPSchema* schemaPtr, FILE* outfile)
 	return encode(&testData, schemaPtr, outfile, writeFileOutputStream);
 }
 
-static void printfHelp()
+static void printfHelp(void)
 {
     printf("\n" );
     printf("  EXIP     Copyright (c) 2010 - 2012, EISLAB - Luleå University of Technology Version 0.4 \n");
