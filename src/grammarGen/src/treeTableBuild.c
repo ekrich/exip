@@ -192,6 +192,7 @@ errorCode generateTreeTable(BinaryBuffer buffer, SchemaFormat schemaFormat, EXIO
 	}
 
 	destroyParser(&xsdParser);
+	destroyGenericStack(&ttpd.contextStack);
 
 	if(tmp_err_code == EXIP_PARSING_COMPLETE)
 		return EXIP_OK;

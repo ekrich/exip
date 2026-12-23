@@ -1394,6 +1394,13 @@ errorCode pushOnStack(GenericStack** stack, void* item);
 
 void popFromStack(GenericStack** stack, void** item);
 
+/**
+ * @brief Pop every node off a stack filled with pushOnStack(); the items are not freed
+ *
+ * @param[in, out] stack the stack; NULL afterwards
+ */
+void destroyGenericStack(GenericStack** stack);
+
 int compareEnumDefs(const void* enum1, const void* enum2);
 
 #ifdef __cplusplus

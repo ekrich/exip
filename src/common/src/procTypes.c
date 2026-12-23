@@ -116,6 +116,14 @@ void popFromStack(GenericStack** stack, void** item)
 	}
 }
 
+void destroyGenericStack(GenericStack** stack)
+{
+	void* item = NULL;
+
+	while(*stack != NULL)
+		popFromStack(stack, &item);
+}
+
 int compareEnumDefs(const void* enum1, const void* enum2)
 {
 	EnumDefinition* e1 = (EnumDefinition*) enum1;
