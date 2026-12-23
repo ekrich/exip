@@ -17,7 +17,7 @@
 #include "grammarGenerator.h"
 #include "schemaLoader.h"
 
-static void printfHelp(void);
+static void printUsage(FILE* f);
 static void parseOpsMask(char* mask, EXIOptions* ops);
 
 size_t readFileInputStream(void* buf, size_t readSize, void* stream);
@@ -42,7 +42,7 @@ int main(int argc, char *argv[])
 	{
 		if(strcmp(argv[argIndex], "-help") == 0)
 		{
-			printfHelp();
+			printUsage(stdout);
 			return 0;
 		}
 		else if(strcmp(argv[argIndex], "-exi") == 0)
@@ -50,8 +50,8 @@ int main(int argc, char *argv[])
 			outFlag = OUT_EXI;
 			if(argc == 2)
 			{
-				printfHelp();
-				return 0;
+				printUsage(stderr);
+				return 1;
 			}
 
 			argIndex += 1;
@@ -61,8 +61,8 @@ int main(int argc, char *argv[])
 			outFlag = OUT_XML;
 			if(argc == 2)
 			{
-				printfHelp();
-				return 0;
+				printUsage(stderr);
+				return 1;
 			}
 
 			argIndex += 1;
@@ -123,34 +123,34 @@ int main(int argc, char *argv[])
 	}
 }
 
-static void printfHelp(void)
+static void printUsage(FILE* f)
 {
-    printf("\n" );
-    printf("  EXIP     Copyright (c) 2010 - 2012, EISLAB - Luleå University of Technology Version 0.4 \n");
-    printf("           Author: Rumen Kyusakov\n");
-    printf("  Usage:   exipd [options] [exi_in]\n\n");
-    printf("           Options: [-help | [ -xml | -exi ] [-ops=<ops_mask>] -schema=<xsd_in>] \n");
-    printf("           -schema :   uses schema defined in <xsd_in> for decoding. Every imported schema file must be included in <xsd_in>\n");
-    printf("           <xsd_in>:   Comma-separated list of schema documents encoded in EXI with Preserve.prefixes. The first schema is the\n");
-    printf("                       main one and the rest are schemas that are referenced from the main one through the <xs:import> statement.\n");
-    printf("                       Files that the main schema includes with <xs:include> are loaded automatically (file.xsd -> file.xsd.exi).\n");
-    printf("           ops_mask:   Specify out-of-band options used for encoding. Fields are delimited by %%.\n");
-    printf("                       Use this argument only for specifying out-of-band options. That is if no options are specified in the header of the <exi_in>\n");
-    printf("                       The format is: <1>%%<2>%%<3>%%<4>%%<5> where:\n");
-    printf("                       <1> - Preservation Options: c - comments, d - dtds, l - lexicalvalues, p - pis, x - prefixes. If none set then \"-\" \n");
-    printf("                       <2> - Other options: v - strict interpretation of schema, f - fragments\n");
-    printf("                       r - selfContained, c - compression, p - pre-compression, a - aligned to bytes. If none set then \"-\"\n");
-    printf("                       <3> - valuePartitionCapacity. If not set then \"-\"\n");
-    printf("                       <4> - valueMaxLength. If not set then \"-\"\n");
-    printf("                       <5> - blockSize. If not set then \"-\"\n");
-    printf("                       For example: cx%%v%%0%%-%%- sets the folowing options: Preservation of comments and prefixes, strict schema informed\n");
-    printf("                       and valuePartitionCapacity = 0\n");
-    printf("           -exi    :   EXI formated output [default]\n");
-    printf("           -xml    :   XML formated output\n");
-    printf("           -help   :   Prints this help message\n\n");
-    printf("           exi_in  :   input file containing the EXI stream (stdin if none specified)\n\n");
-    printf("  Purpose: This program tests the EXIP decoding functionality. The result is printed on the stdout.\n");
-    printf("\n" );
+    fprintf(f, "\n" );
+    fprintf(f, "  EXIP     Copyright (c) 2010 - 2012, EISLAB - Luleå University of Technology Version 0.4 \n");
+    fprintf(f, "           Author: Rumen Kyusakov\n");
+    fprintf(f, "  Usage:   exipd [options] [exi_in]\n\n");
+    fprintf(f, "           Options: [-help | [ -xml | -exi ] [-ops=<ops_mask>] -schema=<xsd_in>] \n");
+    fprintf(f, "           -schema :   uses schema defined in <xsd_in> for decoding. Every imported schema file must be included in <xsd_in>\n");
+    fprintf(f, "           <xsd_in>:   Comma-separated list of schema documents encoded in EXI with Preserve.prefixes. The first schema is the\n");
+    fprintf(f, "                       main one and the rest are schemas that are referenced from the main one through the <xs:import> statement.\n");
+    fprintf(f, "                       Files that the main schema includes with <xs:include> are loaded automatically (file.xsd -> file.xsd.exi).\n");
+    fprintf(f, "           ops_mask:   Specify out-of-band options used for encoding. Fields are delimited by %%.\n");
+    fprintf(f, "                       Use this argument only for specifying out-of-band options. That is if no options are specified in the header of the <exi_in>\n");
+    fprintf(f, "                       The format is: <1>%%<2>%%<3>%%<4>%%<5> where:\n");
+    fprintf(f, "                       <1> - Preservation Options: c - comments, d - dtds, l - lexicalvalues, p - pis, x - prefixes. If none set then \"-\" \n");
+    fprintf(f, "                       <2> - Other options: v - strict interpretation of schema, f - fragments\n");
+    fprintf(f, "                       r - selfContained, c - compression, p - pre-compression, a - aligned to bytes. If none set then \"-\"\n");
+    fprintf(f, "                       <3> - valuePartitionCapacity. If not set then \"-\"\n");
+    fprintf(f, "                       <4> - valueMaxLength. If not set then \"-\"\n");
+    fprintf(f, "                       <5> - blockSize. If not set then \"-\"\n");
+    fprintf(f, "                       For example: cx%%v%%0%%-%%- sets the folowing options: Preservation of comments and prefixes, strict schema informed\n");
+    fprintf(f, "                       and valuePartitionCapacity = 0\n");
+    fprintf(f, "           -exi    :   EXI formated output [default]\n");
+    fprintf(f, "           -xml    :   XML formated output\n");
+    fprintf(f, "           -help   :   Prints this help message\n\n");
+    fprintf(f, "           exi_in  :   input file containing the EXI stream (stdin if none specified)\n\n");
+    fprintf(f, "  Purpose: This program tests the EXIP decoding functionality. The result is printed on the stdout.\n");
+    fprintf(f, "\n" );
 }
 
 size_t readFileInputStream(void* buf, size_t readSize, void* stream)

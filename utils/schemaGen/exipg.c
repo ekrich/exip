@@ -22,7 +22,7 @@
 #define OUT_SRC_DYN  2
 #define OUT_SRC_STAT 3
 
-static void printfHelp(void);
+static void printUsage(FILE* f);
 static bool validateAndParseUInt(const char *str, char **endPtr, unsigned int *result, char expectedDelim);
 
 int main(int argc, char *argv[])
@@ -51,13 +51,13 @@ int main(int argc, char *argv[])
 
 	if(argc == 1)
 	{
-		printfHelp();
-		return 0;
+		printUsage(stderr);
+		return 1;
 	}
 
 	if(strcmp(argv[argIndex], opt_help) == 0)
 	{
-		printfHelp();
+		printUsage(stdout);
 		return 0;
 	}
 	else if(strcmp(argv[argIndex], opt_exip) == 0)
@@ -99,8 +99,8 @@ int main(int argc, char *argv[])
 
 	if(argc <= argIndex)
 	{
-		printfHelp();
-		return 0;
+		printUsage(stderr);
+		return 1;
 	}
 
 	if(strncmp(argv[argIndex], opt_pfx, strlen(opt_pfx)) == 0)
@@ -117,7 +117,7 @@ int main(int argc, char *argv[])
 			// -pfx without = or -pfxXXX
 			fprintf(stderr, "Invalid argument: %s\n", argv[argIndex]);
 			fprintf(stderr, "Expected: %s=<prefix>\n", opt_pfx);
-			printfHelp();
+			printUsage(stderr);
 			exit(1);
 		}
 
@@ -126,8 +126,8 @@ int main(int argc, char *argv[])
 
 	if(argc <= argIndex)
 	{
-		printfHelp();
-		return 0;
+		printUsage(stderr);
+		return 1;
 	}
 
 	if(strncmp(argv[argIndex], opt_ops, strlen(opt_ops)) == 0)
@@ -163,7 +163,7 @@ int main(int argc, char *argv[])
 			// -ops without = or -opsXXX
 			fprintf(stderr, "Invalid argument: %s\n", argv[argIndex]);
 			fprintf(stderr, "Expected: %s=<ops_mask>\n", opt_ops);
-			printfHelp();
+			printUsage(stderr);
 			exit(1);
 		}
 
@@ -173,8 +173,8 @@ int main(int argc, char *argv[])
 	if(argc <= argIndex)
 	{
 		fprintf(stderr, "Missing required %s=<xsd_in> argument\n", opt_schema);
-		printfHelp();
-		return 0;
+		printUsage(stderr);
+		return 1;
 	}
 
 	if(strncmp(argv[argIndex], opt_schema, strlen(opt_schema)) == 0)
@@ -191,7 +191,7 @@ int main(int argc, char *argv[])
             // -schema without = or -schemaXXX
             fprintf(stderr, "Invalid argument: %s\n", argv[argIndex]);
             fprintf(stderr, "Expected: %s=<xsd_in>\n", opt_schema);
-            printfHelp();
+            printUsage(stderr);
             exit(1);
         }
 
@@ -212,7 +212,7 @@ int main(int argc, char *argv[])
 	if(schemaFiles == NULL)
 	{
 		fprintf(stderr, "Missing required %s=<xsd_in> argument\n", opt_schema);
-		printfHelp();
+		printUsage(stderr);
 		return 1;
 	}
 
@@ -256,37 +256,37 @@ int main(int argc, char *argv[])
 	return 0;
 }
 
-static void printfHelp(void)
+static void printUsage(FILE* f)
 {
-    printf("\n" );
-    printf("  EXIP     Copyright (c) 2010 - 2012, EISLAB - Luleå University of Technology Version 0.5.1 \n");
-    printf("           Author: Rumen Kyusakov\n");
-    printf("  Usage:   exipg [options] -schema=<xsd_in> [grammar_out] \n\n");
-    printf("           Options: [-help | [[-exip | -text | -dynamic | -static[=<deviations>]] [-pfx=<prefix>] [-ops=<ops_mask>]] ] \n");
-    printf("           -help        :   Prints this help message\n");
-    printf("           -exip        :   Format the output schema definitions in EXIP-specific format (Default)\n");
-    printf("           -text        :   Format the output schema definitions in human readable text format\n");
-    printf("           -dynamic     :   Create C code for the grammars defined. The output is a C function that dynamically generates the grammars\n");
-    printf("           -static      :   Create C code for the grammars defined. The output is C structures describing the grammars\n");
-    printf("           deviations   :   When static C code is chosen for the output, this defines a static size of the possible extensions\n");
-    printf("                            for URI, Local names, prefixes, and build-in grammars. The format is: <uri>:<ln>:<pfx>:<grammars>\n");
-    printf("                            For example deviations -static=2:5:1:10 will allow for two non-schema namespaces, 5 new local names\n");
-    printf("                            per each schema namespace, 1 additional prefix per namespace, and 10 new built-in grammars.\n");
-    printf("                            The larger deviations the more memory is required.\n");
-    printf("           -pfx         :   When in -dynamic or -static mode, this option allows you to specify a unique prefix for the\n");
-    printf("                            generated global types. The default is \"prfx_\"\n");
-    printf("           ops_mask     :   The format is: <STRICT><SELF_CONTAINED><dtd><prefixes><lexicalValues><comments><pis> := <0|1><0|1><0|1><0|1><0|1><0|1><0|1>\n");
-    printf("                            Use this argument only for specifying out-of-band options. That is if no options are specified in the header of the <xsd_in>\n");
-    printf("                            EXI encoded schema files but some options are used during encoding.\n");
-    printf("                            This argument is useful for generating the \"EXI Options\" grammar where STRICT is set and the rest are default options. \n");
-    printf("                            In this way the bootstrapping of the code is easier. The mask to use for EXIOptions-xsd.exi is -ops=0001000 \n");
-    printf("           -schema      :   The source schema definitions - every imported schema file must be included in <xsd_in>\n");
-    printf("           xsd_in       :   Comma-separated list of schema documents encoded in EXI with Preserve.prefixes. The first schema is the main one and\n");
-    printf("                            the rest are schemas that are referenced from the main one through the <xs:import> statement.\n");
-    printf("                            Files that the main schema includes with <xs:include> are loaded automatically (file.xsd -> file.xsd.exi).\n");
-    printf("           grammar_out  :   Destination file for the grammar output (Default is the standard output) \n\n");
-    printf("  Purpose: Manipulation of EXIP schemas\n");
-    printf("\n" );
+    fprintf(f, "\n" );
+    fprintf(f, "  EXIP     Copyright (c) 2010 - 2012, EISLAB - Luleå University of Technology Version 0.5.1 \n");
+    fprintf(f, "           Author: Rumen Kyusakov\n");
+    fprintf(f, "  Usage:   exipg [options] -schema=<xsd_in> [grammar_out] \n\n");
+    fprintf(f, "           Options: [-help | [[-exip | -text | -dynamic | -static[=<deviations>]] [-pfx=<prefix>] [-ops=<ops_mask>]] ] \n");
+    fprintf(f, "           -help        :   Prints this help message\n");
+    fprintf(f, "           -exip        :   Format the output schema definitions in EXIP-specific format (Default)\n");
+    fprintf(f, "           -text        :   Format the output schema definitions in human readable text format\n");
+    fprintf(f, "           -dynamic     :   Create C code for the grammars defined. The output is a C function that dynamically generates the grammars\n");
+    fprintf(f, "           -static      :   Create C code for the grammars defined. The output is C structures describing the grammars\n");
+    fprintf(f, "           deviations   :   When static C code is chosen for the output, this defines a static size of the possible extensions\n");
+    fprintf(f, "                            for URI, Local names, prefixes, and build-in grammars. The format is: <uri>:<ln>:<pfx>:<grammars>\n");
+    fprintf(f, "                            For example deviations -static=2:5:1:10 will allow for two non-schema namespaces, 5 new local names\n");
+    fprintf(f, "                            per each schema namespace, 1 additional prefix per namespace, and 10 new built-in grammars.\n");
+    fprintf(f, "                            The larger deviations the more memory is required.\n");
+    fprintf(f, "           -pfx         :   When in -dynamic or -static mode, this option allows you to specify a unique prefix for the\n");
+    fprintf(f, "                            generated global types. The default is \"prfx_\"\n");
+    fprintf(f, "           ops_mask     :   The format is: <STRICT><SELF_CONTAINED><dtd><prefixes><lexicalValues><comments><pis> := <0|1><0|1><0|1><0|1><0|1><0|1><0|1>\n");
+    fprintf(f, "                            Use this argument only for specifying out-of-band options. That is if no options are specified in the header of the <xsd_in>\n");
+    fprintf(f, "                            EXI encoded schema files but some options are used during encoding.\n");
+    fprintf(f, "                            This argument is useful for generating the \"EXI Options\" grammar where STRICT is set and the rest are default options. \n");
+    fprintf(f, "                            In this way the bootstrapping of the code is easier. The mask to use for EXIOptions-xsd.exi is -ops=0001000 \n");
+    fprintf(f, "           -schema      :   The source schema definitions - every imported schema file must be included in <xsd_in>\n");
+    fprintf(f, "           xsd_in       :   Comma-separated list of schema documents encoded in EXI with Preserve.prefixes. The first schema is the main one and\n");
+    fprintf(f, "                            the rest are schemas that are referenced from the main one through the <xs:import> statement.\n");
+    fprintf(f, "                            Files that the main schema includes with <xs:include> are loaded automatically (file.xsd -> file.xsd.exi).\n");
+    fprintf(f, "           grammar_out  :   Destination file for the grammar output (Default is the standard output) \n\n");
+    fprintf(f, "  Purpose: Manipulation of EXIP schemas\n");
+    fprintf(f, "\n" );
 }
 
 static bool validateAndParseUInt(const char *str, char **endPtr, unsigned int *result, char expectedDelim)

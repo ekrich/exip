@@ -17,7 +17,7 @@
 #include "grammarGenerator.h"
 #include "schemaLoader.h"
 
-static void printfHelp(void);
+static void printUsage(FILE* f);
 static errorCode encodeMessage(EXIPSchema* schemaPtr, FILE* outfile);
 size_t writeFileOutputStream(void* buf, size_t readSize, void* stream);
 
@@ -36,7 +36,7 @@ int main(int argc, char *argv[])
 	{
 		if(strcmp(argv[argIndex], "-help") == 0)
 		{
-			printfHelp();
+			printUsage(stdout);
 			return 0;
 		}
 		else if(strncmp(argv[argIndex], "-schema=", 8) == 0)
@@ -131,21 +131,21 @@ static errorCode encodeMessage(EXIPSchema* schemaPtr, FILE* outfile)
 	return encode(&testData, schemaPtr, outfile, writeFileOutputStream);
 }
 
-static void printfHelp(void)
+static void printUsage(FILE* f)
 {
-    printf("\n" );
-    printf("  EXIP     Copyright (c) 2010 - 2012, EISLAB - Luleå University of Technology Version 0.4 \n");
-    printf("           Author: Rumen Kyusakov\n");
-    printf("  Usage:   exipe [options] [exi_out]\n\n");
-    printf("           Options: [-help | -schema=<xsd_in>] \n");
-    printf("           -schema :   uses schema defined in <xsd_in> for encoding. Every imported schema file must be included in <xsd_in>\n");
-    printf("           <xsd_in>:   Comma-separated list of schema documents encoded in EXI with Preserve.prefixes. The first schema is the\n");
-    printf("                       main one and the rest are schemas that are referenced from the main one through the <xs:import> statement.\n");
-    printf("                       Files that the main schema includes with <xs:include> are loaded automatically (file.xsd -> file.xsd.exi).\n");
-    printf("           -help   :   Prints this help message\n\n");
-    printf("           exi_out :   output file for the EXI stream (stdout if none specified)\n\n");
-    printf("  Purpose: This program tests the EXIP encoding functionality\n");
-    printf("\n" );
+    fprintf(f, "\n" );
+    fprintf(f, "  EXIP     Copyright (c) 2010 - 2012, EISLAB - Luleå University of Technology Version 0.4 \n");
+    fprintf(f, "           Author: Rumen Kyusakov\n");
+    fprintf(f, "  Usage:   exipe [options] [exi_out]\n\n");
+    fprintf(f, "           Options: [-help | -schema=<xsd_in>] \n");
+    fprintf(f, "           -schema :   uses schema defined in <xsd_in> for encoding. Every imported schema file must be included in <xsd_in>\n");
+    fprintf(f, "           <xsd_in>:   Comma-separated list of schema documents encoded in EXI with Preserve.prefixes. The first schema is the\n");
+    fprintf(f, "                       main one and the rest are schemas that are referenced from the main one through the <xs:import> statement.\n");
+    fprintf(f, "                       Files that the main schema includes with <xs:include> are loaded automatically (file.xsd -> file.xsd.exi).\n");
+    fprintf(f, "           -help   :   Prints this help message\n\n");
+    fprintf(f, "           exi_out :   output file for the EXI stream (stdout if none specified)\n\n");
+    fprintf(f, "  Purpose: This program tests the EXIP encoding functionality\n");
+    fprintf(f, "\n" );
 }
 
 size_t writeFileOutputStream(void* buf, size_t readSize, void* stream)
