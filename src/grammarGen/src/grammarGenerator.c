@@ -19,12 +19,6 @@
 #include "initSchemaInstance.h"
 #include "sTables.h"
 
-/**
- * Internal functions from other grammarGen module files (not public API)
- */
-errorCode initTreeTable(TreeTable* treeT);
-errorCode generateTreeTable(BinaryBuffer buffer, SchemaFormat schemaFormat, EXIOptions* opt, TreeTable* treeT, EXIPSchema* schema);
-
 static int compareLn(const void* lnRow1, const void* lnRow2);
 static int compareUri(const void* uriRow1, const void* uriRow2);
 

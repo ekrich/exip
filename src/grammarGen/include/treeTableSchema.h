@@ -383,11 +383,46 @@ struct SubstituteTable
 typedef struct SubstituteTable SubstituteTable;
 
 /**
+ * @brief Initialize a TreeTable object
+ *
+ * Prepares a TreeTable structure for use by initializing its internal data structures.
+ * Must be called before generateTreeTable().
+ * Internal function - called by generateTreeTables(). Not part of public API.
+ *
+ * @param[in, out] treeT a tree table container
+ * @return Error handling code
+ */
+errorCode initTreeTable(TreeTable* treeT);
+
+/**
  * @brief Destroy a TreeTable object (free the memory allocations)
  *
  * @param[in, out] treeT a tree table object
  */
 void destroyTreeTable(TreeTable* treeT);
+
+/**
+ * @brief Builds a TreeTable from a single schema file
+ *
+ * Parses one schema buffer and builds an in-memory TreeTable representation.
+ * Also fills in the pre-populated entries of the EXIPSchema string tables.
+ *
+ * Schema files should be encoded with Preserve.prefixes option and can be encoded either
+ * schema-informed (using GRAMMAR_GEN_SCHEMA) or schemaless.
+ *
+ * Called once per schema file. For schemas with <import>/<include>, this function is called
+ * multiple times (once per file) by generateTreeTables().
+ *
+ * Internal function - not part of public API.
+ *
+ * @param[in] buffer input buffer holding the schema representation
+ * @param[in] schemaFormat SCHEMA_FORMAT_XSD_EXI (only format currently supported), SCHEMA_FORMAT_XSD, or SCHEMA_FORMAT_DTD
+ * @param[in] opt EXI options for decoding the schema buffer (can be NULL)
+ * @param[out] treeT TreeTable to populate (must be initialized via initTreeTable())
+ * @param[in, out] schema set up with initSchema() first; must not be NULL, also for code generation
+ * @return Error handling code
+ */
+errorCode generateTreeTable(BinaryBuffer buffer, SchemaFormat schemaFormat, EXIOptions* opt, TreeTable* treeT, EXIPSchema* schema);
 
 /**
  * @brief Initialize and generate TreeTables from multiple schema buffers

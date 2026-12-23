@@ -148,16 +148,6 @@ errorCode resolveIncludeImportReferences(TreeTable* treeT, unsigned int count)
  */
 static errorCode resolveEntry(EXIPSchema* schema, TreeTable* treeT, unsigned int count, unsigned int currTreeT, TreeTableEntry* entry);
 
-/**
- * @brief Initialize a TreeTable object
- *
- * Prepares a TreeTable structure for use by initializing its internal data structures.
- * Must be called before generateTreeTable().
- * Internal function - called by generateTreeTables(). Not part of public API.
- *
- * @param[in, out] treeT a tree table container
- * @return Error handling code
- */
 errorCode initTreeTable(TreeTable* treeT)
 {
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
