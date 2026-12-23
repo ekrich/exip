@@ -94,7 +94,34 @@ errorCode resolveSchemaReferences(EXIPSchema* schema, TreeTable* treeT, unsigned
 	return tmp_err_code;
 }
 
-errorCode generateLinkedTreeTables(const BinaryBuffer* buffers, const unsigned int bufCount, const SchemaFormat schemaFormat, const EXIOptions* opt,
+/**
+ * @brief Given a set of XML schema files, generates linked TreeTable structures
+ * suitable for code generation or grammar conversion.
+ *
+ * Performs the following steps:
+ * -# Parse each schema buffer to TreeTable using generateTreeTable()
+ * -# Link the TreeTables with resolveSchemaReferences()
+ *
+ * @param[in] buffers an array of input buffers holding the representation of the schema.
+ * 			  Each buffer refers to one schema file.
+ * @param[in] bufCount the number of buffers in the array
+ * @param[in] schemaFormat EXI, XSD, DTD or any other schema representation supported
+ * @param[in] opt options used for EXI schemaFormat - otherwise NULL. If options are set then they will be used
+ * for processing the EXI XSD stream although no options are specified in the EXI header. If there are
+ * options defined in the EXI header of the XSD stream then this parameter must be NULL.
+ * @param[out] treeT pointer to an array of linked TreeTable structures (allocated by this function)
+ * @param[out] treeTCount the number of TreeTable structures in the array (equals bufCount)
+ * @param[out] subsTbl substitution group table mapping heads to their substitutes; created by resolveSchemaReferences()
+ * @param[in, out] schema EXIPSchema for string table population during parse; must not be NULL
+ * @return Error handling code; on error the TreeTables and the substitution table are freed,
+ *         but the schema is not: the caller owns it and frees it with destroySchema()
+ *
+ * @note In the case of &lt;include&gt; - both the host- and included-schema must have identical target namespace.
+ * That is, the current implementation does not support the case of using &lt;include&gt; from XML Schema
+ * that has non empty target namespace and the referenced/included XML schema have an empty target
+ * namespace, although this is allowed by the XML Schema spec.
+ */
+static errorCode generateLinkedTreeTables(const BinaryBuffer* buffers, const unsigned int bufCount, const SchemaFormat schemaFormat, const EXIOptions* opt,
 		TreeTable** treeT, unsigned int* treeTCount, SubstituteTable* subsTbl, EXIPSchema* schema)
 {
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
