@@ -21,9 +21,9 @@
 #include "EXIParser.h"
 #include "stringManipulate.h"
 #include "grammarGenerator.h"
+#include "schemaLoader.h"
 
 #define INPUT_BUFFER_SIZE 200
-#define MAX_PATH_LEN 200
 
 /* Location for external test data */
 static char *dataDir;
@@ -70,7 +70,6 @@ START_TEST (test_decode_ant_example01)
 	Parser testParser;
 	char buf[INPUT_BUFFER_SIZE];
 	const char *exifname = "Ant/build-build.bitPacked";
-	char exipath[MAX_PATH_LEN + sizeof(exifname) - 1];
 	struct appData parsingData;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	BinaryBuffer buffer;
@@ -82,14 +81,8 @@ START_TEST (test_decode_ant_example01)
 	// Parsing steps:
 
 	// I: First, define an external stream for the input to the parser if any
-	size_t pathlen = strlen(dataDir);
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], exifname, strlen(exifname)+1);
-
-	infile = fopen(exipath, "rb" );
-	if(!infile)
-		fail("Unable to open file %s", exipath);
+	infile = openFile(dataDir, exifname, "rb");
+	fail_if(!infile, "Unable to open file %s/%s", dataDir, exifname);
 
 	buffer.ioStrm.readWriteToStream = readFileInputStream;
 	buffer.ioStrm.stream = infile;
@@ -155,11 +148,6 @@ int main (int argc, char *argv[])
 	if (argc < 2)
 	{
 		printf("ERR: Expected test data directory\n");
-		exit(1);
-	}
-	if (strlen(argv[1]) > MAX_PATH_LEN)
-	{
-		printf("ERR: Test data pathname too long: %u", (unsigned int) strlen(argv[1]));
 		exit(1);
 	}
 	dataDir = argv[1];

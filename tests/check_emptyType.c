@@ -21,7 +21,6 @@
 #include "grammarGenerator.h"
 #include "schemaLoader.h"
 
-#define MAX_PATH_LEN 200
 
 /* Location for external test data */
 static char *dataDir;
@@ -181,8 +180,6 @@ START_TEST (test_default_options)
 	char buf[OUTPUT_BUFFER_SIZE];
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	BinaryBuffer buffer;
-	char exipath[MAX_PATH_LEN + sizeof(EMPTY_TYPE_DEFAULT) - 1];
-	size_t pathlen;
 	FILE *infile;
 	struct appData parsingData;
 
@@ -199,14 +196,8 @@ START_TEST (test_default_options)
 	fail_unless(tmp_err_code == EXIP_OK, "Unable to load the schema %s: %d", EMPTY_TYPE_SCHEMA, tmp_err_code);
 
 	// I.B: Define an external stream for the input to the parser if any
-	pathlen = strlen(dataDir);
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], EMPTY_TYPE_DEFAULT, strlen(EMPTY_TYPE_DEFAULT)+1);
-
-	infile = fopen(exipath, "rb" );
-	if(!infile)
-		fail("Unable to open file %s", exipath);
+	infile = openFile(dataDir, EMPTY_TYPE_DEFAULT, "rb");
+	fail_if(!infile, "Unable to open file %s/%s", dataDir, EMPTY_TYPE_DEFAULT);
 
 	buffer.ioStrm.readWriteToStream = readFileInputStream;
 	buffer.ioStrm.stream = infile;
@@ -256,8 +247,6 @@ START_TEST (test_strict_option)
 	char buf[OUTPUT_BUFFER_SIZE];
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	BinaryBuffer buffer;
-	char exipath[MAX_PATH_LEN + sizeof(EMPTY_TYPE_DEFAULT) - 1];
-	size_t pathlen;
 	FILE *infile;
 	struct appData parsingData;
 
@@ -274,14 +263,8 @@ START_TEST (test_strict_option)
 	fail_unless(tmp_err_code == EXIP_OK, "Unable to load the schema %s: %d", EMPTY_TYPE_SCHEMA, tmp_err_code);
 
 	// I.B: Define an external stream for the input to the parser if any
-	pathlen = strlen(dataDir);
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], EMPTY_TYPE_STRICT, strlen(EMPTY_TYPE_STRICT)+1);
-
-	infile = fopen(exipath, "rb" );
-	if(!infile)
-		fail("Unable to open file %s", exipath);
+	infile = openFile(dataDir, EMPTY_TYPE_STRICT, "rb");
+	fail_if(!infile, "Unable to open file %s/%s", dataDir, EMPTY_TYPE_STRICT);
 
 	buffer.ioStrm.readWriteToStream = readFileInputStream;
 	buffer.ioStrm.stream = infile;
@@ -351,11 +334,6 @@ int main (int argc, char *argv[])
 	if (argc < 2)
 	{
 		printf("ERR: Expected test data directory\n");
-		exit(1);
-	}
-	if (strlen(argv[1]) > MAX_PATH_LEN)
-	{
-		printf("ERR: Test data pathname too long: %u", (unsigned int) strlen(argv[1]));
 		exit(1);
 	}
 	dataDir = argv[1];

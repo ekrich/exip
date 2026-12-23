@@ -106,14 +106,24 @@ void freeBinaryBuffer(BinaryBuffer* buffer)
 
 errorCode joinPath(const char* dir, const char* name, char* path)
 {
-	int len = snprintf(path, FILENAME_MAX, "%s/%s", dir, name);
+	const char* sep = dir[0] == '\0' ? "" : "/";
+	int len = snprintf(path, FILENAME_MAX, "%s%s%s", dir, sep, name);
 
 	if (len < 0 || len >= FILENAME_MAX)
 	{
-		fprintf(stderr, "Path too long (max %d characters): %s/%s\n", FILENAME_MAX - 1, dir, name);
+		fprintf(stderr, "Path too long (max %d characters): %s%s%s\n", FILENAME_MAX - 1, dir, sep, name);
 		return EXIP_OUT_OF_BOUND_BUFFER;
 	}
 	return EXIP_OK;
+}
+
+FILE* openFile(const char* dir, const char* name, const char* mode)
+{
+	char path[FILENAME_MAX];
+
+	if (joinPath(dir, name, path) != EXIP_OK)
+		return NULL;
+	return fopen(path, mode);
 }
 
 void freeBinaryBuffers(BinaryBuffer* buffers, unsigned int count)

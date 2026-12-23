@@ -26,7 +26,6 @@
 
 #define INPUT_BUFFER_SIZE 200
 #define OUTPUT_BUFFER_SIZE 200
-#define MAX_PATH_LEN 200
 
 /* Location for external test data */
 static char *dataDir;
@@ -225,7 +224,6 @@ START_TEST (test_acceptance_for_A_01)
 	char buf[INPUT_BUFFER_SIZE];
 	const char *schemafname = "testStates/acceptance-xsd.exi";
 	const char *exifname = "testStates/acceptance_a_01.exi";
-	char exipath[MAX_PATH_LEN + sizeof(exifname - 1)];
 	struct appData parsingData;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	BinaryBuffer buffer;
@@ -241,14 +239,8 @@ START_TEST (test_acceptance_for_A_01)
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// I.B: Define an external stream for the input to the parser if any
-	size_t pathlen = strlen(dataDir);
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], exifname, strlen(exifname)+1);
-
-	infile = fopen(exipath, "rb" );
-	if(!infile)
-		fail("Unable to open file %s", exipath);
+	infile = openFile(dataDir, exifname, "rb");
+	fail_if(!infile, "Unable to open file %s/%s", dataDir, exifname);
 
 	buffer.ioStrm.readWriteToStream = readFileInputStream;
 	buffer.ioStrm.stream = infile;
@@ -388,7 +380,6 @@ START_TEST (test_acceptance_for_A_01_exip1)
 	char buf[INPUT_BUFFER_SIZE];
 	const char *schemafname = "testStates/acceptance-xsd.exi";
 	const char *exifname = "testStates/acceptance_a_01a.exi";
-	char exipath[MAX_PATH_LEN + sizeof(exifname - 1)];
 	struct appData parsingData;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	BinaryBuffer buffer;
@@ -404,14 +395,8 @@ START_TEST (test_acceptance_for_A_01_exip1)
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// I.B: Define an external stream for the input to the parser if any
-	size_t pathlen = strlen(dataDir);
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], exifname, strlen(exifname)+1);
-
-	infile = fopen(exipath, "rb" );
-	if(!infile)
-		fail("Unable to open file %s", exipath);
+	infile = openFile(dataDir, exifname, "rb");
+	fail_if(!infile, "Unable to open file %s/%s", dataDir, exifname);
 
 	buffer.ioStrm.readWriteToStream = readFileInputStream;
 	buffer.ioStrm.stream = infile;
@@ -1632,7 +1617,6 @@ START_TEST (test_whitespace_schemaless_decode)
 	Parser testParser;
 	char buf[INPUT_BUFFER_SIZE];
 	const char *exifname = "xsWhitespace/whitespace-instance.xml.exi";
-	char exipath[MAX_PATH_LEN + sizeof(exifname - 1)];
 	struct appData parsingData;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	BinaryBuffer buffer;
@@ -1642,13 +1626,8 @@ START_TEST (test_whitespace_schemaless_decode)
 	buffer.bufLen = INPUT_BUFFER_SIZE;
 
 	// Open schemaless EXI file
-	size_t pathlen = strlen(dataDir);
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], exifname, strlen(exifname)+1);
-
-	infile = fopen(exipath, "rb");
-	fail_if(!infile, "Unable to open file %s", exipath);
+	infile = openFile(dataDir, exifname, "rb");
+	fail_if(!infile, "Unable to open file %s/%s", dataDir, exifname);
 
 	buffer.ioStrm.readWriteToStream = readFileInputStream;
 	buffer.ioStrm.stream = infile;
@@ -1702,7 +1681,6 @@ START_TEST (test_whitespace_schema_decode)
 	char buf[INPUT_BUFFER_SIZE];
 	const char *schemafname = "xsWhitespace/whitespace-test.xsd.exi";
 	const char *exifname = "xsWhitespace/whitespace-instance-schema.xml.exi";
-	char exipath[MAX_PATH_LEN + sizeof(exifname)];
 	struct appData parsingData;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	BinaryBuffer buffer;
@@ -1716,13 +1694,8 @@ START_TEST (test_whitespace_schema_decode)
 	buffer.bufLen = INPUT_BUFFER_SIZE;
 
 	// Open EXI instance file
-	size_t pathlen = strlen(dataDir);
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], exifname, strlen(exifname)+1);
-
-	infile = fopen(exipath, "rb");
-	fail_if(!infile, "Unable to open file %s", exipath);
+	infile = openFile(dataDir, exifname, "rb");
+	fail_if(!infile, "Unable to open file %s/%s", dataDir, exifname);
 
 	buffer.ioStrm.readWriteToStream = readFileInputStream;
 	buffer.ioStrm.stream = infile;
@@ -1778,7 +1751,6 @@ START_TEST (test_simple_content_empty)
 	char buf[INPUT_BUFFER_SIZE];
 	const char *schemafname = "simpleContentExt/test.xsd.exi";
 	const char *exifname = "simpleContentExt/test.xml.exi";
-	char exipath[MAX_PATH_LEN + sizeof(exifname)];
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	BinaryBuffer buffer;
 
@@ -1787,13 +1759,8 @@ START_TEST (test_simple_content_empty)
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// Open EXI instance file
-	size_t pathlen = strlen(dataDir);
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], exifname, strlen(exifname)+1);
-
-	infile = fopen(exipath, "rb");
-	fail_if(!infile, "Unable to open file %s", exipath);
+	infile = openFile(dataDir, exifname, "rb");
+	fail_if(!infile, "Unable to open file %s/%s", dataDir, exifname);
 
 	buffer.buf = buf;
 	buffer.bufContent = 0;
@@ -1872,11 +1839,6 @@ int main (int argc, char *argv[])
 	if (argc < 2)
 	{
 		printf("ERR: Expected test data directory\n");
-		exit(1);
-	}
-	if (strlen(argv[1]) > MAX_PATH_LEN)
-	{
-		printf("ERR: Test data pathname too long: %u", (unsigned int) strlen(argv[1]));
 		exit(1);
 	}
 	dataDir = argv[1];

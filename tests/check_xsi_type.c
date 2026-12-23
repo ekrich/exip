@@ -168,7 +168,6 @@ char *XS = "http://www.w3.org/2001/XMLSchema";
 char *EXEMPLE = "http://www.exemple.com/XMLNameSpace";
 #define MAX_XSD_FILES_COUNT 10 // up to 10 XSD files
 static char *dataDir;
-#define MAX_PATH_LEN 200
 
 #define PRINTOUTS 0
 
@@ -509,11 +508,6 @@ int main (int argc, char *argv[])
 	if (argc < 2)
 	{
 		printf("ERR: Expected test data directory\n");
-		exit(1);
-	}
-	if (strlen(argv[1]) > MAX_PATH_LEN)
-	{
-		printf("ERR: Test data pathname too long: %u", (unsigned int) strlen(argv[1]));
 		exit(1);
 	}
 

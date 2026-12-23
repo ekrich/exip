@@ -1261,12 +1261,8 @@ START_TEST (test_substitution_groups)
 	fail_unless(tmp_err_code == EXIP_OK, "Unable to load the schema: %d", tmp_err_code);
 
 	// I.B: Define an external stream for the input to the parser if any
-	tmp_err_code = joinPath(dataDir, exifname, exipath);
-	fail_unless(tmp_err_code == EXIP_OK, "Unable to build the path of %s", exifname);
-
-	infile = fopen(exipath, "rb" );
-	if(!infile)
-		fail("Unable to open file %s", exipath);
+	infile = openFile(dataDir, exifname, "rb");
+	fail_if(!infile, "Unable to open file %s/%s", dataDir, exifname);
 
 	buffer.ioStrm.readWriteToStream = readFileInputStream;
 	buffer.ioStrm.stream = infile;

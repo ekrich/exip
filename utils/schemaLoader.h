@@ -16,6 +16,7 @@
 
 #include "procTypes.h"
 #include "treeTableSchema.h"
+#include <stdio.h>
 
 #define MAX_XSD_FILES_COUNT 10
 
@@ -44,13 +45,20 @@ void freeBinaryBuffer(BinaryBuffer* buffer);
 /**
  * @brief Join a directory and a file name: dir + "/" + name
  *
- * @param[in] dir directory
+ * @param[in] dir directory; an empty dir ("") gives name alone
  * @param[in] name file name, or a path relative to dir
  * @param[out] path buffer of FILENAME_MAX chars, owned by the caller, that receives the joined path
  * @return EXIP_OK; EXIP_OUT_OF_BOUND_BUFFER if the joined path does not fit in FILENAME_MAX chars
  *         (the reason is printed)
  */
 errorCode joinPath(const char* dir, const char* name, char* path);
+
+/**
+ * @brief Open dir/name with fopen()
+ *
+ * @return the open file, or NULL if the path is too long (the reason is printed) or fopen() fails
+ */
+FILE* openFile(const char* dir, const char* name, const char* mode);
 
 /**
  * @brief Free an array of BinaryBuffers
