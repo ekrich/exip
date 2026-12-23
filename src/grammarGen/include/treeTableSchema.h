@@ -486,7 +486,8 @@ errorCode resolveSchemaReferences(EXIPSchema* schema, TreeTable* treeT, unsigned
  * @param[out] treeTCount the number of TreeTable structures in the array (equals bufCount)
  * @param[out] subsTbl substitution group table mapping heads to their substitutes; created by resolveSchemaReferences()
  * @param[in, out] schema EXIPSchema for string table population during parse; must not be NULL
- * @return Error handling code
+ * @return Error handling code; on error the TreeTables and the substitution table are freed,
+ *         but the schema is not: the caller owns it and frees it with destroySchema()
  *
  * @note In the case of &lt;include&gt; - both the host- and included-schema must have identical target namespace.
  * That is, the current implementation does not support the case of using &lt;include&gt; from XML Schema

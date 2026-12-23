@@ -108,17 +108,19 @@ errorCode generateLinkedTreeTables(const BinaryBuffer* buffers, const unsigned i
 	if(schema == NULL)
 		return EXIP_NULL_POINTER_REF;
 
-	// TODO: again in error cases all the memory must be released
+	*subsTbl = (SubstituteTable) {0};
+
+	TRY(initSchema(schema, INIT_SCHEMA_SCHEMA_ENABLED));
 
 	*treeT = (TreeTable*) EXIP_MALLOC(sizeof(TreeTable)*bufCount);
 	if(*treeT == NULL)
 		return EXIP_MEMORY_ALLOCATION_ERROR;
+	memset(*treeT, 0, sizeof(TreeTable)*bufCount);
 
 	*treeTCount = bufCount;
 
-	TRY(initSchema(schema, INIT_SCHEMA_SCHEMA_ENABLED));
-
-	TRY(generateTreeTables((BinaryBuffer*)buffers, bufCount, schemaFormat, (EXIOptions*)opt, *treeT, schema));
+	TRY_CATCH(generateTreeTables((BinaryBuffer*)buffers, bufCount, schemaFormat, (EXIOptions*)opt, *treeT, schema),
+			destroyLinkedTreeTables(*treeT, *treeTCount, subsTbl));
 
 #if DEBUG_GRAMMAR_GEN == ON && EXIP_DEBUG_LEVEL == INFO
 	{
@@ -156,7 +158,8 @@ errorCode generateLinkedTreeTables(const BinaryBuffer* buffers, const unsigned i
 	}
 #endif
 
-	TRY(resolveSchemaReferences(schema, *treeT, *treeTCount, subsTbl));
+	TRY_CATCH(resolveSchemaReferences(schema, *treeT, *treeTCount, subsTbl),
+			destroyLinkedTreeTables(*treeT, *treeTCount, subsTbl));
 
 #if DEBUG_GRAMMAR_GEN == ON && EXIP_DEBUG_LEVEL == INFO
 	{
@@ -186,7 +189,8 @@ errorCode generateSchemaInformedGrammars(BinaryBuffer* buffers, unsigned int buf
 
 	TRY(generateLinkedTreeTables(buffers, bufCount, schemaFormat, opt, &treeT, &treeTCount, &substituteTbl, schema));
 
-	TRY(convertTreeTablesToExipSchema(treeT, treeTCount, schema, &substituteTbl));
+	TRY_CATCH(convertTreeTablesToExipSchema(treeT, treeTCount, schema, &substituteTbl),
+			destroyLinkedTreeTables(treeT, treeTCount, &substituteTbl));
 
 	destroyLinkedTreeTables(treeT, treeTCount, &substituteTbl);
 
