@@ -211,7 +211,7 @@ static void printUsage(FILE* f)
     fprintf(f,
         "exipb - EXI Binding Generator\n"
         "\n"
-        "Usage: exipb [--help] [schema.xsd.exi ...]\n"
+        "Usage: exipb [--help] schema.xsd.exi [schema.xsd.exi ...]\n"
         "\n"
         "Generates C bindings from an EXI-encoded XSD schema (encoded with\n"
         "preserve prefixes). Generated code is written to stdout; progress,\n"
@@ -220,9 +220,8 @@ static void printUsage(FILE* f)
         "Options:\n"
         "  -h, --help   Print this help message and exit\n"
         "\n"
-        "Several schema files may be given (e.g. a schema and the files it imports).\n"
-        "If none is given, the three examples/simpleEncoding/exipe-test-*xsd.exi\n"
-        "schemas are used (run from the repository root).\n"
+        "Give the main schema first, then every schema it imports; the files it\n"
+        "includes are loaded automatically.\n"
         "\n"
         "Example:\n"
         "  exipb schema.xsd.exi > schema.h\n");
@@ -234,23 +233,17 @@ int main(int argc, char *argv[])
         printUsage(stdout);
         return EXIT_SUCCESS;
     }
+    if (argc < 2) {
+        printUsage(stderr);
+        return EXIT_FAILURE;
+    }
 
     fprintf(stderr, "Starting exipb ...\n");
 
     FILE* out = stdout;  /* generated code; diagnostics go to stderr */
 
-    // Schema files from the command line, or a default example schema
-    static const char* defaultSchemas[] = {
-        "examples/simpleEncoding/exipe-test-xsd.exi",
-        "examples/simpleEncoding/exipe-test-nested-xsd.exi",
-        "examples/simpleEncoding/exipe-test-types-xsd.exi"
-    };
-    const char** schemaFiles = defaultSchemas;
-    unsigned int fileCount = (unsigned int)(sizeof(defaultSchemas) / sizeof(defaultSchemas[0]));
-    if (argc > 1) {
-        schemaFiles = (const char**)&argv[1];
-        fileCount = (unsigned int)(argc - 1);
-    }
+    const char** schemaFiles = (const char**)&argv[1];
+    unsigned int fileCount = (unsigned int)(argc - 1);
 
     TreeTable* treeT = NULL;
     unsigned int treeTCount = 0;

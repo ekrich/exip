@@ -8,7 +8,7 @@ code is planned (see `info/CODE_GENERATION_VISION.md`).
 ## Usage
 
 ```
-exipb [--help] [schema.xsd.exi ...] > schema.h
+exipb [--help] schema.xsd.exi [schema.xsd.exi ...] > schema.h
 ```
 
 - The schemas must be EXI-encoded with prefixes preserved (the `.xsd.exi` files in
@@ -36,15 +36,12 @@ build does not run the generator. To regenerate it after a schema or generator c
 this from the repository root, after `make utils` in `build/gcc`:
 
 ```
-bin/utils/exipb > examples/simpleEncoding/exipe_types.h
+bin/utils/exipb examples/simpleEncoding/exipe-test-xsd.exi examples/simpleEncoding/exipe-test-nested-xsd.exi \
+    examples/simpleEncoding/exipe-test-types-xsd.exi > examples/simpleEncoding/exipe_types.h
 ```
 
-With no schema arguments, `exipb` reads the three `examples/simpleEncoding/exipe-test-*xsd.exi`
-files. Warnings go to the terminal, and the output file holds only the header. Do not edit the
+Warnings go to the terminal, and the output file holds only the header. Do not edit the
 generated file by hand; change the schema or the generator and run the command again.
-
-This command will change when the built-in default schemas are removed (the schema files will
-then be passed on the command line) and once an import callback can find imported schemas.
 
 ## How the generator works
 
