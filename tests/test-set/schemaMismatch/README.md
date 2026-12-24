@@ -38,11 +38,12 @@ start of the file.
 |---|---|---|---|
 | [1] | `SchemaLess-WrongBody.exi` | `EXIOptions-xsd.exi` | 33 from offset 59 |
 | [2] | `SchemaLess-TotallyWrong.exi` | `EXIOptions-xsd.exi` | 45 from offset 1 |
-| [3] | `Schema-WrongBody.exi` | `exip-test.si.exi` | 36 from offset 14 |
+| [3] | `Schema-WrongBody.exi` | `exip-test.si.exi` | 1 at offset 506 inverted (0xCA to 0x35); re-corrupted in 2026 because the 2011 version (in git at 22821bf) decodes without an error |
 | [4] | `Schema-TotallyWrong.exi` | `exip-test.si.exi` | 33 from offset 2 |
 
 [1] and [2] decode without a schema. [3] and [4] decode with `Schema.xsd.exi` and the default
-options out of band. [3] completes with garbled text; the others fail with an error.
+options out of band. All four fail with an error. [ANALYSIS.md](ANALYSIS.md) describes how the
+corruption for [3] was chosen.
 
 `EXIOptions-xsd.exi` is `utils/schemaHandling/EXIOptions-xsd.exi` at commit 22821bf: the EXI
 options schema, `utils/schemaGen/EXIOptions.xsd`, encoded schema-less without prefixes.
