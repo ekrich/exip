@@ -1,7 +1,8 @@
-# Eclipse (leave checked in)
-# .cproject
-# .project
-# /.launches/
+# Eclipse
+.cproject
+.project
+.settings/
+.launches/
 
 # generated output
 /docs/dev/doxygen

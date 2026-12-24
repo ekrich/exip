@@ -3,6 +3,11 @@
 # Run examples: use -help to see options
 # Run from exip directory: scripts/run-examples.sh
 #
+# History: these runs, together with regen-static-grammars.sh and test-exipg.sh, replace the
+# Eclipse CDT launch configurations (.launches/, with .project and .cproject) that Rumen Kyusakov
+# set up in 2012 and that were removed in 2026. To see them:
+#   git log --diff-filter=D -- .launches
+#
 
 # Use -euxo for debug
 set -euo pipefail
