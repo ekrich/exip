@@ -61,13 +61,13 @@ echo
 echo "exipd, malformed input"
 echo
 echo "[1] schemaless, wrong body"
-check_memory "$EXAMPLES/exipd" "$TEST_DIR/SchemaLess-WrongBody.exi"
+check_memory "$EXAMPLES/exipd" "$TEST_DIR/schemaMismatch/SchemaLess-WrongBody.exi"
 echo "[2] schemaless, totally wrong"
-check_memory "$EXAMPLES/exipd" "$TEST_DIR/SchemaLess-TotallyWrong.exi"
+check_memory "$EXAMPLES/exipd" "$TEST_DIR/schemaMismatch/SchemaLess-TotallyWrong.exi"
 echo "[3] schema, wrong body"
-check_memory "$EXAMPLES/exipd" -schema="$TEST_DIR/Schema.exi" "$TEST_DIR/Schema-WrongBody.exi"
+check_memory "$EXAMPLES/exipd" -xml -ops='-%-%-%-%-' -schema="$TEST_DIR/schemaMismatch/Schema.xsd.exi" "$TEST_DIR/schemaMismatch/Schema-WrongBody.exi"
 echo "[4] schema, totally wrong"
-check_memory "$EXAMPLES/exipd" -schema="$TEST_DIR/Schema.exi" "$TEST_DIR/Schema-TotallyWrong.exi"
+check_memory "$EXAMPLES/exipd" -xml -ops='-%-%-%-%-' -schema="$TEST_DIR/schemaMismatch/Schema.xsd.exi" "$TEST_DIR/schemaMismatch/Schema-TotallyWrong.exi"
 
 echo
 echo "examples"
