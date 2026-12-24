@@ -286,8 +286,7 @@ When adding features, update:
 
 ### Scripts
 - [scripts/run-examples.sh](scripts/run-examples.sh) - Run functional examples
-- [scripts/run-valgrind-tests.sh](scripts/run-valgrind-tests.sh) - Memory leak testing
-- [scripts/run-valgrind-examples.sh](scripts/run-valgrind-examples.sh) - Profile examples
+- [scripts/run-memory-checks.sh](scripts/run-memory-checks.sh) - Memory leak and error checks (leaks on macOS, valgrind on Linux)
 
 ### Examples
 - [examples/simpleDecoding/exipd.c](examples/simpleDecoding/exipd.c) - Decoder (arbitrary input)

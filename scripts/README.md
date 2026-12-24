@@ -64,16 +64,15 @@ regenerate the header and review its diff, e.g.
 bin/utils/exipb tests/test-set/schemaInclude/main.xsd.exi > tests/test-set/schemaInclude/main_types.h
 ```
 
-## run-leaks-tests.sh and run-leaks-examples.sh
+## run-memory-checks.sh
 
-Check for memory leaks on macOS with `leaks --atExit`, which comes with macOS. They run the same
-cases as `run-valgrind-tests.sh` and `run-valgrind-examples.sh`, which are for Linux (valgrind does
-not work on macOS). Build first, then run from the exip directory:
+Checks exipd and exipe for memory leaks and memory errors, on malformed input and on the
+examples. On macOS it uses `leaks --atExit`, which comes with macOS; on Linux it uses valgrind
+(valgrind does not work on macOS). Build first, then run from the exip directory:
 
 ```sh
-scripts/run-leaks-tests.sh
-scripts/run-leaks-examples.sh
+scripts/run-memory-checks.sh
 ```
 
-Each case prints one line, e.g. `Process 123: 0 leaks for 0 total leaked bytes.` A leak prints
-its allocation stack and the script exits with 1.
+Each case prints one line (`leaks`: e.g. `Process 123: 0 leaks for 0 total leaked bytes.`,
+valgrind: `no memory errors`). A leak or memory error prints the report and the script exits with 1.
