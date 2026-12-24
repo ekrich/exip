@@ -69,14 +69,22 @@ When encoding the XML Schema file, configure the following settings:
 
 Name the output file after the input file with \texttt{.exi} added, which is the EXIficient default.
 For example, \texttt{myschema.xsd} becomes \texttt{myschema.xsd.exi}. If \texttt{myschema.xsd} imports \texttt{bar.xsd}, encode
-that file too and keep its name (\texttt{bar.xsd.exi}) next to \texttt{myschema.xsd.exi}. Currently every schema
-file must be given to the tool, for example \texttt{exipg -schema=myschema.xsd.exi,bar.xsd.exi}.
+that file too and keep its name (\texttt{bar.xsd.exi}). Give the main schema first and then every
+schema it imports, for example \texttt{exipg -schema=myschema.xsd.exi,bar.xsd.exi}. Included files
+are loaded automatically (see below).
 
 If you leave ``Include EXI options'' unchecked, you need to use the \texttt{-ops=0001000} argument
 of the \texttt{exipg utility} to specify the out-of-band options (bit 4 enables Preserve Prefixes).
 
 Note: This formerly used the OpenEXI Java library found at
 \url{https://sourceforge.net/projects/openexi/files/}.
+
+\subsection{Includes}
+The tools load \texttt{xs:include} files automatically, starting from the main schema (the first
+file given). The \texttt{schemaLocation} of an include is a path relative to the directory of the
+including file, with \texttt{.exi} added: \texttt{<xs:include schemaLocation="sub/common.xsd"/>}
+in \texttt{dir/main.xsd.exi} loads \texttt{dir/sub/common.xsd.exi}. Only local files are read; a
+\texttt{schemaLocation} that is a URL is an error.
 
 \subsection{Imports}
 EXIP resolves an \texttt{xs:import} by its namespace only. The \texttt{schemaLocation} attribute is
