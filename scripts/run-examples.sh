@@ -38,7 +38,7 @@ echo "exipe (encode)"
 echo
 
 echo "[2] exipe schema-informed example"
-./exipe -schema=exipe-test.xsd.exi,exipe-test-types.xsd.exi,exipe-test-nested.xsd.exi exipe-test-schema.exi
+./exipe -schema=exipe-test.xsd.exi,exipe-test-types.xsd.exi,exipe-test-nested.xsd.exi exipe-test.si.exi
 
 echo "[3] exipe schemaless example"
 ./exipe exipe-test.exi
@@ -54,10 +54,10 @@ echo "[5] exipd schema example (EXI output)"
 ./exipd -exi -schema=exipd-test.xsd.exi exipd-test.exi
 
 echo "[6] exipd schema example (XML output)"
-./exipd -xml -schema=exipd-test.si.xsd.exi exipd-test-schema.exi
+./exipd -xml -schema=exipd-test.si.xsd.exi exipd-test.si.exi
 
 echo "[7] exipd schema example (EXI output)"
-./exipd -exi -schema=exipd-test.si.xsd.exi exipd-test-schema.exi
+./exipd -exi -schema=exipd-test.si.xsd.exi exipd-test.si.exi
 
 echo "[8] exipd XML Schema document"
 ./exipd -xml -schema=XMLSchema.xsd.exi,xml.xsd.exi XMLSchema.si.xsd.exi
@@ -66,16 +66,16 @@ echo "[9] exipd schemaless example"
 ./exipd -xml exipd-test.exi
 
 echo "[10] exipd with exipe-test (schema-informed roundtrip)"
-./exipd -xml -schema=exipe-test.xsd.exi,exipe-test-nested.xsd.exi,exipe-test-types.xsd.exi exipe-test-schema.exi
+./exipd -xml -schema=exipe-test.xsd.exi,exipe-test-nested.xsd.exi,exipe-test-types.xsd.exi exipe-test.si.exi
 
 echo "[11] exipd with exipe-test (schemaless roundtrip)"
 ./exipd -xml exipe-test.exi
 
 # Check if .exi files changed (only if git available and files tracked)
 if command -v git >/dev/null 2>&1; then
-    if git ls-files --error-unmatch exipe-test-schema.exi >/dev/null 2>&1; then
-        if ! git diff --quiet exipe-test-schema.exi; then
-            echo "WARNING: exipe-test-schema.exi changed after encoding"
+    if git ls-files --error-unmatch exipe-test.si.exi >/dev/null 2>&1; then
+        if ! git diff --quiet exipe-test.si.exi; then
+            echo "WARNING: exipe-test.si.exi changed after encoding"
             exit 1
         fi
     fi

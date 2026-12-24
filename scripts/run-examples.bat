@@ -38,7 +38,7 @@ echo exipe (encode)
 echo.
 
 echo [2] exipe schema-informed example
-%EXE_DIR%\exipe.exe -schema=%ENCODING_DIR%\exipe-test.xsd.exi,%ENCODING_DIR%\exipe-test-types.xsd.exi,%ENCODING_DIR%\exipe-test-nested.xsd.exi %DECODING_DIR%\exipe-test-schema.exi
+%EXE_DIR%\exipe.exe -schema=%ENCODING_DIR%\exipe-test.xsd.exi,%ENCODING_DIR%\exipe-test-types.xsd.exi,%ENCODING_DIR%\exipe-test-nested.xsd.exi %DECODING_DIR%\exipe-test.si.exi
 if !ERRORLEVEL! neq 0 set "EXITCODE=!ERRORLEVEL!"
 
 echo [3] exipe schemaless example
@@ -58,11 +58,11 @@ echo [5] exipd schema example (EXI output)
 if !ERRORLEVEL! neq 0 set "EXITCODE=!ERRORLEVEL!"
 
 echo [6] exipd schema example (XML output)
-%EXE_DIR%\exipd.exe -xml -schema=%DECODING_DIR%\exipd-test.si.xsd.exi %DECODING_DIR%\exipd-test-schema.exi
+%EXE_DIR%\exipd.exe -xml -schema=%DECODING_DIR%\exipd-test.si.xsd.exi %DECODING_DIR%\exipd-test.si.exi
 if !ERRORLEVEL! neq 0 set "EXITCODE=!ERRORLEVEL!"
 
 echo [7] exipd schema example (EXI output)
-%EXE_DIR%\exipd.exe -exi -schema=%DECODING_DIR%\exipd-test.si.xsd.exi %DECODING_DIR%\exipd-test-schema.exi
+%EXE_DIR%\exipd.exe -exi -schema=%DECODING_DIR%\exipd-test.si.xsd.exi %DECODING_DIR%\exipd-test.si.exi
 if !ERRORLEVEL! neq 0 set "EXITCODE=!ERRORLEVEL!"
 
 echo [8] exipd XML Schema document
@@ -74,7 +74,7 @@ echo [9] exipd schemaless example
 if !ERRORLEVEL! neq 0 set "EXITCODE=!ERRORLEVEL!"
 
 echo [10] exipd with exipe-test (schema-informed roundtrip)
-%EXE_DIR%\exipd.exe -xml -schema=%ENCODING_DIR%\exipe-test.xsd.exi,%ENCODING_DIR%\exipe-test-nested.xsd.exi,%ENCODING_DIR%\exipe-test-types.xsd.exi %DECODING_DIR%\exipe-test-schema.exi
+%EXE_DIR%\exipd.exe -xml -schema=%ENCODING_DIR%\exipe-test.xsd.exi,%ENCODING_DIR%\exipe-test-nested.xsd.exi,%ENCODING_DIR%\exipe-test-types.xsd.exi %DECODING_DIR%\exipe-test.si.exi
 if !ERRORLEVEL! neq 0 set "EXITCODE=!ERRORLEVEL!"
 
 echo [11] exipd with exipe-test (schemaless roundtrip)
@@ -84,11 +84,11 @@ if !ERRORLEVEL! neq 0 set "EXITCODE=!ERRORLEVEL!"
 :: Check if .exi files changed (only if git available and files tracked)
 git --version >nul 2>&1
 if !ERRORLEVEL! equ 0 (
-    git ls-files --error-unmatch %DECODING_DIR%\exipe-test-schema.exi >nul 2>&1
+    git ls-files --error-unmatch %DECODING_DIR%\exipe-test.si.exi >nul 2>&1
     if !ERRORLEVEL! equ 0 (
-        git diff --quiet %DECODING_DIR%\exipe-test-schema.exi
+        git diff --quiet %DECODING_DIR%\exipe-test.si.exi
         if !ERRORLEVEL! neq 0 (
-            echo WARNING: exipe-test-schema.exi changed after encoding
+            echo WARNING: exipe-test.si.exi changed after encoding
             set "EXITCODE=1"
         )
     )

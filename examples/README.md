@@ -20,9 +20,9 @@ scripts/run-examples.bat
 
 **Data Files:**
 - `exipd-test.exi` - Test data encoded without schema
-- `exipd-test-schema.exi` - Test data encoded with schema
+- `exipd-test.si.exi` - Test data encoded with schema
 - `exipe-test.xml` - Decoded XML output (captured from run-examples.bat/sh)
-- `exipe-test-schema.xml` - Decoded XML output (captured from run-examples.bat/sh)
+- `exipe-test.si.xml` - Decoded XML output (captured from run-examples.bat/sh)
 
 ### Encoding Examples (simpleEncoding/)
 
@@ -38,7 +38,7 @@ scripts/run-examples.bat
 
 The `exipe` tool generates test data files saved to `../simpleDecoding/` for round-trip testing:
 - `exipe-test.exi` - Test data encoded in **schema-less mode**
-- `exipe-test-schema.exi` - Test data encoded in **schema-informed mode**
+- `exipe-test.si.exi` - Test data encoded in **schema-informed mode**
 
 These files are used by `exipd` for decoding tests and sizing comparisons.
 

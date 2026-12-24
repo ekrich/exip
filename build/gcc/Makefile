@@ -284,9 +284,9 @@ test_sets_copy_examples: $(EXAMPLES_BIN_DIR)
 		cp $(PROJECT_ROOT)/examples/simpleDecoding/exipd-test.xsd.exi $(EXAMPLES_BIN_DIR)/exipd-test.xsd.exi
 		cp $(PROJECT_ROOT)/examples/simpleDecoding/exipd-test.si.xsd.exi $(EXAMPLES_BIN_DIR)/exipd-test.si.xsd.exi
 		cp $(PROJECT_ROOT)/examples/simpleDecoding/exipd-test.exi $(EXAMPLES_BIN_DIR)/exipd-test.exi
-		cp $(PROJECT_ROOT)/examples/simpleDecoding/exipd-test-schema.exi $(EXAMPLES_BIN_DIR)/exipd-test-schema.exi
+		cp $(PROJECT_ROOT)/examples/simpleDecoding/exipd-test.si.exi $(EXAMPLES_BIN_DIR)/exipd-test.si.exi
 		cp $(PROJECT_ROOT)/examples/simpleDecoding/exipe-test.exi $(EXAMPLES_BIN_DIR)/exipe-test.exi
-		cp $(PROJECT_ROOT)/examples/simpleDecoding/exipe-test-schema.exi $(EXAMPLES_BIN_DIR)/exipe-test-schema.exi
+		cp $(PROJECT_ROOT)/examples/simpleDecoding/exipe-test.si.exi $(EXAMPLES_BIN_DIR)/exipe-test.si.exi
 
 test_sets_copy_src: $(EXAMPLES_BIN_DIR)
 		cp $(PROJECT_ROOT)/src/grammarGen/xmlSchema/XMLSchema.xsd.exi $(EXAMPLES_BIN_DIR)/XMLSchema.xsd.exi
