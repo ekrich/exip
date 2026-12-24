@@ -1298,6 +1298,65 @@ START_TEST (test_substitution_groups)
 }
 END_TEST
 
+/* Decodes an EXI document with a schema, using the default options out of band
+ * (initParser sets them; the schemaMismatch documents have no options in their header).
+ * Returns EXIP_PARSING_COMPLETE when the whole document is decoded. */
+static errorCode decodeWithSchema(const char* schemafname, const char* exifname)
+{
+	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+	EXIPSchema schema;
+	Parser testParser;
+	FILE *infile = NULL;
+	char buf[INPUT_BUFFER_SIZE];
+	BinaryBuffer buffer;
+
+	tmp_err_code = loadSchema(dataDir, schemafname, &schema);
+	if(tmp_err_code != EXIP_OK)
+		return tmp_err_code;
+
+	infile = openFile(dataDir, exifname, "rb");
+	if(infile == NULL)
+	{
+		destroySchema(&schema);
+		return EXIP_UNEXPECTED_ERROR;
+	}
+
+	buffer.buf = buf;
+	buffer.bufContent = 0;
+	buffer.bufLen = INPUT_BUFFER_SIZE;
+	buffer.ioStrm.readWriteToStream = readFileInputStream;
+	buffer.ioStrm.stream = infile;
+
+	tmp_err_code = initParser(&testParser, buffer, NULL);
+	if(tmp_err_code == EXIP_OK)
+	{
+		tmp_err_code = parseHeader(&testParser, true);
+		if(tmp_err_code == EXIP_OK)
+			tmp_err_code = setSchema(&testParser, &schema);
+		while(tmp_err_code == EXIP_OK)
+			tmp_err_code = parseNext(&testParser);
+		destroyParser(&testParser);
+	}
+	fclose(infile);
+	destroySchema(&schema);
+	return tmp_err_code;
+}
+
+/* A document decoded with the schema it was encoded with, and with a later version of that
+ * schema; see tests/test-set/schemaMismatch/README.md */
+START_TEST (test_schema_mismatch)
+{
+	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+
+	tmp_err_code = decodeWithSchema("schemaMismatch/Schema.xsd.exi", "schemaMismatch/exip-test.si.exi");
+	fail_unless(tmp_err_code == EXIP_PARSING_COMPLETE, "Decoding with the 2011 schema returns %d", tmp_err_code);
+
+	tmp_err_code = decodeWithSchema("schemaMismatch/exipd-test.xsd.exi", "schemaMismatch/exip-test.si.exi");
+	fail_unless(tmp_err_code == EXIP_INVALID_EXI_INPUT,
+	            "Decoding with the 2013 schema returns %d, expected EXIP_INVALID_EXI_INPUT", tmp_err_code);
+}
+END_TEST
+
 errorCode encodeNonBlockingStreaming(EXIPSchema* schema, char* flushBuf, int buf_size, int *strmSize, unsigned char alignment);
 
 START_TEST (test_non_blocking_streaming)
@@ -2662,6 +2721,7 @@ Suite* exip_suite(void)
 		TCase *tc_Schema = tcase_create ("Schema-mode");
 		tcase_add_test (tc_Schema, test_large_doc_str_pattern);
 		tcase_add_test (tc_Schema, test_substitution_groups);
+		tcase_add_test (tc_Schema, test_schema_mismatch);
 		tcase_add_test (tc_Schema, test_non_blocking_streaming);
 		tcase_add_test (tc_Schema, test_non_blocking_streaming_bytealigned);
 		tcase_add_test (tc_Schema, test_various_senml);
