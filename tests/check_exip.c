@@ -1360,6 +1360,21 @@ START_TEST (test_schema_mismatch)
 }
 END_TEST
 
+/* A schema EXI-encoded without Preserve.prefixes is rejected; the options, prefixes off, are in
+ * the file's header. See tests/test-set/schemaMismatch/README.md */
+START_TEST (test_schema_no_prefixes)
+{
+	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+	EXIPSchema schema;
+
+	tmp_err_code = loadSchema(dataDir, "schemaMismatch/Schema.noprefix.xsd.exi", &schema);
+	destroySchema(&schema);
+	fail_unless(tmp_err_code == EXIP_NO_PREFIXES_PRESERVED_XML_SCHEMA,
+	            "Loading a schema encoded without prefixes returns %d, expected EXIP_NO_PREFIXES_PRESERVED_XML_SCHEMA",
+	            tmp_err_code);
+}
+END_TEST
+
 errorCode encodeNonBlockingStreaming(EXIPSchema* schema, char* flushBuf, int buf_size, int *strmSize, unsigned char alignment);
 
 START_TEST (test_non_blocking_streaming)
@@ -2725,6 +2740,7 @@ Suite* exip_suite(void)
 		tcase_add_test (tc_Schema, test_large_doc_str_pattern);
 		tcase_add_test (tc_Schema, test_substitution_groups);
 		tcase_add_test (tc_Schema, test_schema_mismatch);
+		tcase_add_test (tc_Schema, test_schema_no_prefixes);
 		tcase_add_test (tc_Schema, test_non_blocking_streaming);
 		tcase_add_test (tc_Schema, test_non_blocking_streaming_bytealigned);
 		tcase_add_test (tc_Schema, test_various_senml);

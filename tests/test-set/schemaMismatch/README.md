@@ -2,7 +2,7 @@
 
 EXI files from 2011 and 2013 used by a C test and by the memory checks.
 
-## test_schema_mismatch (tests/check_exip.c)
+## test_schema_mismatch and test_schema_no_prefixes (tests/check_exip.c)
 
 Decodes one document with the schema it was encoded with, and with a later version of that
 schema.
@@ -14,6 +14,16 @@ schema.
 | `exipd-test.xsd.exi` | Copy of the 2013 example schema `examples/simpleDecoding/exipd-test.xsd.exi` as of commit 8153d3b | 2nd decode: must return `EXIP_INVALID_EXI_INPUT` |
 | `Schema.xsd` | The 2011 example schema, `examples/simpleDecoding/exip-test.xsd` at commit 22821bf | source of `Schema.xsd.exi` |
 | `exipd-test.xsd` | Copy of `examples/simpleDecoding/exipd-test.xsd` as of commit 8153d3b | source of `exipd-test.xsd.exi` |
+| `Schema.noprefix.xsd.exi` | `Schema.xsd` encoded without Preserve.prefixes, options in the header (see below) | `test_schema_no_prefixes`: loading must return `EXIP_NO_PREFIXES_PRESERVED_XML_SCHEMA` |
+
+`Schema.noprefix.xsd.exi` was made from the repository root with the command in
+`scripts/exificient.sh`, minus `-preservePrefixes`:
+
+```
+java -cp scripts/exificient-gui-jar-with-dependencies.jar com.siemens.ct.exi.main.cmd.EXIficientCMD \
+    -encode -noSchema -includeOptions -includeCookie \
+    -i tests/test-set/schemaMismatch/Schema.xsd -o tests/test-set/schemaMismatch/Schema.noprefix.xsd.exi
+```
 
 The document has no options in its header, so it is decoded with the default options out of
 band. The copies of the 2013 schema keep the test independent of later changes to the examples.
