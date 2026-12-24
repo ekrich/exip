@@ -46,7 +46,7 @@
 			<li>Version <a href="https://github.com/ekrich/exip/releases/tag/v0.5.5" target="_blank">0.5.5<span class="sr-only"> (opens in new window)</span></a> <span class="external-link-icon" aria-hidden="true">↗</span></li>
 			<li>Version <a href="https://github.com/ekrich/exip/releases/tag/v0.5.4" target="_blank">0.5.4 (Bugfix alpha release)<span class="sr-only"> (opens in new window)</span></a> <span class="external-link-icon" aria-hidden="true">↗</span></li>
 		</ul>
-		<h3>Features as of version 0.5.4</h3>
+		<h3>Features as of version 0.5.6</h3>
 		<ul>
 			<li> EXI Cookie </li>
 			<li> Options Presence Bit </li>
@@ -57,6 +57,8 @@
 			<li> ValuePartitionCapacity </li>
 			<li> Schema parser for EXI encoded XML Schemas </li>
 			<li> XML Schema whiteSpace facet (preserve, replace, collapse) applied when encoding and decoding in schema mode </li>
+			<li> Schema includes: xs:include files are loaded automatically (schemaLocation is a path relative to the including file, with .exi added) </li>
+			<li> Schema imports: xs:import is resolved by namespace among the schema files given </li>
 		</ul>
 
 		<h3>Known issues:</h3>
