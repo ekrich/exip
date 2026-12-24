@@ -27,10 +27,6 @@ Features that return `EXIP_NOT_IMPLEMENTED_YET` or are incomplete.
 - Regex patterns logged but not enforced
 - Could enable restricted character set encoding (better compression)
 
-**Schema imports/includes** - [treeTableBuild.c:168](../src/grammarGen/src/treeTableBuild.c)
-- `xs:import` and `xs:include` not processed automatically
-- Workaround: compile each schema to EXI, pass all on command line (up to 10 schemas): `exipg -schema=main.xsd.exi,imported1.xsd.exi,imported2.xsd.exi`
-
 ## LOW Priority - Rarely Needed
 
 **`xs:all` compositor** - [treeTableToGrammars.c:1539](../src/grammarGen/src/treeTableToGrammars.c)
