@@ -16,11 +16,9 @@
 #include "treeTableSchema.h"
 #include "dynamicArray.h"
 #include "EXIParser.h"
-#include "genUtils.h"
+#include "sTables.h"
 #include "stringManipulate.h"
 #include "memManagement.h"
-#include "grammars.h"
-#include "initSchemaInstance.h"
 #include "grammarGenerator.h"
 
 #define INITIAL_STATE         0

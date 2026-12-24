@@ -17,7 +17,6 @@
 #include "grammarGenerator.h"
 #include "schemaLoader.h"
 #include "treeTableSchema.h"
-#include "dynamicArray.h"
 #include "errorHandle.h"
 #include "emitNames.h"
 #include "bindModel.h"
