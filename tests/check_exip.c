@@ -1312,7 +1312,10 @@ static errorCode decodeWithSchema(const char* schemafname, const char* exifname)
 
 	tmp_err_code = loadSchema(dataDir, schemafname, &schema);
 	if(tmp_err_code != EXIP_OK)
+	{
+		destroySchema(&schema);
 		return tmp_err_code;
+	}
 
 	infile = openFile(dataDir, exifname, "rb");
 	if(infile == NULL)
