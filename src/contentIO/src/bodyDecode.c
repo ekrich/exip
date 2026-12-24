@@ -889,9 +889,18 @@ errorCode decodeStringValue(EXIStream* strm, QNameID qnameID, String* value)
 		VxTable* vxTable;
 
 		vxTable = GET_LN_URI_QNAME(strm->schema->uriTable, qnameID).vxTable;
-		assert(vxTable);
+		if(vxTable == NULL || vxTable->count == 0)
+		{
+			DEBUG_MSG(ERROR, DEBUG_CONTENT_IO, ("\n>Local value table hit, but this QName has no local values\n"));
+			return EXIP_INVALID_EXI_INPUT;
+		}
 		vxBits = getBitsNumber(vxTable->count - 1);
 		TRY(decodeNBitUnsignedInteger(strm, vxBits, &vxEntryId));
+		if(vxEntryId >= vxTable->count)
+		{
+			DEBUG_MSG(ERROR, DEBUG_CONTENT_IO, ("\n>Local value index %lu out of range (%lu entries)\n", vxEntryId, (unsigned long) vxTable->count));
+			return EXIP_INVALID_EXI_INPUT;
+		}
 
 		*value = strm->valueTable.value[vxTable->vx[vxEntryId].globalId].valueStr;
 #else
@@ -904,8 +913,18 @@ errorCode decodeStringValue(EXIStream* strm, QNameID qnameID, String* value)
 		unsigned long valueEntryID = 0;
 		unsigned char valueBits;
 
+		if(strm->valueTable.count == 0)
+		{
+			DEBUG_MSG(ERROR, DEBUG_CONTENT_IO, ("\n>Global value table hit, but the table is empty\n"));
+			return EXIP_INVALID_EXI_INPUT;
+		}
 		valueBits = getBitsNumber(strm->valueTable.count - 1);
 		TRY(decodeNBitUnsignedInteger(strm, valueBits, &valueEntryID));
+		if(valueEntryID >= strm->valueTable.count)
+		{
+			DEBUG_MSG(ERROR, DEBUG_CONTENT_IO, ("\n>Global value index %lu out of range (%lu entries)\n", valueEntryID, (unsigned long) strm->valueTable.count));
+			return EXIP_INVALID_EXI_INPUT;
+		}
 
 		*value = strm->valueTable.value[valueEntryID].valueStr;
 	}
