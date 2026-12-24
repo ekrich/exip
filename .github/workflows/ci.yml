@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, ubuntu-24.04, macos-15, windows-2022]
+        os: [ubuntu-24.04, macos-15, windows-2022]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout current branch (full)
@@ -28,7 +28,7 @@ jobs:
             brew install check doxygen
 
       - name: Setup (Windows)
-        if: startsWith(matrix.os, 'windows-2022')
+        if: startsWith(matrix.os, 'windows')
         uses: microsoft/setup-msbuild@v3
 
       - name: Run tests ${{matrix.os}}
@@ -38,10 +38,10 @@ jobs:
             echo "Running build..."
             make TARGET=pc clean all check examples utils doc
             cd ../..
-            scripts/run-examples
+            scripts/run-examples.sh
 
       - name: Run tests ${{matrix.os}}
-        if: (startsWith(matrix.os, 'windows-2022'))
+        if: startsWith(matrix.os, 'windows')
         run: |
             vcpkg integrate install
             echo "Running build..."
@@ -50,17 +50,13 @@ jobs:
             scripts\run-examples.bat
 
       - name: Generate User Documentation
-        if: matrix.os == 'ubuntu-22.04' && (github.ref == 'refs/heads/main')
+        if: startsWith(matrix.os, 'ubuntu') && (github.ref == 'refs/heads/main')
         run: |
-          # Download Tectonic (musl version is statically linked, no glibc dependency)
-          wget https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.16.9/tectonic-0.16.9-x86_64-unknown-linux-musl.tar.gz
-          tar -xzf tectonic-0.16.9-x86_64-unknown-linux-musl.tar.gz
-          sudo mv tectonic /usr/local/bin/
-          # Generate user PDF
+          scripts/install-tectonic.sh
           scripts/create-user-doc.sh
 
       - name: Prepare Pages Content
-        if: matrix.os == 'ubuntu-22.04' && (github.ref == 'refs/heads/main')
+        if: startsWith(matrix.os, 'ubuntu') && (github.ref == 'refs/heads/main')
         run: |
           # Make the dirs
           mkdir -p staging/user staging/doxygen
@@ -72,7 +68,7 @@ jobs:
           cp -r docs/dev/doxygen/html/* staging/doxygen
 
       - name: Upload Pages Artifact
-        if: matrix.os == 'ubuntu-22.04' && (github.ref == 'refs/heads/main')
+        if: startsWith(matrix.os, 'ubuntu') && (github.ref == 'refs/heads/main')
         uses: actions/upload-pages-artifact@v5
         with:
           path: staging/
@@ -80,7 +76,7 @@ jobs:
   deploy:
     needs: build
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     permissions:
       pages: write
       id-token: write

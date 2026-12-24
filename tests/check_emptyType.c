@@ -19,12 +19,12 @@
 #include "EXIParser.h"
 #include "stringManipulate.h"
 #include "grammarGenerator.h"
+#include "schemaLoader.h"
 
-#define MAX_PATH_LEN 200
 
 /* Location for external test data */
 static char *dataDir;
-#define EMPTY_TYPE_SCHEMA  "EmptyTypes/emptyTypeSchema-xsd.exi"
+#define EMPTY_TYPE_SCHEMA  "EmptyTypes/emptyTypeSchema.xsd.exi"
 #define EMPTY_TYPE_DEFAULT "EmptyTypes/emptyTypeTest-def.exi"
 #define EMPTY_TYPE_STRICT  "EmptyTypes/emptyTypeTest-strict.exi"
 
@@ -41,56 +41,6 @@ size_t readFileInputStream(void* buf, size_t readSize, void* stream)
 {
 	FILE *infile = (FILE*) stream;
 	return fread(buf, 1, readSize, infile);
-}
-
-static void parseSchema(const char* fileName, EXIPSchema* schema)
-{
-	FILE *schemaFile;
-	BinaryBuffer buffer;
-	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
-	size_t pathlen = strlen(dataDir);
-	char exipath[MAX_PATH_LEN + sizeof(fileName) - 1];
-
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], fileName, strlen(fileName)+1);
-	schemaFile = fopen(exipath, "rb" );
-	if(!schemaFile)
-	{
-		fail("Unable to open file %s", exipath);
-	}
-	else
-	{
-		//Get file length
-		fseek(schemaFile, 0, SEEK_END);
-		buffer.bufLen = ftell(schemaFile) + 1;
-		fseek(schemaFile, 0, SEEK_SET);
-
-		//Allocate memory
-		buffer.buf = (char *)malloc(buffer.bufLen);
-		if (!buffer.buf)
-		{
-			fclose(schemaFile);
-			fail("Memory allocation error!");
-		}
-
-		//Read file contents into buffer
-		fread(buffer.buf, buffer.bufLen, 1, schemaFile);
-		fclose(schemaFile);
-
-		buffer.bufContent = buffer.bufLen;
-		buffer.ioStrm.readWriteToStream = NULL;
-		buffer.ioStrm.stream = NULL;
-
-		tmp_err_code = generateSchemaInformedGrammars(&buffer, 1, SCHEMA_FORMAT_XSD_EXI, NULL, schema, NULL);
-
-		if(tmp_err_code != EXIP_OK)
-		{
-			fail("\n Error reading schema: %d", tmp_err_code);
-		}
-
-		free(buffer.buf);
-	}
 }
 
 /* Document callbacks */
@@ -230,8 +180,6 @@ START_TEST (test_default_options)
 	char buf[OUTPUT_BUFFER_SIZE];
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	BinaryBuffer buffer;
-	char exipath[MAX_PATH_LEN + sizeof(EMPTY_TYPE_DEFAULT) - 1];
-	size_t pathlen;
 	FILE *infile;
 	struct appData parsingData;
 
@@ -244,17 +192,12 @@ START_TEST (test_default_options)
 	// Parsing steps:
 
 	// I.A: First, read in the schema
-	parseSchema(EMPTY_TYPE_SCHEMA, &schema);
+	tmp_err_code = loadSchema(dataDir, EMPTY_TYPE_SCHEMA, &schema);
+	fail_unless(tmp_err_code == EXIP_OK, "Unable to load the schema %s: %d", EMPTY_TYPE_SCHEMA, tmp_err_code);
 
 	// I.B: Define an external stream for the input to the parser if any
-	pathlen = strlen(dataDir);
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], EMPTY_TYPE_DEFAULT, strlen(EMPTY_TYPE_DEFAULT)+1);
-
-	infile = fopen(exipath, "rb" );
-	if(!infile)
-		fail("Unable to open file %s", exipath);
+	infile = openFile(dataDir, EMPTY_TYPE_DEFAULT, "rb");
+	fail_if(!infile, "Unable to open file %s/%s", dataDir, EMPTY_TYPE_DEFAULT);
 
 	buffer.ioStrm.readWriteToStream = readFileInputStream;
 	buffer.ioStrm.stream = infile;
@@ -304,8 +247,6 @@ START_TEST (test_strict_option)
 	char buf[OUTPUT_BUFFER_SIZE];
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	BinaryBuffer buffer;
-	char exipath[MAX_PATH_LEN + sizeof(EMPTY_TYPE_DEFAULT) - 1];
-	size_t pathlen;
 	FILE *infile;
 	struct appData parsingData;
 
@@ -318,17 +259,12 @@ START_TEST (test_strict_option)
 	// Parsing steps:
 
 	// I.A: First, read in the schema
-	parseSchema(EMPTY_TYPE_SCHEMA, &schema);
+	tmp_err_code = loadSchema(dataDir, EMPTY_TYPE_SCHEMA, &schema);
+	fail_unless(tmp_err_code == EXIP_OK, "Unable to load the schema %s: %d", EMPTY_TYPE_SCHEMA, tmp_err_code);
 
 	// I.B: Define an external stream for the input to the parser if any
-	pathlen = strlen(dataDir);
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], EMPTY_TYPE_STRICT, strlen(EMPTY_TYPE_STRICT)+1);
-
-	infile = fopen(exipath, "rb" );
-	if(!infile)
-		fail("Unable to open file %s", exipath);
+	infile = openFile(dataDir, EMPTY_TYPE_STRICT, "rb");
+	fail_if(!infile, "Unable to open file %s/%s", dataDir, EMPTY_TYPE_STRICT);
 
 	buffer.ioStrm.readWriteToStream = readFileInputStream;
 	buffer.ioStrm.stream = infile;
@@ -398,11 +334,6 @@ int main (int argc, char *argv[])
 	if (argc < 2)
 	{
 		printf("ERR: Expected test data directory\n");
-		exit(1);
-	}
-	if (strlen(argv[1]) > MAX_PATH_LEN)
-	{
-		printf("ERR: Test data pathname too long: %u", (unsigned int) strlen(argv[1]));
 		exit(1);
 	}
 	dataDir = argv[1];

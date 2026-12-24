@@ -16,11 +16,9 @@
 #include "treeTableSchema.h"
 #include "dynamicArray.h"
 #include "EXIParser.h"
-#include "genUtils.h"
+#include "sTables.h"
 #include "stringManipulate.h"
 #include "memManagement.h"
-#include "grammars.h"
-#include "initSchemaInstance.h"
 #include "grammarGenerator.h"
 
 #define INITIAL_STATE         0
@@ -89,27 +87,6 @@ static void initEntryContext(TreeTableEntry* entry);
 static const char TRUE_CHAR_STR[] = "true";
 static const char FALSE_CHAR_STR[] = "false";
 
-/**
- * @brief Builds a TreeTable from a single schema file
- *
- * Parses one schema buffer and builds an in-memory TreeTable representation.
- * Also fills pre-populated entries in the EXIPSchema string tables if schema parameter is provided.
- *
- * Schema files should be encoded with Preserve.prefixes option and can be encoded either
- * schema-informed (using GRAMMAR_GEN_SCHEMA) or schemaless.
- *
- * Called once per schema file. For schemas with <import>/<include>, this function is called
- * multiple times (once per file) by generateTreeTables().
- *
- * Internal function - not part of public API.
- *
- * @param[in] buffer input buffer holding the schema representation
- * @param[in] schemaFormat SCHEMA_FORMAT_XSD_EXI (only format currently supported), SCHEMA_FORMAT_XSD, or SCHEMA_FORMAT_DTD
- * @param[in] opt EXI options for decoding the schema buffer (can be NULL)
- * @param[out] treeT TreeTable to populate (must be initialized via initTreeTable())
- * @param[out] schema EXIPSchema for string table population (can be NULL for code generation)
- * @return Error handling code
- */
 errorCode generateTreeTable(BinaryBuffer buffer, SchemaFormat schemaFormat, EXIOptions* opt, TreeTable* treeT, EXIPSchema* schema)
 {
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
@@ -150,11 +127,11 @@ errorCode generateTreeTable(BinaryBuffer buffer, SchemaFormat schemaFormat, EXIO
 	if(opt != NULL)
 	{
 		xsdParser.strm.header.opts = *opt;
-		TRY(parseHeader(&xsdParser, true));
+		TRY_CATCH(parseHeader(&xsdParser, true), destroyParser(&xsdParser));
 	}
 	else
 	{
-		TRY(parseHeader(&xsdParser, false));
+		TRY_CATCH(parseHeader(&xsdParser, false), destroyParser(&xsdParser));
 	}
 
 	if(IS_PRESERVED(xsdParser.strm.header.opts.preserve, PRESERVE_PREFIXES) == false)
@@ -175,7 +152,7 @@ errorCode generateTreeTable(BinaryBuffer buffer, SchemaFormat schemaFormat, EXIO
 	if(stringEqual(xsdParser.strm.header.opts.schemaID, XML_SCHEMA_NAMESPACE))
 	{
 		// EXI encoded XML schema in schema mode
-		TRY(setSchema(&xsdParser, &xmlscm_schema));
+		TRY_CATCH(setSchema(&xsdParser, &xmlscm_schema), destroyParser(&xsdParser));
 	}
 	else
 	{
@@ -183,7 +160,7 @@ errorCode generateTreeTable(BinaryBuffer buffer, SchemaFormat schemaFormat, EXIO
 	{
 #endif
 		// EXI encoded XML schema in schema-less mode
-		TRY(setSchema(&xsdParser, NULL));
+		TRY_CATCH(setSchema(&xsdParser, NULL), destroyParser(&xsdParser));
 	}
 
 	while(tmp_err_code == EXIP_OK)
@@ -192,6 +169,7 @@ errorCode generateTreeTable(BinaryBuffer buffer, SchemaFormat schemaFormat, EXIO
 	}
 
 	destroyParser(&xsdParser);
+	destroyGenericStack(&ttpd.contextStack);
 
 	if(tmp_err_code == EXIP_PARSING_COMPLETE)
 		return EXIP_OK;

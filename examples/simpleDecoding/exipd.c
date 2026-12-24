@@ -17,8 +17,7 @@
 #include "grammarGenerator.h"
 #include "schemaLoader.h"
 
-static void printfHelp();
-static void parseSchema(char* xsdList, EXIPSchema* schema);
+static void printUsage(FILE* f);
 static void parseOpsMask(char* mask, EXIOptions* ops);
 
 size_t readFileInputStream(void* buf, size_t readSize, void* stream);
@@ -33,7 +32,7 @@ int main(int argc, char *argv[])
 	EXIOptions* opsPtr = NULL;
 	bool outOfBandOpts = false;
 	unsigned char outFlag = OUT_EXI; // Default output option
-	unsigned int argIndex = 1;
+	int argIndex = 1;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
 	strcpy(sourceFileName, "stdin");
@@ -43,7 +42,7 @@ int main(int argc, char *argv[])
 	{
 		if(strcmp(argv[argIndex], "-help") == 0)
 		{
-			printfHelp();
+			printUsage(stdout);
 			return 0;
 		}
 		else if(strcmp(argv[argIndex], "-exi") == 0)
@@ -51,8 +50,8 @@ int main(int argc, char *argv[])
 			outFlag = OUT_EXI;
 			if(argc == 2)
 			{
-				printfHelp();
-				return 0;
+				printUsage(stderr);
+				return 1;
 			}
 
 			argIndex += 1;
@@ -62,8 +61,8 @@ int main(int argc, char *argv[])
 			outFlag = OUT_XML;
 			if(argc == 2)
 			{
-				printfHelp();
-				return 0;
+				printUsage(stderr);
+				return 1;
 			}
 
 			argIndex += 1;
@@ -80,11 +79,14 @@ int main(int argc, char *argv[])
 			argIndex += 1;
 		}
 
-		if(strncmp(argv[argIndex], "-schema", 7) == 0)
+		if(strncmp(argv[argIndex], "-schema=", 8) == 0)
 		{
-			char *xsdList = argv[argIndex] + 7;
-
-			parseSchema(xsdList, &schema);
+			tmp_err_code = loadSchemaList(argv[argIndex] + 8, NULL, &schema);
+			if(tmp_err_code != EXIP_OK)
+			{
+				fprintf(stderr, "Error loading schema files: %d\n", tmp_err_code);
+				exit(1);
+			}
 			schemaPtr = &schema;
 
 			argIndex += 1;
@@ -121,81 +123,38 @@ int main(int argc, char *argv[])
 	}
 }
 
-static void printfHelp()
+static void printUsage(FILE* f)
 {
-    printf("\n" );
-    printf("  EXIP     Copyright (c) 2010 - 2012, EISLAB - Luleå University of Technology Version 0.4 \n");
-    printf("           Author: Rumen Kyusakov\n");
-    printf("  Usage:   exipd [options] [exi_in]\n\n");
-    printf("           Options: [-help | [ -xml | -exi ] [-ops=<ops_mask>] -schema=<xsd_in>] \n");
-    printf("           -schema :   uses schema defined in <xsd_in> for decoding. All referenced schema files should be included in <xsd_in>\n");
-    printf("           <xsd_in>:   Comma-separated list of schema documents encoded in EXI with Preserve.prefixes. The first schema is the\n");
-    printf("                       main one and the rest are schemas that are referenced from the main one through the <xs:import> statement.\n");
-    printf("           ops_mask:   Specify out-of-band options used for encoding. Fields are delimited by %%.\n");
-    printf("                       Use this argument only for specifying out-of-band options. That is if no options are specified in the header of the <exi_in>\n");
-    printf("                       The format is: <1>%%<2>%%<3>%%<4>%%<5> where:\n");
-    printf("                       <1> - Preservation Options: c - comments, d - dtds, l - lexicalvalues, p - pis, x - prefixes. If none set then \"-\" \n");
-    printf("                       <2> - Other options: v - strict interpretation of schema, f - fragments\n");
-    printf("                       r - selfContained, c - compression, p - pre-compression, a - aligned to bytes. If none set then \"-\"\n");
-    printf("                       <3> - valuePartitionCapacity. If not set then \"-\"\n");
-    printf("                       <4> - valueMaxLength. If not set then \"-\"\n");
-    printf("                       <5> - blockSize. If not set then \"-\"\n");
-    printf("                       For example: cx%%v%%0%%-%%- sets the folowing options: Preservation of comments and prefixes, strict schema informed\n");
-    printf("                       and valuePartitionCapacity = 0\n");
-    printf("           -exi    :   EXI formated output [default]\n");
-    printf("           -xml    :   XML formated output\n");
-    printf("           -help   :   Prints this help message\n\n");
-    printf("           exi_in  :   input file containing the EXI stream (stdin if none specified)\n\n");
-    printf("  Purpose: This program tests the EXIP decoding functionality. The result is printed on the stdout.\n");
-    printf("\n" );
+    fprintf(f, "\n" );
+    fprintf(f, "  Usage:   exipd [options] [exi_in]\n\n");
+    fprintf(f, "           Options: [-help | [ -xml | -exi ] [-ops=<ops_mask>] -schema=<xsd_in>] \n");
+    fprintf(f, "           -schema :   uses schema defined in <xsd_in> for decoding. Every imported schema file must be included in <xsd_in>\n");
+    fprintf(f, "           <xsd_in>:   Comma-separated list of schema documents encoded in EXI with Preserve.prefixes. The first schema is the\n");
+    fprintf(f, "                       main one and the rest are schemas that are referenced from the main one through the <xs:import> statement.\n");
+    fprintf(f, "                       Files that the main schema includes with <xs:include> are loaded automatically (file.xsd -> file.xsd.exi).\n");
+    fprintf(f, "           ops_mask:   Specify out-of-band options used for encoding. Fields are delimited by %%.\n");
+    fprintf(f, "                       Use this argument only for specifying out-of-band options. That is if no options are specified in the header of the <exi_in>\n");
+    fprintf(f, "                       The format is: <1>%%<2>%%<3>%%<4>%%<5> where:\n");
+    fprintf(f, "                       <1> - Preservation Options: c - comments, d - dtds, l - lexicalvalues, p - pis, x - prefixes. If none set then \"-\" \n");
+    fprintf(f, "                       <2> - Other options: v - strict interpretation of schema, f - fragments\n");
+    fprintf(f, "                       r - selfContained, c - compression, p - pre-compression, a - aligned to bytes. If none set then \"-\"\n");
+    fprintf(f, "                       <3> - valuePartitionCapacity. If not set then \"-\"\n");
+    fprintf(f, "                       <4> - valueMaxLength. If not set then \"-\"\n");
+    fprintf(f, "                       <5> - blockSize. If not set then \"-\"\n");
+    fprintf(f, "                       For example: cx%%v%%0%%-%%- sets the folowing options: Preservation of comments and prefixes, strict schema informed\n");
+    fprintf(f, "                       and valuePartitionCapacity = 0\n");
+    fprintf(f, "           -exi    :   EXI formated output [default]\n");
+    fprintf(f, "           -xml    :   XML formated output\n");
+    fprintf(f, "           -help   :   Prints this help message\n\n");
+    fprintf(f, "           exi_in  :   input file containing the EXI stream (stdin if none specified)\n\n");
+    fprintf(f, "  Purpose: This program tests the EXIP decoding functionality. The result is printed on the stdout.\n");
+    fprintf(f, "\n" );
 }
 
 size_t readFileInputStream(void* buf, size_t readSize, void* stream)
 {
 	FILE *infile = (FILE*) stream;
 	return fread(buf, 1, readSize, infile);
-}
-
-static void parseSchema(char* xsdList, EXIPSchema* schema)
-{
-	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
-	BinaryBuffer buffer[MAX_XSD_FILES_COUNT];
-	char schemaFileName[500];
-	unsigned int count = 0;
-	unsigned int i;
-	char *token;
-	const char* filenames[MAX_XSD_FILES_COUNT];
-
-	for (token = strtok(xsdList, "=,"), i = 0; token != NULL; token = strtok(NULL, "=,"), i++)
-	{
-		count++;
-		if(count > MAX_XSD_FILES_COUNT)
-		{
-			fprintf(stderr, "Too many xsd files given as an input: %d", count);
-			exit(1);
-		}
-
-		strcpy(schemaFileName, token);
-		filenames[i] = token;
-	}
-
-	tmp_err_code = loadSchemaFiles(filenames, count, buffer);
-	if(tmp_err_code != EXIP_OK)
-	{
-		fprintf(stderr, "Error loading schema files: %d", tmp_err_code);
-		exit(1);
-	}
-
-	// Generate the EXI grammars based on the schema information
-	tmp_err_code = generateSchemaInformedGrammars(buffer, count, SCHEMA_FORMAT_XSD_EXI, NULL, schema, NULL);
-
-	freeBinaryBuffers(buffer, count);
-
-	if(tmp_err_code != EXIP_OK)
-	{
-		printf("\nGrammar generation error occurred: %d", tmp_err_code);
-		exit(1);
-	}
 }
 
 static void parseOpsMask(char* mask, EXIOptions* ops)

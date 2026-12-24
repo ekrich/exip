@@ -17,10 +17,9 @@
 #include "grammarGenerator.h"
 #include "schemaLoader.h"
 
-static void printfHelp();
+static void printUsage(FILE* f);
 static errorCode encodeMessage(EXIPSchema* schemaPtr, FILE* outfile);
 size_t writeFileOutputStream(void* buf, size_t readSize, void* stream);
-static void parseSchema(char* xsdList, EXIPSchema* schema);
 
 int main(int argc, char *argv[])
 {
@@ -37,17 +36,17 @@ int main(int argc, char *argv[])
 	{
 		if(strcmp(argv[argIndex], "-help") == 0)
 		{
-			printfHelp();
+			printUsage(stdout);
 			return 0;
 		}
-		else if(strstr(argv[argIndex], "-schema") != NULL)
+		else if(strncmp(argv[argIndex], "-schema=", 8) == 0)
 		{
-			// Schema enabled encoding is requested.
-			// All the xsd files should be passed as comma-separated list
-			char* xsdList = argv[argIndex] + 7;
-
-			parseSchema(xsdList, &schema);
-
+			tmp_err_code = loadSchemaList(argv[argIndex] + 8, NULL, &schema);
+			if(tmp_err_code != EXIP_OK)
+			{
+				fprintf(stderr, "Error loading schema files: %d\n", tmp_err_code);
+				exit(1);
+			}
 			schemaPtr = &schema;
 			argIndex++;
 		}
@@ -132,66 +131,23 @@ static errorCode encodeMessage(EXIPSchema* schemaPtr, FILE* outfile)
 	return encode(&testData, schemaPtr, outfile, writeFileOutputStream);
 }
 
-static void printfHelp()
+static void printUsage(FILE* f)
 {
-    printf("\n" );
-    printf("  EXIP     Copyright (c) 2010 - 2012, EISLAB - Luleå University of Technology Version 0.4 \n");
-    printf("           Author: Rumen Kyusakov\n");
-    printf("  Usage:   exipe [options] [exi_out]\n\n");
-    printf("           Options: [-help | -schema=<xsd_in>] \n");
-    printf("           -schema :   uses schema defined in <xsd_in> for encoding. All referenced schema files should be included in <xsd_in>\n");
-    printf("           <xsd_in>:   Comma-separated list of schema documents encoded in EXI with Preserve.prefixes. The first schema is the\n");
-    printf("                       main one and the rest are schemas that are referenced from the main one through the <xs:import> statement.\n");
-    printf("           -help   :   Prints this help message\n\n");
-    printf("           exi_out :   output file for the EXI stream (stdout if none specified)\n\n");
-    printf("  Purpose: This program tests the EXIP encoding functionality\n");
-    printf("\n" );
+    fprintf(f, "\n" );
+    fprintf(f, "  Usage:   exipe [options] [exi_out]\n\n");
+    fprintf(f, "           Options: [-help | -schema=<xsd_in>] \n");
+    fprintf(f, "           -schema :   uses schema defined in <xsd_in> for encoding. Every imported schema file must be included in <xsd_in>\n");
+    fprintf(f, "           <xsd_in>:   Comma-separated list of schema documents encoded in EXI with Preserve.prefixes. The first schema is the\n");
+    fprintf(f, "                       main one and the rest are schemas that are referenced from the main one through the <xs:import> statement.\n");
+    fprintf(f, "                       Files that the main schema includes with <xs:include> are loaded automatically (file.xsd -> file.xsd.exi).\n");
+    fprintf(f, "           -help   :   Prints this help message\n\n");
+    fprintf(f, "           exi_out :   output file for the EXI stream (stdout if none specified)\n\n");
+    fprintf(f, "  Purpose: This program tests the EXIP encoding functionality\n");
+    fprintf(f, "\n" );
 }
 
 size_t writeFileOutputStream(void* buf, size_t readSize, void* stream)
 {
 	FILE *outfile = (FILE*) stream;
 	return fwrite(buf, 1, readSize, outfile);
-}
-
-static void parseSchema(char* xsdList, EXIPSchema* schema)
-{
-	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
-	BinaryBuffer buffer[MAX_XSD_FILES_COUNT];
-	char schemaFileName[500];
-	unsigned int count = 0;
-	unsigned int i;
-	char *token;
-	const char* filenames[MAX_XSD_FILES_COUNT];
-
-	for (token = strtok(xsdList, "=,"), i = 0; token != NULL; token = strtok(NULL, "=,"), i++)
-	{
-		count++;
-		if(count > MAX_XSD_FILES_COUNT)
-		{
-			fprintf(stderr, "Too many xsd files given as an input: %d", count);
-			exit(1);
-		}
-
-		strcpy(schemaFileName, token);
-		filenames[i] = token;
-	}
-
-	tmp_err_code = loadSchemaFiles(filenames, count, buffer);
-	if(tmp_err_code != EXIP_OK)
-	{
-		fprintf(stderr, "Error loading schema files: %d", tmp_err_code);
-		exit(1);
-	}
-
-	// Generate the EXI grammars based on the schema information
-	tmp_err_code = generateSchemaInformedGrammars(buffer, count, SCHEMA_FORMAT_XSD_EXI, NULL, schema, NULL);
-
-	freeBinaryBuffers(buffer, count);
-
-	if(tmp_err_code != EXIP_OK)
-	{
-		printf("\nGrammar generation error occurred: %d", tmp_err_code);
-		exit(1);
-	}
 }

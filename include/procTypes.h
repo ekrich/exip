@@ -1051,6 +1051,10 @@ typedef struct SimpleTypeTable SimpleTypeTable;
 
 #define XML_SCHEMA_NAMESPACE_ID           3
 
+/** Number of fixed URI table entries in schema mode (ids 0-3: empty, xml, xsi, XML Schema);
+ *  namespaces from the schemas start at this id */
+#define SCHEMA_FIXED_URI_COUNT            4
+
 /** Holds all EXI grammars defined for particular EXI processing (build-in + schema-defined) */
 struct SchemaGrammarTable {
 #if DYN_ARRAY_USE == ON
@@ -1369,20 +1373,14 @@ void makeDefaultOpts(EXIOptions* opts);
  * @param[in] bufContent Size of valid data currently in buffer
  * @param[in] readWriteToStream Optional I/O callback for streaming (NULL for files)
  * @param[in] stream Optional stream handle (NULL for files)
+ *
+ * Does not allocate or copy: the data stays owned by the caller, who frees it (if it was allocated)
+ * when the buffer is no longer used.
  */
 void initBinaryBuffer(BinaryBuffer* buf, char* data, const Index bufLen,
                       const Index bufContent,
                       size_t (*readWriteToStream)(void* buf, size_t size, void* stream),
                       void* stream);
-
-/**
- * @brief Free memory allocated for a BinaryBuffer
- *
- * Frees the buffer data and zeros out the structure. Safe to call multiple times.
- *
- * @param[in, out] buf BinaryBuffer to free
- */
-void freeBinaryBuffer(BinaryBuffer* buf);
 
 /**
  * @brief Check if the EXI options are set correctly
@@ -1392,9 +1390,32 @@ void freeBinaryBuffer(BinaryBuffer* buf);
  */
 errorCode checkOptionValues(EXIOptions* opts);
 
+/**
+ * @brief Push an item on top of a stack; an empty stack is a NULL pointer
+ *
+ * Allocates one node for the item; the item itself is not copied. Pop every item with popFromStack(),
+ * or free the nodes that are left with destroyGenericStack().
+ *
+ * @param[in, out] stack the stack
+ * @param[in] item the item
+ * @return EXIP_OK; EXIP_MEMORY_ALLOCATION_ERROR
+ */
 errorCode pushOnStack(GenericStack** stack, void* item);
 
+/**
+ * @brief Pop the item off the top of a stack and free its node; the item is not freed
+ *
+ * @param[in, out] stack the stack
+ * @param[out] item the item, or NULL if the stack is empty
+ */
 void popFromStack(GenericStack** stack, void** item);
+
+/**
+ * @brief Pop every node off a stack filled with pushOnStack(); the items are not freed
+ *
+ * @param[in, out] stack the stack; NULL afterwards
+ */
+void destroyGenericStack(GenericStack** stack);
 
 int compareEnumDefs(const void* enum1, const void* enum2);
 

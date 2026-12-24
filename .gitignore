@@ -1,13 +1,17 @@
-# Eclipse (leave checked in)
-# .cproject
-# .project
-# /.launches/
+# Eclipse
+.cproject
+.project
+.settings/
+.launches/
 
 # generated output
 /docs/dev/doxygen
 /docs/www/exip-user-guide.pdf
 /bin/
 error.log
+
+# EXIficient jar fetched by scripts/exificient.sh
+/scripts/exificient-gui-jar-with-dependencies.jar*
 
 # VSCode
 .vscode/

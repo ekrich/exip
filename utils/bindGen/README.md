@@ -8,18 +8,25 @@ code is planned (see `info/CODE_GENERATION_VISION.md`).
 ## Usage
 
 ```
-exipb [--help] [schema.xsd.exi ...] > schema.h
+exipb [--help] schema.xsd.exi [schema.xsd.exi ...] > schema.h
 ```
 
 - The schemas must be EXI-encoded with prefixes preserved (the `.xsd.exi` files in
   `examples/simpleEncoding` are).
-- Give every schema that is imported as well as the schema that imports it. There is
-  no import loader; the files you pass are all that `exipb` knows.
-- With no arguments it uses the three `examples/simpleEncoding/exipe-test-*xsd.exi`
-  schemas, so run it from the repository root.
+- The first schema is the main one. Its `xs:include`s are followed automatically, and so are
+  the includes of the files it includes. `schemaLocation` is read relative to the including
+  file, with `.exi` appended (`common.xsd` becomes `common.xsd.exi`). A file included more than
+  once is loaded once. Only local files can be included, and an included schema must have the
+  same target namespace as the schema that includes it.
+- Includes are followed only from the main schema. For any other schema on the command line,
+  give the files it includes too.
+- Give every schema that is imported as well as the schema that imports it. Imports are
+  matched by namespace; `schemaLocation` is not used and nothing is loaded from the network,
+  so the file that provides each imported namespace must be on the command line. A missing
+  one is reported with the namespace and the schema that imports it.
 - Generated code goes to stdout. Progress and warnings go to stderr.
 - The output is an include-guarded header. The guard is built from the first schema's file name
-  (`exipe-test-xsd.exi` gives `EXIPB_EXIPE_TEST_XSD_H_`).
+  (`exipe-test.xsd.exi` gives `EXIPB_EXIPE_TEST_XSD_H_`).
 - The types in it are plain C and need no EXIP header. The namespace, element and attribute
   name constants (`NS_*_STR`, `ELEM_*_STR`, `ATTR_*_STR`) use the EXIP `String` type, so they
   sit in a section you turn on with `#define EXIPB_NAMES` before including the header. That
@@ -35,15 +42,12 @@ build does not run the generator. To regenerate it after a schema or generator c
 this from the repository root, after `make utils` in `build/gcc`:
 
 ```
-bin/utils/exipb > examples/simpleEncoding/exipe_types.h
+bin/utils/exipb examples/simpleEncoding/exipe-test.xsd.exi examples/simpleEncoding/exipe-test-nested.xsd.exi \
+    examples/simpleEncoding/exipe-test-types.xsd.exi > examples/simpleEncoding/exipe_types.h
 ```
 
-With no schema arguments, `exipb` reads the three `examples/simpleEncoding/exipe-test-*xsd.exi`
-files. Warnings go to the terminal, and the output file holds only the header. Do not edit the
+Warnings go to the terminal, and the output file holds only the header. Do not edit the
 generated file by hand; change the schema or the generator and run the command again.
-
-This command will change when the built-in default schemas are removed (the schema files will
-then be passed on the command line) and once an import callback can find imported schemas.
 
 ## How the generator works
 
@@ -116,6 +120,7 @@ the encoder.
   `whiteSpace`, `min`/`maxInclusive`/`Exclusive`, `totalDigits`, `fractionDigits`) are
   ignored; each one is reported with a warning
 - recursive types, and type name collisions across namespaces
+- chameleon includes (an included schema with no target namespace)
 - encode and decode code, and a `release` function for decoded data. `release` is planned to
   free what a struct owns (decoded `char*`, `Binary.value`, array buffers), not the struct
   itself, so it is safe on a stack struct. The name follows nanopb's `pb_release`.

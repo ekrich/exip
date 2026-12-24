@@ -44,7 +44,7 @@ void* memManagedAllocate(AllocList* list, size_t size);
  * @brief Frees all the managed memory for a particular EXI stream.
  * It should be called after an error in the processing occur or at the
  * end of the parsing/serializing if the processing is successful.
- * Frees the memory in the allocation list and the hashtables used.
+ * Frees the memory in the allocation list, the hashtables used and the grammar stack.
  *
  * @param[in, out] strm EXI stream for which the allocations were made
  */

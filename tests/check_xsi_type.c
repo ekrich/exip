@@ -21,6 +21,7 @@
 #include "EXIParser.h"
 #include "stringManipulate.h"
 #include "grammarGenerator.h"
+#include "schemaLoader.h"
 
 #define OUTPUT_BUFFER_SIZE 2000
 
@@ -165,13 +166,9 @@ END_TEST
 char *XSI = "http://www.w3.org/2001/XMLSchema-instance";
 char *XS = "http://www.w3.org/2001/XMLSchema";
 char *EXEMPLE = "http://www.exemple.com/XMLNameSpace";
-#define MAX_XSD_FILES_COUNT 10 // up to 10 XSD files
 static char *dataDir;
-#define MAX_PATH_LEN 200
 
 #define PRINTOUTS 0
-
-static void parseSchema(const char* fileName, EXIPSchema* schema);
 
 static errorCode sample_fatalError(const errorCode code, const char* msg, void* app_data);
 static errorCode sample_startDocument(void* app_data);
@@ -208,7 +205,8 @@ START_TEST (test_simple_schema)
 	buffer.ioStrm.readWriteToStream = NULL;
 	buffer.ioStrm.stream = NULL;
 
-	parseSchema(schemafname, &schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &schema);
+	fail_unless(tmp_err_code == EXIP_OK, "Unable to load the schema %s: %d", schemafname, tmp_err_code);
 	schemaPtr = &schema;
 
 	serialize.initHeader(&testStrm);
@@ -318,6 +316,7 @@ START_TEST (test_simple_schema)
 	}
 
 	destroyParser(&testParser);
+	destroySchema(&schema);
 	fail_unless (tmp_err_code == EXIP_PARSING_COMPLETE, "Error during parsing of the EXI body %d", tmp_err_code);
 }
 END_TEST
@@ -478,56 +477,6 @@ static errorCode sample_qnameData(const QName qname, void* app_data)
 	return EXIP_OK;
 }
 
-static void parseSchema(const char* fileName, EXIPSchema* schema)
-{
-	FILE *schemaFile;
-	BinaryBuffer buffer;
-	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
-	size_t pathlen = strlen(dataDir);
-	char exipath[MAX_PATH_LEN + sizeof(fileName) - 1];
-
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], fileName, strlen(fileName)+1);
-	schemaFile = fopen(exipath, "rb" );
-	if(!schemaFile)
-	{
-		fail("Unable to open file %s", exipath);
-	}
-	else
-	{
-		//Get file length
-		fseek(schemaFile, 0, SEEK_END);
-		buffer.bufLen = ftell(schemaFile) + 1;
-		fseek(schemaFile, 0, SEEK_SET);
-
-		//Allocate memory
-		buffer.buf = (char *)malloc(buffer.bufLen);
-		if (!buffer.buf)
-		{
-			fclose(schemaFile);
-			fail("Memory allocation error!");
-		}
-
-		//Read file contents into buffer
-		fread(buffer.buf, buffer.bufLen, 1, schemaFile);
-		fclose(schemaFile);
-
-		buffer.bufContent = buffer.bufLen;
-		buffer.ioStrm.readWriteToStream = NULL;
-		buffer.ioStrm.stream = NULL;
-
-		tmp_err_code = generateSchemaInformedGrammars(&buffer, 1, SCHEMA_FORMAT_XSD_EXI, NULL, schema, NULL);
-
-		if(tmp_err_code != EXIP_OK)
-		{
-			fail("\n Error reading schema: %d", tmp_err_code);
-		}
-
-		free(buffer.buf);
-	}
-}
-
 /* END: Schema-mode tests */
 
 Suite* exip_suite(void)
@@ -559,11 +508,6 @@ int main (int argc, char *argv[])
 	if (argc < 2)
 	{
 		printf("ERR: Expected test data directory\n");
-		exit(1);
-	}
-	if (strlen(argv[1]) > MAX_PATH_LEN)
-	{
-		printf("ERR: Test data pathname too long: %u", (unsigned int) strlen(argv[1]));
 		exit(1);
 	}
 

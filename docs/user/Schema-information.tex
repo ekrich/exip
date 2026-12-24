@@ -36,7 +36,7 @@ There are three modes defining the output of the tool:
  \end{description}
 As an example, the command line arguments used to generate the EXI Options document grammars are:
 \begin{lstlisting}
-exipg -static -pfx=ops_ -ops=0001000 -schema=utils/schemaGen/EXIOptions-xsd.exi src/contentIO/src/staticEXIOptions.c
+exipg -static -pfx=ops_ -ops=0001000 -schema=utils/schemaGen/EXIOptions.xsd.exi src/contentIO/src/staticEXIOptions.c
 \end{lstlisting}
 Note that the \texttt{-ops=} argument is required when the EXI options used during encoding of
 the XSD into EXI are not included in the EXI header i.e.\ they are communicated
@@ -67,8 +67,54 @@ When encoding the XML Schema file, configure the following settings:
 \item EXI output file (output .exi file)
 \end{itemize}
 
+Name the output file after the input file with \texttt{.exi} added, which is the EXIficient default.
+For example, \texttt{myschema.xsd} becomes \texttt{myschema.xsd.exi}. If \texttt{myschema.xsd} imports \texttt{bar.xsd}, encode
+that file too and keep its name (\texttt{bar.xsd.exi}). Give the main schema first and then every
+schema it imports, for example \texttt{exipg -schema=myschema.xsd.exi,bar.xsd.exi}. Included files
+are loaded automatically (see below).
+
 If you leave ``Include EXI options'' unchecked, you need to use the \texttt{-ops=0001000} argument
 of the \texttt{exipg utility} to specify the out-of-band options (bit 4 enables Preserve Prefixes).
 
 Note: This formerly used the OpenEXI Java library found at
 \url{https://sourceforge.net/projects/openexi/files/}.
+
+\subsection{Includes}
+The tools load \texttt{xs:include} files automatically, starting from the main schema (the first
+file given). The \texttt{schemaLocation} of an include is a path relative to the directory of the
+including file, with \texttt{.exi} added: \texttt{<xs:include schemaLocation="sub/common.xsd"/>}
+in \texttt{dir/main.xsd.exi} loads \texttt{dir/sub/common.xsd.exi}. Only local files are read; a
+\texttt{schemaLocation} that is a URL is an error.
+
+\subsection{Imports}
+EXIP resolves an \texttt{xs:import} by its namespace only. The \texttt{schemaLocation} attribute is
+ignored, and a schema is never loaded from the network. Every imported schema must be encoded to EXI
+and given on the command line after the main schema, for example
+\texttt{exipg -schema=main.xsd.exi,xml.xsd.exi}. If a schema imports a namespace such as
+\texttt{http://www.w3.org/XML/1998/namespace} and expects \texttt{xml.xsd} to be fetched from a web
+address, download the file, encode it, and add it to the command line yourself.
+
+\subsection{Chameleon includes}
+An \texttt{xs:include} must refer to a schema file with the same target namespace as the
+including file. The XML Schema ``chameleon include'', where the included file has no
+target namespace and takes on the namespace of the file that includes it, is not supported.
+The definitions in such a file belong to the namespace of each schema that includes it, so
+the same file produces a different set of types, and different grammars, for every including
+namespace.
+
+To fix a schema that uses one, give the shared file a target namespace, import it from each
+schema that used the include, and refer to its types with a prefix. For example, a shared
+file that used to have no target namespace:
+\begin{lstlisting}
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:common" xmlns:c="urn:common">
+  <xs:simpleType name="Percent"> ... </xs:simpleType>
+</xs:schema>
+\end{lstlisting}
+is imported by each schema that needs it:
+\begin{lstlisting}
+<xs:import namespace="urn:common" schemaLocation="common.xsd"/>
+<xs:element name="level" type="c:Percent"/>
+\end{lstlisting}
+Encode \texttt{common.xsd} to \texttt{common.xsd.exi} and list it with the others, for example
+\texttt{exipg -schema=a.xsd.exi,common.xsd.exi}.

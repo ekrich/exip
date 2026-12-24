@@ -193,9 +193,11 @@ dynlib: clean all $(LIB_BIN_DIR)/libexip.$(DYNAMIC_LIB_EXT)
 
 # TARGET: Execute the unit tests
 check: all $(TESTS_BIN_DIR) $(CHECK_BINS)
+		failed=0; \
 		for i in $(CHECK_BINS); do \
-                   $$i $(TESTS_DATA_DIR); \
-             done
+                   $$i $(TESTS_DATA_DIR) || failed=1; \
+             done; \
+		exit $$failed
 
 # TARGET: Builds the example applications
 examples: all $(EXAMPLES_BIN_DIR) $(EXAMPLE_BINS) test_sets_copy_examples test_sets_copy_src
@@ -278,20 +280,20 @@ copy_headers: $(BIN_DIR)
 		cp $(TARGET)/*.h $(BIN_DIR)/headers
 
 test_sets_copy_examples: $(EXAMPLES_BIN_DIR)
-		cp $(PROJECT_ROOT)/examples/simpleEncoding/exipe-test-xsd.exi $(EXAMPLES_BIN_DIR)/exipe-test-xsd.exi
-		cp $(PROJECT_ROOT)/examples/simpleEncoding/exipe-test-types-xsd.exi $(EXAMPLES_BIN_DIR)/exipe-test-types-xsd.exi
-		cp $(PROJECT_ROOT)/examples/simpleEncoding/exipe-test-nested-xsd.exi $(EXAMPLES_BIN_DIR)/exipe-test-nested-xsd.exi
-		cp $(PROJECT_ROOT)/examples/simpleDecoding/exipd-test-xsd.exi $(EXAMPLES_BIN_DIR)/exipd-test-xsd.exi
-		cp $(PROJECT_ROOT)/examples/simpleDecoding/exipd-test-schema-xsd.exi $(EXAMPLES_BIN_DIR)/exipd-test-schema-xsd.exi
+		cp $(PROJECT_ROOT)/examples/simpleEncoding/exipe-test.xsd.exi $(EXAMPLES_BIN_DIR)/exipe-test.xsd.exi
+		cp $(PROJECT_ROOT)/examples/simpleEncoding/exipe-test-types.xsd.exi $(EXAMPLES_BIN_DIR)/exipe-test-types.xsd.exi
+		cp $(PROJECT_ROOT)/examples/simpleEncoding/exipe-test-nested.xsd.exi $(EXAMPLES_BIN_DIR)/exipe-test-nested.xsd.exi
+		cp $(PROJECT_ROOT)/examples/simpleDecoding/exipd-test.xsd.exi $(EXAMPLES_BIN_DIR)/exipd-test.xsd.exi
+		cp $(PROJECT_ROOT)/examples/simpleDecoding/exipd-test.si.xsd.exi $(EXAMPLES_BIN_DIR)/exipd-test.si.xsd.exi
 		cp $(PROJECT_ROOT)/examples/simpleDecoding/exipd-test.exi $(EXAMPLES_BIN_DIR)/exipd-test.exi
-		cp $(PROJECT_ROOT)/examples/simpleDecoding/exipd-test-schema.exi $(EXAMPLES_BIN_DIR)/exipd-test-schema.exi
+		cp $(PROJECT_ROOT)/examples/simpleDecoding/exipd-test.si.exi $(EXAMPLES_BIN_DIR)/exipd-test.si.exi
 		cp $(PROJECT_ROOT)/examples/simpleDecoding/exipe-test.exi $(EXAMPLES_BIN_DIR)/exipe-test.exi
-		cp $(PROJECT_ROOT)/examples/simpleDecoding/exipe-test-schema.exi $(EXAMPLES_BIN_DIR)/exipe-test-schema.exi
+		cp $(PROJECT_ROOT)/examples/simpleDecoding/exipe-test.si.exi $(EXAMPLES_BIN_DIR)/exipe-test.si.exi
 
 test_sets_copy_src: $(EXAMPLES_BIN_DIR)
-		cp $(PROJECT_ROOT)/src/grammarGen/xmlSchema/XMLSchema-xsd.exi $(EXAMPLES_BIN_DIR)/XMLSchema-xsd.exi
-		cp $(PROJECT_ROOT)/src/grammarGen/xmlSchema/xml-xsd.exi $(EXAMPLES_BIN_DIR)/xml-xsd.exi
-		cp $(PROJECT_ROOT)/src/grammarGen/xmlSchema/XMLSchema-schema-xsd.exi $(EXAMPLES_BIN_DIR)/XMLSchema-schema-xsd.exi
+		cp $(PROJECT_ROOT)/src/grammarGen/xmlSchema/XMLSchema.xsd.exi $(EXAMPLES_BIN_DIR)/XMLSchema.xsd.exi
+		cp $(PROJECT_ROOT)/src/grammarGen/xmlSchema/xml.xsd.exi $(EXAMPLES_BIN_DIR)/xml.xsd.exi
+		cp $(PROJECT_ROOT)/src/grammarGen/xmlSchema/XMLSchema.si.xsd.exi $(EXAMPLES_BIN_DIR)/XMLSchema.si.xsd.exi
 
 test_sets_copy_utils: $(UTILS_BIN_DIR)
-		cp $(PROJECT_ROOT)/utils/schemaGen/EXIOptions-xsd.exi $(UTILS_BIN_DIR)/EXIOptions-xsd.exi
+		cp $(PROJECT_ROOT)/utils/schemaGen/EXIOptions.xsd.exi $(UTILS_BIN_DIR)/EXIOptions.xsd.exi

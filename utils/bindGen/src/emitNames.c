@@ -113,13 +113,13 @@ static String nsSegment(const String* ns)
     return r;
 }
 
-void emitNamespaceConsts(Emit* e, const TreeTable* tt, unsigned int count)
+void emitNamespaceConsts(Emit* e, const UriTable* uriTable)
 {
     emitLine(e, "/* Namespaces */");
     emitLine(e, "static const String NS_EMPTY_STR = {NULL, 0};");
-    for (unsigned int i = 0; i < count; i++) {
-        const String* ns = &tt[i].globalDefs.targetNs;
-        if (ns->str == NULL || ns->length == 0) continue;
+    /* The URI table holds each namespace once; ids 0-3 are the built-ins (empty, xml, xsi, XML Schema) */
+    for (unsigned int i = SCHEMA_FIXED_URI_COUNT; i < uriTable->count; i++) {
+        const String* ns = &uriTable->uri[i].uriStr;
         String seg = nsSegment(ns);
         if (seg.length > 0) {
             emitLine(e, "static const String NS_%s_STR = {\"%s\", %zu};", cUpper(e, &seg), cRaw(e, ns),

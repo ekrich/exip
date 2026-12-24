@@ -18,8 +18,9 @@
 #include "treeTableSchema.h"
 #include "emitC.h"
 
-/** Emits a String constant for each target namespace (and the empty namespace) */
-void emitNamespaceConsts(Emit* e, const TreeTable* tt, unsigned int count);
+/** Emits a String constant for the empty namespace and each namespace in the schema's URI table
+ *  after the built-in ones (xml, xsi, XML Schema) */
+void emitNamespaceConsts(Emit* e, const UriTable* uriTable);
 
 /** Emits a String constant for each element and attribute name */
 errorCode emitNameConsts(Emit* e, const TreeTable* tt, unsigned int count);

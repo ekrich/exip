@@ -237,10 +237,5 @@ errorCode pushEXIData(char* inBuf, unsigned int bufSize, unsigned int* bytesRead
 
 void destroyParser(Parser* parser)
 {
-	while(parser->strm.gStack != NULL)
-	{
-		popGrammar(&parser->strm.gStack);
-	}
-
 	freeAllMem(&parser->strm);
 }

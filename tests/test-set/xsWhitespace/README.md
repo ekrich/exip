@@ -107,14 +107,14 @@ Use the same settings as for encoding the schema above, **except do NOT check Pr
 ### Before Fix
 ```c
 tmp_err_code = generateSchemaInformedGrammars(&buffer, 1, SCHEMA_FORMAT_XSD_EXI,
-                                              NULL, &schema, NULL);
+                                              NULL, &schema);
 // Returns: EXIP_NOT_IMPLEMENTED_YET (when encountering ELEMENT_WHITE_SPACE)
 ```
 
 ### After Fix
 ```c
 tmp_err_code = generateSchemaInformedGrammars(&buffer, 1, SCHEMA_FORMAT_XSD_EXI,
-                                              NULL, &schema, NULL);
+                                              NULL, &schema);
 // Returns: EXIP_OK
 // Schema contains types with whitespaceValue set to:
 //   - WHITESPACE_PRESERVE (for PreservedString)

@@ -21,12 +21,11 @@
 #include "EXIParser.h"
 #include "stringManipulate.h"
 #include "grammarGenerator.h"
-#include "initSchemaInstance.h"
+#include "schemaLoader.h"
 #include "memManagement.h"
 
 #define INPUT_BUFFER_SIZE 200
 #define OUTPUT_BUFFER_SIZE 200
-#define MAX_PATH_LEN 200
 
 /* Location for external test data */
 static char *dataDir;
@@ -56,52 +55,6 @@ size_t writeFileOutputStream(void* buf, size_t readSize, void* stream)
 	FILE *outfile = (FILE*) stream;
 	return fwrite(buf, 1, readSize, outfile);
 }
-
-static errorCode parseSchema(const char* fileName, EXIPSchema* schema)
-{
-	FILE *schemaFile;
-	BinaryBuffer buffer;
-	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
-	size_t pathlen = strlen(dataDir);
-	char exipath[MAX_PATH_LEN + sizeof(fileName - 1)];
-
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], fileName, strlen(fileName)+1);
-	schemaFile = fopen(exipath, "rb" );
-	if(!schemaFile)
-	{
-		fail("Unable to open file %s", exipath);
-	}
-
-	//Get file length
-	fseek(schemaFile, 0, SEEK_END);
-	buffer.bufLen = ftell(schemaFile) + 1;
-	fseek(schemaFile, 0, SEEK_SET);
-
-	//Allocate memory
-	buffer.buf = (char *)malloc(buffer.bufLen);
-	if (!buffer.buf)
-	{
-		fclose(schemaFile);
-		fail("Memory allocation error!");
-	}
-
-	//Read file contents into buffer
-	fread(buffer.buf, buffer.bufLen, 1, schemaFile);
-	fclose(schemaFile);
-
-	buffer.bufContent = buffer.bufLen;
-	buffer.ioStrm.readWriteToStream = NULL;
-	buffer.ioStrm.stream = NULL;
-
-	tmp_err_code = generateSchemaInformedGrammars(&buffer, 1, SCHEMA_FORMAT_XSD_EXI, NULL, schema, NULL);
-
-	free(buffer.buf);
-
-	return tmp_err_code;
-}
-
 
 /* Document callbacks */
 
@@ -269,9 +222,8 @@ START_TEST (test_acceptance_for_A_01)
 	FILE *infile;
 	Parser testParser;
 	char buf[INPUT_BUFFER_SIZE];
-	const char *schemafname = "testStates/acceptance-xsd.exi";
+	const char *schemafname = "testStates/acceptance.xsd.exi";
 	const char *exifname = "testStates/acceptance_a_01.exi";
-	char exipath[MAX_PATH_LEN + sizeof(exifname - 1)];
 	struct appData parsingData;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	BinaryBuffer buffer;
@@ -283,18 +235,12 @@ START_TEST (test_acceptance_for_A_01)
 	// Parsing steps:
 
 	// I.A: First, read in the schema
-	tmp_err_code = parseSchema(schemafname, &schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// I.B: Define an external stream for the input to the parser if any
-	size_t pathlen = strlen(dataDir);
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], exifname, strlen(exifname)+1);
-
-	infile = fopen(exipath, "rb" );
-	if(!infile)
-		fail("Unable to open file %s", exipath);
+	infile = openFile(dataDir, exifname, "rb");
+	fail_if(!infile, "Unable to open file %s/%s", dataDir, exifname);
 
 	buffer.ioStrm.readWriteToStream = readFileInputStream;
 	buffer.ioStrm.stream = infile;
@@ -420,6 +366,7 @@ START_TEST (test_acceptance_for_A_01)
 	// VI: Free the memory allocated by the parser object
 	freeAllocList(&parsingData.allocList);
 	destroyParser(&testParser);
+	destroySchema(&schema);
 	fclose(infile);
 	fail_unless (tmp_err_code == EXIP_PARSING_COMPLETE, "Error during parsing of the EXI body %d", tmp_err_code);
 }
@@ -432,9 +379,8 @@ START_TEST (test_acceptance_for_A_01_exip1)
 	FILE *infile;
 	Parser testParser;
 	char buf[INPUT_BUFFER_SIZE];
-	const char *schemafname = "testStates/acceptance-xsd.exi";
+	const char *schemafname = "testStates/acceptance.xsd.exi";
 	const char *exifname = "testStates/acceptance_a_01a.exi";
-	char exipath[MAX_PATH_LEN + sizeof(exifname - 1)];
 	struct appData parsingData;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	BinaryBuffer buffer;
@@ -446,18 +392,12 @@ START_TEST (test_acceptance_for_A_01_exip1)
 	// Parsing steps:
 
 	// I.A: First, read in the schema
-	tmp_err_code = parseSchema(schemafname, &schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// I.B: Define an external stream for the input to the parser if any
-	size_t pathlen = strlen(dataDir);
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], exifname, strlen(exifname)+1);
-
-	infile = fopen(exipath, "rb" );
-	if(!infile)
-		fail("Unable to open file %s", exipath);
+	infile = openFile(dataDir, exifname, "rb");
+	fail_if(!infile, "Unable to open file %s/%s", dataDir, exifname);
 
 	buffer.ioStrm.readWriteToStream = readFileInputStream;
 	buffer.ioStrm.stream = infile;
@@ -530,6 +470,7 @@ START_TEST (test_acceptance_for_A_01_exip1)
 	// VI: Free the memory allocated by the parser object
 	freeAllocList(&parsingData.allocList);
 	destroyParser(&testParser);
+	destroySchema(&schema);
 	fclose(infile);
 	fail_unless (tmp_err_code == EXIP_PARSING_COMPLETE, "Error during parsing of the EXI body %d", tmp_err_code);
 }
@@ -551,7 +492,7 @@ START_TEST (test_acceptance_for_A_01b)
 	String ln;
 	QName qname = {&uri, &ln, NULL};
 	char buf[OUTPUT_BUFFER_SIZE];
-	const char *schemafname = "testStates/acceptance-xsd.exi";
+	const char *schemafname = "testStates/acceptance.xsd.exi";
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	EXITypeClass valueType;
 
@@ -569,7 +510,7 @@ START_TEST (test_acceptance_for_A_01b)
 	// Serialization steps:
 
 	// I.A: First, read in the schema
-	tmp_err_code = parseSchema(schemafname, &schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// I: First initialize the header of the stream
@@ -624,6 +565,7 @@ START_TEST (test_acceptance_for_A_01b)
 
 	// VI: Free the memory allocated by the EXI stream object
 	tmp_err_code = serialize.closeEXIStream(&testStrm);
+	destroySchema(&schema);
 }
 END_TEST
 
@@ -831,7 +773,7 @@ static error_code serializeIOMsg(char* buf, unsigned int buf_size, unsigned int*
 	BinaryBuffer buffer;
 	EXIPDateTime dt;
 	EXIPSchema lkab_schema;
-	const char *schemafname = "SchemaStrict/lkab-devices-xsd.exi";
+	const char *schemafname = "SchemaStrict/lkab-devices.xsd.exi";
 	EXITypeClass valueType;
 
 	buffer.buf = buf;
@@ -841,7 +783,7 @@ static error_code serializeIOMsg(char* buf, unsigned int buf_size, unsigned int*
 	// Serialization steps:
 
 	// I.A: First, read in the schema
-	tmp_err_code = parseSchema(schemafname, &lkab_schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &lkab_schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// I: First initialize the header of the stream
@@ -915,6 +857,7 @@ static error_code serializeIOMsg(char* buf, unsigned int buf_size, unsigned int*
 
 	// VI: Free the memory allocated by the EXI stream object
 	tmp_err_code = serialize.closeEXIStream(&strm);
+	destroySchema(&lkab_schema);
 
 	return EXIP_OK;
 }
@@ -929,7 +872,7 @@ static error_code serializeDevDescMsg(char* buf, unsigned int buf_size, unsigned
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	BinaryBuffer buffer;
 	EXIPSchema lkab_schema;
-	const char *schemafname = "SchemaStrict/lkab-devices-xsd.exi";
+	const char *schemafname = "SchemaStrict/lkab-devices.xsd.exi";
 	EXITypeClass valueType;
 
 	buffer.buf = buf;
@@ -939,7 +882,7 @@ static error_code serializeDevDescMsg(char* buf, unsigned int buf_size, unsigned
 	// Serialization steps:
 
 	// I.A: First, read in the schema
-	tmp_err_code = parseSchema(schemafname, &lkab_schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &lkab_schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// I: First initialize the header of the stream
@@ -1060,6 +1003,7 @@ static error_code serializeDevDescMsg(char* buf, unsigned int buf_size, unsigned
 
 	// VI: Free the memory allocated by the EXI stream object
 	tmp_err_code = serialize.closeEXIStream(&strm);
+	destroySchema(&lkab_schema);
 
 	return EXIP_OK;
 }
@@ -1071,7 +1015,7 @@ static error_code parseIOMsg(char* buf, unsigned int buf_size, BoolValue *val)
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	struct appDataLKAB parsingData;
 	EXIPSchema lkab_schema;
-	const char *schemafname = "SchemaStrict/lkab-devices-xsd.exi";
+	const char *schemafname = "SchemaStrict/lkab-devices.xsd.exi";
 
 	buffer.buf = buf;
 	buffer.bufLen = buf_size;
@@ -1079,7 +1023,7 @@ static error_code parseIOMsg(char* buf, unsigned int buf_size, BoolValue *val)
 	// Parsing steps:
 
 	// I.A: First, read in the schema
-	tmp_err_code = parseSchema(schemafname, &lkab_schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &lkab_schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// I: First, define an external stream for the input to the parser if any
@@ -1126,6 +1070,7 @@ static error_code parseIOMsg(char* buf, unsigned int buf_size, BoolValue *val)
 	// VI: Free the memory allocated by the parser object
 
 	destroyParser(&lkabParser);
+	destroySchema(&lkab_schema);
 
 	val->ts = parsingData.val.ts;
 	val->val = parsingData.val.val;
@@ -1144,7 +1089,7 @@ static error_code parseDevDescMsg(char* buf, unsigned int buf_size, DevDescribti
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	struct appDataLKAB parsingData;
 	EXIPSchema lkab_schema;
-	const char *schemafname = "SchemaStrict/lkab-devices-xsd.exi";
+	const char *schemafname = "SchemaStrict/lkab-devices.xsd.exi";
 
 	buffer.buf = buf;
 	buffer.bufLen = buf_size;
@@ -1153,7 +1098,7 @@ static error_code parseDevDescMsg(char* buf, unsigned int buf_size, DevDescribti
 	// Parsing steps:
 
 	// I.A: First, read in the schema
-	tmp_err_code = parseSchema(schemafname, &lkab_schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &lkab_schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// I: First, define an external stream for the input to the parser if any
@@ -1198,6 +1143,7 @@ static error_code parseDevDescMsg(char* buf, unsigned int buf_size, DevDescribti
 	// VI: Free the memory allocated by the parser object
 
 	destroyParser(&lkabParser);
+	destroySchema(&lkab_schema);
 
 	strcpy(devDesc->id, parsingData.devDesc.id);
 	strcpy(devDesc->location, parsingData.devDesc.location);
@@ -1618,12 +1564,10 @@ START_TEST (test_whitespace_facets)
 	EXIPSchema schema;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
-	initSchema(&schema, INIT_SCHEMA_SCHEMA_ENABLED);
-
-	tmp_err_code = parseSchema("xsWhitespace/whitespace-test.xsd.exi", &schema);
+	tmp_err_code = loadSchema(dataDir, "xsWhitespace/whitespace-test.xsd.exi", &schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
-	// Before fix: parseSchema fails with EXIP_NOT_IMPLEMENTED_YET
+	// Before fix: loading fails with EXIP_NOT_IMPLEMENTED_YET
 	// After fix: should return EXIP_OK and load all whiteSpace facets
 
 	destroySchema(&schema);
@@ -1639,9 +1583,7 @@ START_TEST (test_annotation_handling)
 	EXIPSchema schema;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
-	initSchema(&schema, INIT_SCHEMA_SCHEMA_ENABLED);
-
-	tmp_err_code = parseSchema("xsAnnotation/annotation-test.xsd.exi", &schema);
+	tmp_err_code = loadSchema(dataDir, "xsAnnotation/annotation-test.xsd.exi", &schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// Annotations should be filtered during parsing (treeTableBuild.c)
@@ -1661,9 +1603,7 @@ START_TEST (test_malformed_annotation_handling)
 	EXIPSchema schema;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
-	initSchema(&schema, INIT_SCHEMA_SCHEMA_ENABLED);
-
-	tmp_err_code = parseSchema("xsAnnotation/malformed-annotation-test.xsd.exi", &schema);
+	tmp_err_code = loadSchema(dataDir, "xsAnnotation/malformed-annotation-test.xsd.exi", &schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// Even malformed schemas should not crash
@@ -1684,7 +1624,6 @@ START_TEST (test_whitespace_schemaless_decode)
 	Parser testParser;
 	char buf[INPUT_BUFFER_SIZE];
 	const char *exifname = "xsWhitespace/whitespace-instance.xml.exi";
-	char exipath[MAX_PATH_LEN + sizeof(exifname - 1)];
 	struct appData parsingData;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	BinaryBuffer buffer;
@@ -1694,13 +1633,8 @@ START_TEST (test_whitespace_schemaless_decode)
 	buffer.bufLen = INPUT_BUFFER_SIZE;
 
 	// Open schemaless EXI file
-	size_t pathlen = strlen(dataDir);
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], exifname, strlen(exifname)+1);
-
-	infile = fopen(exipath, "rb");
-	fail_if(!infile, "Unable to open file %s", exipath);
+	infile = openFile(dataDir, exifname, "rb");
+	fail_if(!infile, "Unable to open file %s/%s", dataDir, exifname);
 
 	buffer.ioStrm.readWriteToStream = readFileInputStream;
 	buffer.ioStrm.stream = infile;
@@ -1754,14 +1688,12 @@ START_TEST (test_whitespace_schema_decode)
 	char buf[INPUT_BUFFER_SIZE];
 	const char *schemafname = "xsWhitespace/whitespace-test.xsd.exi";
 	const char *exifname = "xsWhitespace/whitespace-instance-schema.xml.exi";
-	char exipath[MAX_PATH_LEN + sizeof(exifname)];
 	struct appData parsingData;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	BinaryBuffer buffer;
 
 	// Load schema
-	initSchema(&schema, INIT_SCHEMA_SCHEMA_ENABLED);
-	tmp_err_code = parseSchema(schemafname, &schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	buffer.buf = buf;
@@ -1769,13 +1701,8 @@ START_TEST (test_whitespace_schema_decode)
 	buffer.bufLen = INPUT_BUFFER_SIZE;
 
 	// Open EXI instance file
-	size_t pathlen = strlen(dataDir);
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], exifname, strlen(exifname)+1);
-
-	infile = fopen(exipath, "rb");
-	fail_if(!infile, "Unable to open file %s", exipath);
+	infile = openFile(dataDir, exifname, "rb");
+	fail_if(!infile, "Unable to open file %s/%s", dataDir, exifname);
 
 	buffer.ioStrm.readWriteToStream = readFileInputStream;
 	buffer.ioStrm.stream = infile;
@@ -1831,23 +1758,16 @@ START_TEST (test_simple_content_empty)
 	char buf[INPUT_BUFFER_SIZE];
 	const char *schemafname = "simpleContentExt/test.xsd.exi";
 	const char *exifname = "simpleContentExt/test.xml.exi";
-	char exipath[MAX_PATH_LEN + sizeof(exifname)];
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	BinaryBuffer buffer;
 
 	// Load schema
-	initSchema(&schema, INIT_SCHEMA_SCHEMA_ENABLED);
-	tmp_err_code = parseSchema(schemafname, &schema);
+	tmp_err_code = loadSchema(dataDir, schemafname, &schema);
 	fail_unless(tmp_err_code == EXIP_OK, "Error loading schema: %d", tmp_err_code);
 
 	// Open EXI instance file
-	size_t pathlen = strlen(dataDir);
-	memcpy(exipath, dataDir, pathlen);
-	exipath[pathlen] = '/';
-	memcpy(&exipath[pathlen+1], exifname, strlen(exifname)+1);
-
-	infile = fopen(exipath, "rb");
-	fail_if(!infile, "Unable to open file %s", exipath);
+	infile = openFile(dataDir, exifname, "rb");
+	fail_if(!infile, "Unable to open file %s/%s", dataDir, exifname);
 
 	buffer.buf = buf;
 	buffer.bufContent = 0;
@@ -1886,10 +1806,8 @@ START_TEST (test_missing_import)
 	EXIPSchema schema;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
-	initSchema(&schema, INIT_SCHEMA_SCHEMA_ENABLED);
-
 	// This should fail with EXIP_INVALID_EXIP_CONFIGURATION because missing.xsd is not provided
-	tmp_err_code = parseSchema("schemaImport/main.xsd.exi", &schema);
+	tmp_err_code = loadSchema(dataDir, "schemaImport/main.xsd.exi", &schema);
 
 	destroySchema(&schema);
 
@@ -1928,11 +1846,6 @@ int main (int argc, char *argv[])
 	if (argc < 2)
 	{
 		printf("ERR: Expected test data directory\n");
-		exit(1);
-	}
-	if (strlen(argv[1]) > MAX_PATH_LEN)
-	{
-		printf("ERR: Test data pathname too long: %u", (unsigned int) strlen(argv[1]));
 		exit(1);
 	}
 	dataDir = argv[1];

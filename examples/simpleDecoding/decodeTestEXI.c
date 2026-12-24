@@ -114,7 +114,7 @@ errorCode decode(EXIPSchema* schemaPtr, unsigned char outFlag, FILE *infile, boo
 
 	// IV: Parse the header of the stream
 
-	TRY(parse.parseHeader(&testParser, outOfBandOpts));
+	TRY_CATCH(parse.parseHeader(&testParser, outOfBandOpts), parse.destroyParser(&testParser));
 
 	// IV.1: Set the schema to be used for parsing.
 	// The schemaID mode and schemaID field can be read at
@@ -122,7 +122,7 @@ errorCode decode(EXIPSchema* schemaPtr, unsigned char outFlag, FILE *infile, boo
 	// parser.strm.header.opts.schemaID respectively
 	// If schemaless mode, use setSchema(&parser, NULL);
 
-	TRY(parse.setSchema(&testParser, schemaPtr));
+	TRY_CATCH(parse.setSchema(&testParser, schemaPtr), parse.destroyParser(&testParser));
 
 	// V: Parse the body of the EXI stream
 
@@ -131,9 +131,11 @@ errorCode decode(EXIPSchema* schemaPtr, unsigned char outFlag, FILE *infile, boo
 		tmp_err_code = parse.parseNext(&testParser);
 	}
 
-	// VI: Free the memory allocated by the parser
+	// VI: Free the memory allocated by the parser, and the elements an error left open
 
 	parse.destroyParser(&testParser);
+	while(parsingData.stack != NULL)
+		destroyElement(pop(&parsingData.stack));
 
 	if(tmp_err_code == EXIP_PARSING_COMPLETE)
 		return EXIP_OK;

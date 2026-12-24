@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Error case: the include location is a URL; schemas are only loaded from local files -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:exip:include-test"
+           elementFormDefault="qualified">
+
+    <xs:include schemaLocation="http://example.com/schemas/remote.xsd"/>
+
+    <xs:element name="root" type="xs:string"/>
+
+</xs:schema>

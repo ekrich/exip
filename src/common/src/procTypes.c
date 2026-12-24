@@ -14,7 +14,6 @@
  */
 
 #include "procTypes.h"
-#include "memManagement.h"
 
 void makeDefaultOpts(EXIOptions* opts)
 {
@@ -42,15 +41,6 @@ void initBinaryBuffer(BinaryBuffer* buf, char* data, const Index bufLen,
 		.bufContent = bufContent,
 		.ioStrm = {.readWriteToStream = readWriteToStream, .stream = stream}
 	};
-}
-
-void freeBinaryBuffer(BinaryBuffer* buf)
-{
-	if (buf != NULL && buf->buf != NULL)
-	{
-		free(buf->buf);
-		buf->buf = NULL;
-	}
 }
 
 errorCode checkOptionValues(EXIOptions* opts)
@@ -125,6 +115,14 @@ void popFromStack(GenericStack** stack, void** item)
 	}
 }
 
+void destroyGenericStack(GenericStack** stack)
+{
+	void* item = NULL;
+
+	while(*stack != NULL)
+		popFromStack(stack, &item);
+}
+
 int compareEnumDefs(const void* enum1, const void* enum2)
 {
 	EnumDefinition* e1 = (EnumDefinition*) enum1;
@@ -136,34 +134,6 @@ int compareEnumDefs(const void* enum1, const void* enum2)
 		return 1;
 
 	return 0;
-}
-
-errorCode pushOnStackPersistent(GenericStack** stack, void* item, AllocList* memList)
-{
-	struct stackNode* node = (struct stackNode*)memManagedAllocate(memList, sizeof(struct stackNode));
-	if(node == NULL)
-		return EXIP_MEMORY_ALLOCATION_ERROR;
-
-	node->item = item;
-	node->nextInStack = *stack;
-	*stack = node;
-	return EXIP_OK;
-}
-
-void popFromStackPersistent(GenericStack** stack, void** item)
-{
-	struct stackNode* node;
-	if((*stack) == NULL)
-	{
-		(*item) = NULL;
-	}
-	else
-	{
-		node = *stack;
-		*stack = (*stack)->nextInStack;
-
-		(*item) = node->item;
-	}
 }
 
 #if EXIP_DEBUG == ON

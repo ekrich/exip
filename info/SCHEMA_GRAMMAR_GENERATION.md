@@ -63,7 +63,7 @@ EXIP includes a grammar generator tool called `exipg` that converts XML schemas 
 - All data structures needed for schema-informed EXI processing
 
 ### Tool Location
-- Source: [utils/schemaHandling/exipg.c](../utils/schemaHandling/exipg.c)
+- Source: [utils/schemaGen/exipg.c](../utils/schemaGen/exipg.c)
 - Built executable (Linux/macOS): `bin/utils/exipg`
 - Built executable (Windows): `build\vs2022\Debug\exipg.exe` or `build\vs2022\Release\exipg.exe`
 
@@ -77,23 +77,23 @@ exipg [options] -schema=<xsd_in> [grammar_out]
 ### Source Files
 The W3C EXI specification defines a standard schema for EXI options:
 
-1. **XML Schema Definition**: [utils/schemaHandling/EXIOptions.xsd](../utils/schemaHandling/EXIOptions.xsd)
+1. **XML Schema Definition**: [utils/schemaGen/EXIOptions.xsd](../utils/schemaGen/EXIOptions.xsd)
    - Standard W3C XML Schema
    - Defines elements: `<header>`, `<strict>`, `<common>`, `<lesscommon>`, `<uncommon>`, etc.
    - Namespace: `http://www.w3.org/2009/exi`
 
-2. **EXI-Encoded Schema**: [utils/schemaHandling/EXIOptions-xsd.exi](../utils/schemaHandling/EXIOptions-xsd.exi)
+2. **EXI-Encoded Schema**: [utils/schemaGen/EXIOptions.xsd.exi](../utils/schemaGen/EXIOptions.xsd.exi)
    - The `EXIOptions.xsd` file encoded in EXI format (using EXIficient or similar tool)
    - More compact than XML
    - Input format for `exipg` (uses `SCHEMA_FORMAT_XSD_EXI`)
 
 ### Generation Command
 
-From [.launches/exipg EXIOptions.launch:31](../.launches/exipg EXIOptions.launch#L31):
+From [scripts/regen-static-grammars.sh](../scripts/regen-static-grammars.sh):
 
 ```bash
 exipg -static -pfx=ops_ -ops=0001000 \
-  -schema=utils/schemaHandling/EXIOptions-xsd.exi \
+  -schema=utils/schemaGen/EXIOptions.xsd.exi \
   src/contentIO/src/staticEXIOptions.c
 ```
 
@@ -169,7 +169,7 @@ CONST EXIPSchema ops_schema = {
            │ (encode with EXI)
            ↓
 ┌─────────────────────────────┐
-│ EXIOptions-xsd.exi          │ EXI-Encoded Schema
+│ EXIOptions.xsd.exi          │ EXI-Encoded Schema
 └──────────┬──────────────────┘
            │ (process with exipg)
            ↓
@@ -217,7 +217,23 @@ enum SchemaFormat
 ## How It Works Internally
 
 ### 1. Schema Loading
-The `exipg` tool calls [generateSchemaInformedGrammars()](../include/grammarGenerator.h#L64):
+`exipg` loads the schema files with the shared loader in [utils/schemaLoader.h](../utils/schemaLoader.h):
+
+```c
+tmp_err_code = loadSchemaList(schemaFiles, &maskOpt, &schema);
+```
+
+`loadSchemaList()` splits the comma-separated `-schema=` list and calls `loadSchemas()`, which:
+- reads each EXI-encoded schema file and parses it into a TreeTable, following `xs:include`s
+  (the location is read relative to the including file, with `.exi` appended);
+- checks that every `xs:import` names the target namespace of a given file (nothing is loaded
+  from `schemaLocation`);
+- links the TreeTables and builds the grammars with `convertTreeTablesToExipSchema()`.
+
+### 2. Grammar Generation from Buffers (library API)
+An application that already holds the schema files in memory calls the library's
+[generateSchemaInformedGrammars()](../include/grammarGenerator.h) instead. Imports and includes
+are then only matched among the given buffers:
 
 ```c
 errorCode generateSchemaInformedGrammars(
@@ -225,22 +241,7 @@ errorCode generateSchemaInformedGrammars(
     unsigned int bufCount,       // Number of schema files
     SchemaFormat schemaFormat,   // SCHEMA_FORMAT_XSD_EXI
     EXIOptions* opt,            // Processing options
-    EXIPSchema* schema,         // Output schema structure
-    loadSchemaHandler handler   // For imports/includes
-);
-```
-
-### 2. Grammar Generation
-From [exipg.c:340](../utils/schemaHandling/exipg.c#L340):
-
-```c
-tmp_err_code = generateSchemaInformedGrammars(
-    buffer,
-    schemaFilesCount,
-    SCHEMA_FORMAT_XSD_EXI,  // Input format
-    opt,                     // Options mask
-    schema,                  // Output
-    NULL                     // No import handler
+    EXIPSchema* schema          // Output schema structure
 );
 ```
 
@@ -299,13 +300,13 @@ If you need to regenerate the options schema (e.g., after modifying the XSD):
 1. **Encode the XSD in EXI** (if modified):
    ```bash
    # Use an EXI tool to encode EXIOptions.xsd
-   # Output: EXIOptions-xsd.exi
+   # Output: EXIOptions.xsd.exi
    ```
 
 2. **Run exipg**:
    ```bash
    bin/utils/exipg -static -pfx=ops_ -ops=0001000 \
-     -schema=utils/schemaHandling/EXIOptions-xsd.exi \
+     -schema=utils/schemaGen/EXIOptions.xsd.exi \
      src/contentIO/src/staticEXIOptions.c
    ```
 
@@ -326,7 +327,7 @@ If you need to regenerate the options schema (e.g., after modifying the XSD):
 
 ### Built-in vs Runtime Schemas
 - **Built-in** (`ops_schema`): Compiled into binary
-- **Runtime**: Loaded via `generateSchemaInformedGrammars()` at runtime
+- **Runtime**: Loaded at runtime with `loadSchemas()` (utils, from files) or `generateSchemaInformedGrammars()` (library, from buffers)
 - Both use the same grammar structures and encoding
 
 ### The Circular Beauty
@@ -339,8 +340,8 @@ The EXI options schema is:
 6. Which control how EXI processes documents!
 
 ## Related Files
-- [exipg.c](../utils/schemaHandling/exipg.c) - Grammar generator tool
+- [exipg.c](../utils/schemaGen/exipg.c) - Grammar generator tool
 - [grammarGenerator.h](../include/grammarGenerator.h) - API for schema processing
 - [staticEXIOptions.c](../src/contentIO/src/staticEXIOptions.c) - Generated options schema
-- [EXIOptions.xsd](../utils/schemaHandling/EXIOptions.xsd) - Source XML schema
-- [EXIOptions-xsd.exi](../utils/schemaHandling/EXIOptions-xsd.exi) - EXI-encoded schema
+- [EXIOptions.xsd](../utils/schemaGen/EXIOptions.xsd) - Source XML schema
+- [EXIOptions.xsd.exi](../utils/schemaGen/EXIOptions.xsd.exi) - EXI-encoded schema

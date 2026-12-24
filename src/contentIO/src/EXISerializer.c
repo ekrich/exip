@@ -1028,11 +1028,6 @@ errorCode closeEXIStream(EXIStream* strm)
 {
 	errorCode tmp_err_code = EXIP_OK;
 
-	while(strm->gStack != NULL)
-	{
-		popGrammar(&strm->gStack);
-	}
-
 	// Flush the buffer first if there is an output Stream
 	if(strm->buffer.ioStrm.readWriteToStream != NULL)
 	{

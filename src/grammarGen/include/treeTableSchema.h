@@ -383,11 +383,46 @@ struct SubstituteTable
 typedef struct SubstituteTable SubstituteTable;
 
 /**
+ * @brief Initialize a TreeTable object
+ *
+ * Prepares a TreeTable structure for use by initializing its internal data structures.
+ * Must be called before generateTreeTable().
+ * Internal function - called by generateTreeTables(). Not part of public API.
+ *
+ * @param[in, out] treeT a tree table container
+ * @return Error handling code
+ */
+errorCode initTreeTable(TreeTable* treeT);
+
+/**
  * @brief Destroy a TreeTable object (free the memory allocations)
  *
  * @param[in, out] treeT a tree table object
  */
 void destroyTreeTable(TreeTable* treeT);
+
+/**
+ * @brief Builds a TreeTable from a single schema file
+ *
+ * Parses one schema buffer and builds an in-memory TreeTable representation.
+ * Also fills in the pre-populated entries of the EXIPSchema string tables.
+ *
+ * Schema files should be encoded with Preserve.prefixes option and can be encoded either
+ * schema-informed (using GRAMMAR_GEN_SCHEMA) or schemaless.
+ *
+ * Called once per schema file. For schemas with <import>/<include>, this function is called
+ * multiple times (once per file) by generateTreeTables().
+ *
+ * Internal function - not part of public API.
+ *
+ * @param[in] buffer input buffer holding the schema representation
+ * @param[in] schemaFormat SCHEMA_FORMAT_XSD_EXI (only format currently supported), SCHEMA_FORMAT_XSD, or SCHEMA_FORMAT_DTD
+ * @param[in] opt EXI options for decoding the schema buffer (can be NULL)
+ * @param[out] treeT TreeTable to populate (must be initialized via initTreeTable())
+ * @param[in, out] schema set up with initSchema() first; must not be NULL, also for code generation
+ * @return Error handling code
+ */
+errorCode generateTreeTable(BinaryBuffer buffer, SchemaFormat schemaFormat, EXIOptions* opt, TreeTable* treeT, EXIPSchema* schema);
 
 /**
  * @brief Initialize and generate TreeTables from multiple schema buffers
@@ -396,9 +431,9 @@ void destroyTreeTable(TreeTable* treeT);
  * Handles the required two-phase pattern (initialize all, then generate all) internally.
  *
  * -# From the XML schema definitions builds analogous treeTables
- * -# Fills in the pre-populated entries in the string tables of the EXIPSchema object (if schema is not NULL)
+ * -# Fills in the pre-populated entries in the string tables of the EXIPSchema object
  *
- * The pre-populated entries in the string tables are sorted in generateSchemaInformedGrammars()
+ * The pre-populated entries in the string tables are sorted in resolveSchemaReferences()
  * after all the treeTables are generated.
  *
  * @param[in] buffers array of input buffers holding schema representations
@@ -408,25 +443,24 @@ void destroyTreeTable(TreeTable* treeT);
  * for processing the EXI XSD stream although no options are specified in the EXI header. If there are
  * options defined in the EXI header of the XSD stream then this parameter must be NULL.
  * @param[out] treeT pointer to pre-allocated TreeTable array (size must be bufCount)
- * @param[out] schema partly built schema information (only the string tables) used for processing EXI streams.
- * Can be NULL for code generation (saves memory - TreeTable AST only, no runtime string table population).
+ * @param[in, out] schema partly built schema information (only the string tables) used for processing EXI streams.
+ * Must be set up with initSchema() first and must not be NULL: parsing fills the string tables, also for code generation.
  * @return Error handling code
  */
 errorCode generateTreeTables(BinaryBuffer* buffers, unsigned int bufCount, SchemaFormat schemaFormat, EXIOptions* opt, TreeTable* treeT, EXIPSchema* schema);
 
 /**
- * @brief Given a set of TreeTable instances, resolve the &lt;include&gt; or &lt;import&gt; dependencies
+ * @brief Given a set of TreeTable instances, check that the &lt;include&gt; and &lt;import&gt; dependencies are loaded
  *
- * @param[in, out] schema the EXIPSchema object
- * @param[in, out] treeT a pointer to an array of tree table objects (can be RE-ALLOCED!)
- * @param[in, out] count the number of tree table objects
- * @param[in] loadSchemaHandler Call-back handler for loading &lt;include&gt;-ed or &lt;import&gt;-ed schema files; Can be left NULL
- * if no &lt;include&gt; or &lt;import&gt; statements are used in the XML schema.
+ * Nothing is loaded: every &lt;import&gt; namespace must be the target namespace of another TreeTable
+ * and every &lt;include&gt; needs another TreeTable with the same target namespace.
  *
- * @return Error handling code
+ * @param[in] treeT an array of tree table objects
+ * @param[in] count the number of tree table objects
+ *
+ * @return Error handling code; EXIP_INVALID_EXIP_CONFIGURATION if a dependency is missing
  */
-errorCode resolveIncludeImportReferences(EXIPSchema* schema, TreeTable** treeT, unsigned int* count,
-		errorCode (*loadSchemaHandler) (String* namespace, String* schemaLocation, BinaryBuffer** buffers, unsigned int* bufCount, SchemaFormat* schemaFormat, EXIOptions** opt));
+errorCode resolveIncludeImportReferences(TreeTable* treeT, unsigned int count);
 
 /**
  * @brief Links derived types to base types, elements to types and references to global elements
@@ -451,38 +485,31 @@ errorCode resolveIncludeImportReferences(EXIPSchema* schema, TreeTable** treeT, 
 errorCode resolveTypeHierarchy(EXIPSchema* schema, TreeTable* treeT, unsigned int count, SubstituteTable* subsTbl);
 
 /**
- * @brief Given a set of XML schema files, generates optimized and linked TreeTable structures
- * suitable for code generation or grammar conversion.
+ * @brief Links a complete set of TreeTables (the second phase of schema loading)
  *
- * Performs the following steps:
- * -# Parse each schema buffer to TreeTable using generateTreeTable()
- * -# Resolve include/import dependencies with resolveIncludeImportReferences()
- * -# Sort string tables (if schema is non-NULL)
+ * Call once, after every schema file has its TreeTable. Performs the following steps:
+ * -# Check the &lt;include&gt; and &lt;import&gt; dependencies with resolveIncludeImportReferences()
+ * -# Point the nested entries of each TreeTable back at their TreeTable (the array may have moved while it grew)
+ * -# Sort the string tables and update the targetNsId of each TreeTable
  * -# Link type hierarchy with resolveTypeHierarchy()
  *
- * @param[in] buffers an array of input buffers holding the representation of the schema.
- * 			  Each buffer refers to one schema file.
- * @param[in] bufCount the number of buffers in the array
- * @param[in] schemaFormat EXI, XSD, DTD or any other schema representation supported
- * @param[in] opt options used for EXI schemaFormat - otherwise NULL. If options are set then they will be used
- * for processing the EXI XSD stream although no options are specified in the EXI header. If there are
- * options defined in the EXI header of the XSD stream then this parameter must be NULL.
- * @param[out] treeT pointer to an array of linked TreeTable structures (allocated by this function)
- * @param[out] treeTCount the number of TreeTable structures in the array (may differ from bufCount due to includes/imports)
- * @param[out] subsTbl substitution group table mapping heads to their substitutes (must be initialized before calling)
- * @param[in, out] schema EXIPSchema for string table population during parse (can be NULL for code generation use case)
- * @param[in] loadSchemaHandler Call-back handler for loading &lt;include&gt;-ed or &lt;import&gt;-ed schema files; Can be left NULL
- * if no &lt;include&gt; or &lt;import&gt; statements are used in the XML schema.
+ * @param[in, out] schema the EXIPSchema object whose string tables were filled while the TreeTables were built
+ * @param[in, out] treeT an array of tree table objects
+ * @param[in] count the number of tree table objects
+ * @param[out] subsTbl substitution group table mapping heads to their substitutes; created here,
+ * free it with destroyLinkedTreeTables()
  * @return Error handling code
- *
- * @note In the case of &lt;include&gt; - both the host- and included-schema must have identical target namespace.
- * That is, the current implementation does not support the case of using &lt;include&gt; from XML Schema
- * that has non empty target namespace and the referenced/included XML schema have an empty target
- * namespace, although this is allowed by the XML Schema spec.
  */
-errorCode generateOptimizedTreeTable(const BinaryBuffer* buffers, const unsigned int bufCount, const SchemaFormat schemaFormat, const EXIOptions* opt,
-		TreeTable** treeT, unsigned int* treeTCount, SubstituteTable* subsTbl, EXIPSchema* schema,
-		errorCode (*loadSchemaHandler) (String* namespace, String* schemaLocation, BinaryBuffer** buffers, unsigned int* bufCount, SchemaFormat* schemaFormat, EXIOptions** opt));
+errorCode resolveSchemaReferences(EXIPSchema* schema, TreeTable* treeT, unsigned int count, SubstituteTable* subsTbl);
+
+/**
+ * @brief Frees an array of linked TreeTables and the substitution group table
+ *
+ * @param[in, out] treeT the array of TreeTables; the array itself is freed too
+ * @param[in] count the number of TreeTables in the array
+ * @param[in, out] subsTbl the substitution group table
+ */
+void destroyLinkedTreeTables(TreeTable* treeT, unsigned int count, SubstituteTable* subsTbl);
 
 /**
  * @brief Given types resolved TreeTable objects that are created from a XML schema files,

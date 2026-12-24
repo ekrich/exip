@@ -17,7 +17,6 @@
 #include "grammarGenerator.h"
 #include "schemaLoader.h"
 #include "treeTableSchema.h"
-#include "dynamicArray.h"
 #include "errorHandle.h"
 #include "emitNames.h"
 #include "bindModel.h"
@@ -164,7 +163,8 @@ static const char* guardName(Emit* e, const char* path)
     return cUpper(e, &name);
 }
 
-static errorCode emitBindings(FILE* out, const char* source, const TreeTable* tt, unsigned int count)
+static errorCode emitBindings(FILE* out, const char* source, const EXIPSchema* schema, const TreeTable* tt,
+                              unsigned int count)
 {
     errorCode tmp_err_code = EXIP_OK;
     BindModel model;
@@ -192,7 +192,7 @@ static errorCode emitBindings(FILE* out, const char* source, const TreeTable* tt
     emitBlank(&e);
     emitLine(&e, "#include \"procTypes.h\"");
     emitBlank(&e);
-    emitNamespaceConsts(&e, tt, count);
+    emitNamespaceConsts(&e, &schema->uriTable);
     TRY(emitNameConsts(&e, tt, count));
     emitLine(&e, "#endif /* EXIPB_NAMES */");
     emitBlank(&e);
@@ -210,7 +210,7 @@ static void printUsage(FILE* f)
     fprintf(f,
         "exipb - EXI Binding Generator\n"
         "\n"
-        "Usage: exipb [--help] [schema.xsd.exi ...]\n"
+        "Usage: exipb [--help] schema.xsd.exi [schema.xsd.exi ...]\n"
         "\n"
         "Generates C bindings from an EXI-encoded XSD schema (encoded with\n"
         "preserve prefixes). Generated code is written to stdout; progress,\n"
@@ -219,9 +219,8 @@ static void printUsage(FILE* f)
         "Options:\n"
         "  -h, --help   Print this help message and exit\n"
         "\n"
-        "Several schema files may be given (e.g. a schema and the files it imports).\n"
-        "If none is given, the three examples/simpleEncoding/exipe-test-*xsd.exi\n"
-        "schemas are used (run from the repository root).\n"
+        "Give the main schema first, then every schema it imports; the files it\n"
+        "includes are loaded automatically.\n"
         "\n"
         "Example:\n"
         "  exipb schema.xsd.exi > schema.h\n");
@@ -233,29 +232,18 @@ int main(int argc, char *argv[])
         printUsage(stdout);
         return EXIT_SUCCESS;
     }
+    if (argc < 2) {
+        printUsage(stderr);
+        return EXIT_FAILURE;
+    }
 
     fprintf(stderr, "Starting exipb ...\n");
 
     FILE* out = stdout;  /* generated code; diagnostics go to stderr */
 
-    // Schema files from the command line, or a default example schema
-    static const char* defaultSchemas[] = {
-        "examples/simpleEncoding/exipe-test-xsd.exi",
-        "examples/simpleEncoding/exipe-test-nested-xsd.exi",
-        "examples/simpleEncoding/exipe-test-types-xsd.exi"
-    };
-    const char** schemaFiles = defaultSchemas;
-    unsigned int fileCount = (unsigned int)(sizeof(defaultSchemas) / sizeof(defaultSchemas[0]));
-    if (argc > 1) {
-        schemaFiles = (const char**)&argv[1];
-        fileCount = (unsigned int)(argc - 1);
-    }
+    const char** schemaFiles = (const char**)&argv[1];
+    unsigned int fileCount = (unsigned int)(argc - 1);
 
-    BinaryBuffer* buffers = (BinaryBuffer*)malloc(fileCount * sizeof(BinaryBuffer));
-    if (buffers == NULL) {
-        fprintf(stderr, "Out of memory\n");
-        return EXIT_FAILURE;
-    }
     TreeTable* treeT = NULL;
     unsigned int treeTCount = 0;
     SubstituteTable subsTbl = {0};
@@ -267,35 +255,17 @@ int main(int argc, char *argv[])
     makeDefaultOpts(&opts);
     SET_PRESERVED(opts.preserve, PRESERVE_PREFIXES);
 
-    for (unsigned int i = 0; i < fileCount; i++) {
-        fprintf(stderr, "Loading schema: %s\n", schemaFiles[i]);
-    }
-
-    // Load schema files into buffers
-    err = loadSchemaFiles(schemaFiles, fileCount, buffers);
+    // Load each schema file into a TreeTable, then link them
+    err = loadLinkedTreeTables(schemaFiles, fileCount, &opts, &treeT, &treeTCount, &subsTbl, &schema);
     if (err != EXIP_OK) {
-        fprintf(stderr, "Error loading schema files: %d\n", err);
-        free(buffers);
-        exit(EXIT_FAILURE);
-    }
-
-    fprintf(stderr, "Generating optimized TreeTable...\n");
-
-    // Generate optimized TreeTable
-    err = generateOptimizedTreeTable(buffers, fileCount, SCHEMA_FORMAT_XSD_EXI, &opts,
-                                      &treeT, &treeTCount, &subsTbl, &schema, NULL);
-
-    if (err != EXIP_OK) {
-        fprintf(stderr, "Error generating TreeTable: %d\n", err);
-        freeBinaryBuffers(buffers, fileCount);
-        free(buffers);
+        fprintf(stderr, "Error loading schemas: %d\n", err);
         exit(EXIT_FAILURE);
     }
 
     fprintf(stderr, "Generated %u TreeTable(s), %zu namespaces\n", treeTCount, (size_t)schema.uriTable.count);
 
     int status = EXIT_SUCCESS;
-    err = emitBindings(out, schemaFiles[0], treeT, treeTCount);
+    err = emitBindings(out, schemaFiles[0], &schema, treeT, treeTCount);
     if (err != EXIP_OK) {
         fprintf(stderr, "Error generating bindings: %d\n", err);
         status = EXIT_FAILURE;
@@ -318,19 +288,8 @@ int main(int argc, char *argv[])
 #endif
 
     // Cleanup
-    for (unsigned int i = 0; i < treeTCount; i++) {
-        destroyTreeTable(&treeT[i]);
-    }
-    EXIP_MFREE(treeT);
-
-    for (unsigned int i = 0; i < subsTbl.count; i++) {
-        destroyDynArray(&subsTbl.head[i].dynArray);
-    }
-    destroyDynArray(&subsTbl.dynArray);
-
+    destroyLinkedTreeTables(treeT, treeTCount, &subsTbl);
     destroySchema(&schema);
-    freeBinaryBuffers(buffers, fileCount);
-    free(buffers);
 
     if (status == EXIT_SUCCESS) {
         fprintf(stderr, "Done.\n");

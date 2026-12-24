@@ -228,6 +228,18 @@ switch(parser.strm.header.opts.schemaIDMode) {
 - Unit tests for utility functions go in semantically appropriate files (e.g., string functions → `check_stringTables.c`)
 - Integration tests for encode/decode go in `check_exip.c` or `check_strict_grammar.c`
 
+**Running Tests and Leak Checks:**
+- Build and run all C tests from `build/gcc`: `make check`. Each test program takes the test data
+  directory as its argument, e.g. from the repository root: `bin/tests/test_exip tests/test-set`
+- Leak-check one test program on macOS: `leaks --atExit -- bin/tests/test_exip tests/test-set`;
+  on Linux: `valgrind -q --leak-check=full bin/tests/test_exip tests/test-set`
+- The tests of a program run in one process, so the report covers the whole program. To narrow it
+  down, the Check framework runs one suite or one test case (a named group of tests, e.g.
+  `Schema-mode`) when `CK_RUN_SUITE` or `CK_RUN_CASE` is set:
+  `CK_RUN_CASE=Schema-mode leaks --atExit -- bin/tests/test_exip tests/test-set`.
+  A single test function cannot be selected by name
+- The examples and malformed-input cases: `scripts/run-memory-checks.sh`
+
 ## Documentation Requirements
 
 When adding features, update:
@@ -285,9 +297,8 @@ When adding features, update:
 - [src/grammarGen/README.md](src/grammarGen/README.md) - Regenerating staticXmlSchema.c
 
 ### Scripts
-- [scripts/run-examples](scripts/run-examples) - Run functional examples
-- [scripts/run-valgrind-tests](scripts/run-valgrind-tests) - Memory leak testing
-- [scripts/run-valgrind-examples](scripts/run-valgrind-examples) - Profile examples
+- [scripts/run-examples.sh](scripts/run-examples.sh) - Run functional examples
+- [scripts/run-memory-checks.sh](scripts/run-memory-checks.sh) - Memory leak and error checks (leaks on macOS, valgrind on Linux)
 
 ### Examples
 - [examples/simpleDecoding/exipd.c](examples/simpleDecoding/exipd.c) - Decoder (arbitrary input)

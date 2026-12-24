@@ -104,8 +104,8 @@ typedef struct {
 
 /* Namespaces */
 static const String NS_EMPTY_STR = {NULL, 0};
-static const String NS_SCHEMA_TEST_STR = {"http://www.ltu.se/EISLAB/schema-test", 36};
 static const String NS_NESTED_XSD_STR = {"http://www.ltu.se/EISLAB/nested-xsd", 35};
+static const String NS_SCHEMA_TEST_STR = {"http://www.ltu.se/EISLAB/schema-test", 36};
 static const String NS_TYPES_STR = {"http://www.ltu.se/EISLAB/types", 30};
 
 /* Element names */
