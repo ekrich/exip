@@ -193,9 +193,11 @@ dynlib: clean all $(LIB_BIN_DIR)/libexip.$(DYNAMIC_LIB_EXT)
 
 # TARGET: Execute the unit tests
 check: all $(TESTS_BIN_DIR) $(CHECK_BINS)
+		failed=0; \
 		for i in $(CHECK_BINS); do \
-                   $$i $(TESTS_DATA_DIR); \
-             done
+                   $$i $(TESTS_DATA_DIR) || failed=1; \
+             done; \
+		exit $$failed
 
 # TARGET: Builds the example applications
 examples: all $(EXAMPLES_BIN_DIR) $(EXAMPLE_BINS) test_sets_copy_examples test_sets_copy_src

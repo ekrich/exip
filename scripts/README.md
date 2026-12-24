@@ -76,3 +76,12 @@ scripts/run-memory-checks.sh
 
 Each case prints one line (`leaks`: e.g. `Process 123: 0 leaks for 0 total leaked bytes.`,
 valgrind: `no memory errors`). A leak or memory error prints the report and the script exits with 1.
+
+## create-user-doc.sh and install-tectonic.sh
+
+`create-user-doc.sh` builds the user guide PDF from `docs/user/exip.tex` with
+[Tectonic](https://tectonic-typesetting.github.io) and moves it to `docs/www/exip-user-guide.pdf`.
+`install-tectonic.sh` installs Tectonic into `/usr/local/bin` on Linux x86_64; CI uses it.
+
+CI builds the guide on pull requests that change it (`.github/workflows/user-guide.yml`) and builds
+and publishes it on main (`.github/workflows/ci.yml`).

@@ -1,0 +1,21 @@
+name: User-Guide
+
+# Builds the user guide on pull requests that change it. On main, ci.yml builds and publishes it.
+on:
+  pull_request:
+    paths:
+      - 'docs/user/**'
+      - 'scripts/create-user-doc.sh'
+      - 'scripts/install-tectonic.sh'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build the user guide
+        run: |
+          scripts/install-tectonic.sh
+          scripts/create-user-doc.sh
