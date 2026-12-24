@@ -15,8 +15,8 @@ scripts/run-examples.bat
 
 **Schema Files:**
 - `exipd-test.xsd` - Source XML Schema document **xml** (1182 bytes)
-- `exipd-test-xsd.exi` - Schema encoded in **schema-less exi** (354 bytes)
-- `exipd-test-schema-xsd.exi` - Schema encoded in **schema-informed exi** using XML Schema grammar (217 bytes, **39% smaller**)
+- `exipd-test.xsd.exi` - Schema encoded in **schema-less exi** (354 bytes)
+- `exipd-test.si.xsd.exi` - Schema encoded in **schema-informed exi** using XML Schema grammar (217 bytes, **39% smaller**)
 
 **Data Files:**
 - `exipd-test.exi` - Test data encoded without schema
@@ -30,7 +30,7 @@ scripts/run-examples.bat
 - `exipe-test.xsd` - Main test schema
 - `exipe-test-types.xsd` - Type definitions (imported by exipe-test.xsd)
 - `exipe-test-nested.xsd` - Nested schema (imported by exipe-test.xsd)
-- `exipe-test-xsd.exi`, `exipe-test-types-xsd.exi`, `exipe-test-nested-xsd.exi` - EXI-encoded schemas
+- `exipe-test.xsd.exi`, `exipe-test-types.xsd.exi`, `exipe-test-nested.xsd.exi` - EXI-encoded schemas
 
 **Important:** The `exipe` example encodes a **fixed, hardcoded XML document** defined in its C source code (`exipe.c`). **It cannot encode arbitrary XML input.** The hardcoded document conforms to the `exipe-test.xsd` schema described above.
 
@@ -44,12 +44,12 @@ These files are used by `exipd` for decoding tests and sizing comparisons.
 
 ## Schema-Informed vs Schema-Less Encoding
 
-### Creating exipd-test-xsd.exi (Schema-Less Mode)
+### Creating exipd-test.xsd.exi (Schema-Less Mode)
 
 1. Start with: `exipd-test.xsd`
 2. Encode in **schema-less mode** with Preserve.prefixes
 3. No schema grammar needed - uses built-in EXI rules
-4. Results in: `exipd-test-xsd.exi`
+4. Results in: `exipd-test.xsd.exi`
 
 **Characteristics:**
 - No schema required during encoding
@@ -57,13 +57,13 @@ These files are used by `exipd` for decoding tests and sizing comparisons.
 - Larger file size but more flexible
 - Can be decoded without providing a schema
 
-### Creating exipd-test-schema-xsd.exi (Schema Mode)
+### Creating exipd-test.si.xsd.exi (Schema Mode)
 
 1. Start with: `exipd-test.xsd`
 2. Since exipd-test.xsd is an XML Schema document, it follows the W3C XML Schema specification
 3. Provide the XML Schema grammar to the encoder: `XMLSchema.xsd` + `xml.xsd` (both encoded as .exi files)
 4. The encoder uses that grammar to compress the file
-5. Results in: `exipd-test-schema-xsd.exi`
+5. Results in: `exipd-test.si.xsd.exi`
 
 **Characteristics:**
 - Requires schema grammar during encoding

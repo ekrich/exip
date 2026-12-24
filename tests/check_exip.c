@@ -1230,7 +1230,7 @@ START_TEST (test_substitution_groups)
 	FILE *infile;
 	Parser testParser;
 	char buf[INPUT_BUFFER_SIZE];
-	char* schemafname[2] = {"exip/subsGroups/root-xsd.exi","exip/subsGroups/sub-xsd.exi"};
+	char* schemafname[2] = {"exip/subsGroups/root.xsd.exi","exip/subsGroups/sub.xsd.exi"};
 	char *exifname = "exip/subsGroups/root.exi";
 	char exipath[FILENAME_MAX];
 	BinaryBuffer schemaBuf[2] = {0};
@@ -1307,7 +1307,7 @@ START_TEST (test_non_blocking_streaming)
 	int strmSize = 0;
 	BinaryBuffer buffer;
 	Parser testParser;
-	const char* schemafname = "exip/NonBlockingStreaming-xsd.exi";
+	const char* schemafname = "exip/NonBlockingStreaming.xsd.exi";
 	EXIPSchema schema;
 	char tmpBuf[40];
 	unsigned int flushMarker;
@@ -1382,7 +1382,7 @@ START_TEST (test_non_blocking_streaming_bytealigned)
 	int strmSize = 0;
 	BinaryBuffer buffer;
 	Parser testParser;
-	const char* schemafname = "exip/NonBlockingStreaming-xsd.exi";
+	const char* schemafname = "exip/NonBlockingStreaming.xsd.exi";
 	EXIPSchema schema;
 	char tmpBuf[40];
 	unsigned int flushMarker;
@@ -2513,7 +2513,7 @@ START_TEST (test_various_senml)
 {
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	char buf[OUTPUT_BUFFER_SIZE];
-	const char* schemafname = "exip/SenML-xsd.exi";
+	const char* schemafname = "exip/SenML.xsd.exi";
 	EXIPSchema schema;
 	size_t exiSize = 0;
 	senml_elem eArr[E_ELEM_COUNT];

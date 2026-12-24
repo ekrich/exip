@@ -16,7 +16,7 @@ The grammar includes:
 
 ```bash
 exipg -static=10:0:1:5 -pfx=xmlscm_ \
-  -schema=src/grammarGen/xmlSchema/XMLSchema-xsd.exi,src/grammarGen/xmlSchema/xml-xsd.exi \
+  -schema=src/grammarGen/xmlSchema/XMLSchema.xsd.exi,src/grammarGen/xmlSchema/xml.xsd.exi \
   src/grammarGen/xmlSchema/staticXmlSchema.c
 ```
 

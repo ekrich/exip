@@ -82,7 +82,7 @@ The W3C EXI specification defines a standard schema for EXI options:
    - Defines elements: `<header>`, `<strict>`, `<common>`, `<lesscommon>`, `<uncommon>`, etc.
    - Namespace: `http://www.w3.org/2009/exi`
 
-2. **EXI-Encoded Schema**: [utils/schemaGen/EXIOptions-xsd.exi](../utils/schemaGen/EXIOptions-xsd.exi)
+2. **EXI-Encoded Schema**: [utils/schemaGen/EXIOptions.xsd.exi](../utils/schemaGen/EXIOptions.xsd.exi)
    - The `EXIOptions.xsd` file encoded in EXI format (using EXIficient or similar tool)
    - More compact than XML
    - Input format for `exipg` (uses `SCHEMA_FORMAT_XSD_EXI`)
@@ -93,7 +93,7 @@ From [scripts/regen-static-grammars.sh](../scripts/regen-static-grammars.sh):
 
 ```bash
 exipg -static -pfx=ops_ -ops=0001000 \
-  -schema=utils/schemaGen/EXIOptions-xsd.exi \
+  -schema=utils/schemaGen/EXIOptions.xsd.exi \
   src/contentIO/src/staticEXIOptions.c
 ```
 
@@ -169,7 +169,7 @@ CONST EXIPSchema ops_schema = {
            │ (encode with EXI)
            ↓
 ┌─────────────────────────────┐
-│ EXIOptions-xsd.exi          │ EXI-Encoded Schema
+│ EXIOptions.xsd.exi          │ EXI-Encoded Schema
 └──────────┬──────────────────┘
            │ (process with exipg)
            ↓
@@ -300,13 +300,13 @@ If you need to regenerate the options schema (e.g., after modifying the XSD):
 1. **Encode the XSD in EXI** (if modified):
    ```bash
    # Use an EXI tool to encode EXIOptions.xsd
-   # Output: EXIOptions-xsd.exi
+   # Output: EXIOptions.xsd.exi
    ```
 
 2. **Run exipg**:
    ```bash
    bin/utils/exipg -static -pfx=ops_ -ops=0001000 \
-     -schema=utils/schemaGen/EXIOptions-xsd.exi \
+     -schema=utils/schemaGen/EXIOptions.xsd.exi \
      src/contentIO/src/staticEXIOptions.c
    ```
 
@@ -344,4 +344,4 @@ The EXI options schema is:
 - [grammarGenerator.h](../include/grammarGenerator.h) - API for schema processing
 - [staticEXIOptions.c](../src/contentIO/src/staticEXIOptions.c) - Generated options schema
 - [EXIOptions.xsd](../utils/schemaGen/EXIOptions.xsd) - Source XML schema
-- [EXIOptions-xsd.exi](../utils/schemaGen/EXIOptions-xsd.exi) - EXI-encoded schema
+- [EXIOptions.xsd.exi](../utils/schemaGen/EXIOptions.xsd.exi) - EXI-encoded schema

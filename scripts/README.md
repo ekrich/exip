@@ -43,7 +43,7 @@ AUTO-GENERATED timestamp line.
 To read the grammars of a schema in text form, run exipg with `-text`, e.g.
 
 ```sh
-bin/utils/exipg -text -schema=examples/simpleEncoding/exipe-test-xsd.exi,examples/simpleEncoding/exipe-test-types-xsd.exi,examples/simpleEncoding/exipe-test-nested-xsd.exi
+bin/utils/exipg -text -schema=examples/simpleEncoding/exipe-test.xsd.exi,examples/simpleEncoding/exipe-test-types.xsd.exi,examples/simpleEncoding/exipe-test-nested.xsd.exi
 ```
 
 ## test-exipb.sh

@@ -30,7 +30,7 @@ echo
 
 echo "[1] exipg text output for EXIOptions schema"
 cd ${UTILS_DIR}
-./exipg -text -ops=0001000 -schema=EXIOptions-xsd.exi
+./exipg -text -ops=0001000 -schema=EXIOptions.xsd.exi
 cd ${EXAMPLES_DIR}
 
 echo
@@ -38,7 +38,7 @@ echo "exipe (encode)"
 echo
 
 echo "[2] exipe schema-informed example"
-./exipe -schema=exipe-test-xsd.exi,exipe-test-types-xsd.exi,exipe-test-nested-xsd.exi exipe-test-schema.exi
+./exipe -schema=exipe-test.xsd.exi,exipe-test-types.xsd.exi,exipe-test-nested.xsd.exi exipe-test-schema.exi
 
 echo "[3] exipe schemaless example"
 ./exipe exipe-test.exi
@@ -48,25 +48,25 @@ echo "exipd (decode)"
 echo
 
 echo "[4] exipd schema example (XML output)"
-./exipd -xml -schema=exipd-test-xsd.exi exipd-test.exi
+./exipd -xml -schema=exipd-test.xsd.exi exipd-test.exi
 
 echo "[5] exipd schema example (EXI output)"
-./exipd -exi -schema=exipd-test-xsd.exi exipd-test.exi
+./exipd -exi -schema=exipd-test.xsd.exi exipd-test.exi
 
 echo "[6] exipd schema example (XML output)"
-./exipd -xml -schema=exipd-test-schema-xsd.exi exipd-test-schema.exi
+./exipd -xml -schema=exipd-test.si.xsd.exi exipd-test-schema.exi
 
 echo "[7] exipd schema example (EXI output)"
-./exipd -exi -schema=exipd-test-schema-xsd.exi exipd-test-schema.exi
+./exipd -exi -schema=exipd-test.si.xsd.exi exipd-test-schema.exi
 
 echo "[8] exipd XML Schema document"
-./exipd -xml -schema=XMLSchema-xsd.exi,xml-xsd.exi XMLSchema-schema-xsd.exi
+./exipd -xml -schema=XMLSchema.xsd.exi,xml.xsd.exi XMLSchema.si.xsd.exi
 
 echo "[9] exipd schemaless example"
 ./exipd -xml exipd-test.exi
 
 echo "[10] exipd with exipe-test (schema-informed roundtrip)"
-./exipd -xml -schema=exipe-test-xsd.exi,exipe-test-nested-xsd.exi,exipe-test-types-xsd.exi exipe-test-schema.exi
+./exipd -xml -schema=exipe-test.xsd.exi,exipe-test-nested.xsd.exi,exipe-test-types.xsd.exi exipe-test-schema.exi
 
 echo "[11] exipd with exipe-test (schemaless roundtrip)"
 ./exipd -xml exipe-test.exi

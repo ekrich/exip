@@ -277,7 +277,7 @@ static void printUsage(FILE* f)
     fprintf(f, "                            Use this argument only for specifying out-of-band options. That is if no options are specified in the header of the <xsd_in>\n");
     fprintf(f, "                            EXI encoded schema files but some options are used during encoding.\n");
     fprintf(f, "                            This argument is useful for generating the \"EXI Options\" grammar where STRICT is set and the rest are default options. \n");
-    fprintf(f, "                            In this way the bootstrapping of the code is easier. The mask to use for EXIOptions-xsd.exi is -ops=0001000 \n");
+    fprintf(f, "                            In this way the bootstrapping of the code is easier. The mask to use for EXIOptions.xsd.exi is -ops=0001000 \n");
     fprintf(f, "           -schema      :   The source schema definitions - every imported schema file must be included in <xsd_in>\n");
     fprintf(f, "           xsd_in       :   Comma-separated list of schema documents encoded in EXI with Preserve.prefixes. The first schema is the main one and\n");
     fprintf(f, "                            the rest are schemas that are referenced from the main one through the <xs:import> statement.\n");

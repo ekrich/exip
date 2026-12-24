@@ -24,7 +24,7 @@
 
 /* Location for external test data */
 static char *dataDir;
-#define EMPTY_TYPE_SCHEMA  "EmptyTypes/emptyTypeSchema-xsd.exi"
+#define EMPTY_TYPE_SCHEMA  "EmptyTypes/emptyTypeSchema.xsd.exi"
 #define EMPTY_TYPE_DEFAULT "EmptyTypes/emptyTypeTest-def.exi"
 #define EMPTY_TYPE_STRICT  "EmptyTypes/emptyTypeTest-strict.exi"
 

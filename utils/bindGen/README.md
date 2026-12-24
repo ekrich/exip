@@ -26,7 +26,7 @@ exipb [--help] schema.xsd.exi [schema.xsd.exi ...] > schema.h
   one is reported with the namespace and the schema that imports it.
 - Generated code goes to stdout. Progress and warnings go to stderr.
 - The output is an include-guarded header. The guard is built from the first schema's file name
-  (`exipe-test-xsd.exi` gives `EXIPB_EXIPE_TEST_XSD_H_`).
+  (`exipe-test.xsd.exi` gives `EXIPB_EXIPE_TEST_XSD_H_`).
 - The types in it are plain C and need no EXIP header. The namespace, element and attribute
   name constants (`NS_*_STR`, `ELEM_*_STR`, `ATTR_*_STR`) use the EXIP `String` type, so they
   sit in a section you turn on with `#define EXIPB_NAMES` before including the header. That
@@ -42,8 +42,8 @@ build does not run the generator. To regenerate it after a schema or generator c
 this from the repository root, after `make utils` in `build/gcc`:
 
 ```
-bin/utils/exipb examples/simpleEncoding/exipe-test-xsd.exi examples/simpleEncoding/exipe-test-nested-xsd.exi \
-    examples/simpleEncoding/exipe-test-types-xsd.exi > examples/simpleEncoding/exipe_types.h
+bin/utils/exipb examples/simpleEncoding/exipe-test.xsd.exi examples/simpleEncoding/exipe-test-nested.xsd.exi \
+    examples/simpleEncoding/exipe-test-types.xsd.exi > examples/simpleEncoding/exipe_types.h
 ```
 
 Warnings go to the terminal, and the output file holds only the header. Do not edit the

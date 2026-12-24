@@ -222,7 +222,7 @@ START_TEST (test_acceptance_for_A_01)
 	FILE *infile;
 	Parser testParser;
 	char buf[INPUT_BUFFER_SIZE];
-	const char *schemafname = "testStates/acceptance-xsd.exi";
+	const char *schemafname = "testStates/acceptance.xsd.exi";
 	const char *exifname = "testStates/acceptance_a_01.exi";
 	struct appData parsingData;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
@@ -379,7 +379,7 @@ START_TEST (test_acceptance_for_A_01_exip1)
 	FILE *infile;
 	Parser testParser;
 	char buf[INPUT_BUFFER_SIZE];
-	const char *schemafname = "testStates/acceptance-xsd.exi";
+	const char *schemafname = "testStates/acceptance.xsd.exi";
 	const char *exifname = "testStates/acceptance_a_01a.exi";
 	struct appData parsingData;
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
@@ -492,7 +492,7 @@ START_TEST (test_acceptance_for_A_01b)
 	String ln;
 	QName qname = {&uri, &ln, NULL};
 	char buf[OUTPUT_BUFFER_SIZE];
-	const char *schemafname = "testStates/acceptance-xsd.exi";
+	const char *schemafname = "testStates/acceptance.xsd.exi";
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	EXITypeClass valueType;
 
@@ -773,7 +773,7 @@ static error_code serializeIOMsg(char* buf, unsigned int buf_size, unsigned int*
 	BinaryBuffer buffer;
 	EXIPDateTime dt;
 	EXIPSchema lkab_schema;
-	const char *schemafname = "SchemaStrict/lkab-devices-xsd.exi";
+	const char *schemafname = "SchemaStrict/lkab-devices.xsd.exi";
 	EXITypeClass valueType;
 
 	buffer.buf = buf;
@@ -872,7 +872,7 @@ static error_code serializeDevDescMsg(char* buf, unsigned int buf_size, unsigned
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	BinaryBuffer buffer;
 	EXIPSchema lkab_schema;
-	const char *schemafname = "SchemaStrict/lkab-devices-xsd.exi";
+	const char *schemafname = "SchemaStrict/lkab-devices.xsd.exi";
 	EXITypeClass valueType;
 
 	buffer.buf = buf;
@@ -1015,7 +1015,7 @@ static error_code parseIOMsg(char* buf, unsigned int buf_size, BoolValue *val)
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	struct appDataLKAB parsingData;
 	EXIPSchema lkab_schema;
-	const char *schemafname = "SchemaStrict/lkab-devices-xsd.exi";
+	const char *schemafname = "SchemaStrict/lkab-devices.xsd.exi";
 
 	buffer.buf = buf;
 	buffer.bufLen = buf_size;
@@ -1089,7 +1089,7 @@ static error_code parseDevDescMsg(char* buf, unsigned int buf_size, DevDescribti
 	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 	struct appDataLKAB parsingData;
 	EXIPSchema lkab_schema;
-	const char *schemafname = "SchemaStrict/lkab-devices-xsd.exi";
+	const char *schemafname = "SchemaStrict/lkab-devices.xsd.exi";
 
 	buffer.buf = buf;
 	buffer.bufLen = buf_size;

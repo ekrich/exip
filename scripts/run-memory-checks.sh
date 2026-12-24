@@ -74,13 +74,13 @@ echo "examples"
 echo
 cd "$EXAMPLES"
 echo "[5] exipd schema example"
-check_memory ./exipd -xml -schema=exipd-test-schema-xsd.exi exipd-test-schema.exi
+check_memory ./exipd -xml -schema=exipd-test.si.xsd.exi exipd-test-schema.exi
 echo "[6] exipd schemaless example"
 check_memory ./exipd -xml exipd-test.exi
 echo "[7] exipd with exipe-test (schema)"
-check_memory ./exipd -xml -schema=exipe-test-xsd.exi,exipe-test-nested-xsd.exi,exipe-test-types-xsd.exi exipe-test.exi
+check_memory ./exipd -xml -schema=exipe-test.xsd.exi,exipe-test-nested.xsd.exi,exipe-test-types.xsd.exi exipe-test.exi
 echo "[8] exipe schema example"
-check_memory ./exipe -schema=exipe-test-xsd.exi,exipe-test-types-xsd.exi,exipe-test-nested-xsd.exi "$OUT"
+check_memory ./exipe -schema=exipe-test.xsd.exi,exipe-test-types.xsd.exi,exipe-test-nested.xsd.exi "$OUT"
 
 echo
 if [ "$FAILED" -ne 0 ]; then
