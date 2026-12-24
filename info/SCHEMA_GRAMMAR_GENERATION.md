@@ -217,7 +217,23 @@ enum SchemaFormat
 ## How It Works Internally
 
 ### 1. Schema Loading
-The `exipg` tool calls [generateSchemaInformedGrammars()](../include/grammarGenerator.h#L64):
+`exipg` loads the schema files with the shared loader in [utils/schemaLoader.h](../utils/schemaLoader.h):
+
+```c
+tmp_err_code = loadSchemaList(schemaFiles, &maskOpt, &schema);
+```
+
+`loadSchemaList()` splits the comma-separated `-schema=` list and calls `loadSchemas()`, which:
+- reads each EXI-encoded schema file and parses it into a TreeTable, following `xs:include`s
+  (the location is read relative to the including file, with `.exi` appended);
+- checks that every `xs:import` names the target namespace of a given file (nothing is loaded
+  from `schemaLocation`);
+- links the TreeTables and builds the grammars with `convertTreeTablesToExipSchema()`.
+
+### 2. Grammar Generation from Buffers (library API)
+An application that already holds the schema files in memory calls the library's
+[generateSchemaInformedGrammars()](../include/grammarGenerator.h) instead. Imports and includes
+are then only matched among the given buffers:
 
 ```c
 errorCode generateSchemaInformedGrammars(
@@ -226,19 +242,6 @@ errorCode generateSchemaInformedGrammars(
     SchemaFormat schemaFormat,   // SCHEMA_FORMAT_XSD_EXI
     EXIOptions* opt,            // Processing options
     EXIPSchema* schema          // Output schema structure
-);
-```
-
-### 2. Grammar Generation
-From [exipg.c:340](../utils/schemaHandling/exipg.c#L340):
-
-```c
-tmp_err_code = generateSchemaInformedGrammars(
-    buffer,
-    schemaFilesCount,
-    SCHEMA_FORMAT_XSD_EXI,  // Input format
-    opt,                     // Options mask
-    schema                   // Output
 );
 ```
 
@@ -324,7 +327,7 @@ If you need to regenerate the options schema (e.g., after modifying the XSD):
 
 ### Built-in vs Runtime Schemas
 - **Built-in** (`ops_schema`): Compiled into binary
-- **Runtime**: Loaded via `generateSchemaInformedGrammars()` at runtime
+- **Runtime**: Loaded at runtime with `loadSchemas()` (utils, from files) or `generateSchemaInformedGrammars()` (library, from buffers)
 - Both use the same grammar structures and encoding
 
 ### The Circular Beauty
