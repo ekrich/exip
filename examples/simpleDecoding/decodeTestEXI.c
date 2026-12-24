@@ -131,9 +131,11 @@ errorCode decode(EXIPSchema* schemaPtr, unsigned char outFlag, FILE *infile, boo
 		tmp_err_code = parse.parseNext(&testParser);
 	}
 
-	// VI: Free the memory allocated by the parser
+	// VI: Free the memory allocated by the parser, and the elements an error left open
 
 	parse.destroyParser(&testParser);
+	while(parsingData.stack != NULL)
+		destroyElement(pop(&parsingData.stack));
 
 	if(tmp_err_code == EXIP_PARSING_COMPLETE)
 		return EXIP_OK;
