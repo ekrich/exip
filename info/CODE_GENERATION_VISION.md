@@ -1142,15 +1142,15 @@ The schema gives the binding essential metadata:
 
 ## Code Generation Pipeline (Simple Steps)
 
-1. **Load schemas** - Load EXI-encoded XSD files into `BinaryBuffer[]` using `loadSchemaFiles()`
-2. **Parse and link TreeTable AST** - Call `generateLinkedTreeTables(buffers, ..., &treeT, &treeTCount, &subsTbl, &schema)` - builds and links the AST; the schema's string tables are filled during the same parse
-3. **Walk TreeTable** - Extract type definitions, element names, attribute names, namespaces from linked AST
-4. **Generate C constants** - Emit static const String declarations for all namespaces and element/attribute names (like exipe example)
-5. **Generate C code** - Emit structs, `encode()`/`decode()` functions using reusable type-conversion helpers
+1. **Load, parse and link the schemas** - Call `loadLinkedTreeTables(files, fileCount, &opt, &treeT, &treeTCount, &subsTbl, &schema)` (`utils/schemaLoader.h`) - reads each EXI-encoded XSD file, follows its `xs:include`s, checks that every import's namespace was given, and links the TreeTable AST; the schema's string tables are filled during the same parse
+2. **Walk TreeTable** - Extract type definitions, element names, attribute names, namespaces from linked AST
+3. **Generate C constants** - Emit static const String declarations for all namespaces and element/attribute names (like exipe example)
+4. **Generate C code** - Emit structs, `encode()`/`decode()` functions using reusable type-conversion helpers
+5. **Free** - `destroyLinkedTreeTables(treeT, treeTCount, &subsTbl)` and `destroySchema(&schema)`
 
-**Key:** `generateLinkedTreeTables()` does all TreeTable generation, the include/import check, and type hierarchy linking in one call. Generated code uses EXIP's existing `serialize.*Data()` API with simple type conversions where needed.
+**Key:** `loadLinkedTreeTables()` does all file loading, TreeTable generation, the include/import handling, and type hierarchy linking in one call; exipg uses the same loader. Generated code uses EXIP's existing `serialize.*Data()` API with simple type conversions where needed.
 
-**Schema file names:** EXIficient names its output after the input with `.exi` added, so `myschema.xsd` becomes `myschema.xsd.exi`. Today every schema is given on the command line (`exipb myschema.xsd.exi bar.xsd.exi`). Planned: `exipb` resolves `<import schemaLocation="bar.xsd">` itself through the `loadSchemaHandler` callback by looking for `bar.xsd.exi` next to the first schema (and in `-I` directories), with a `bar-xsd.exi` fallback for the example schemas. Only `myschema.xsd.exi` would then need to be given.
+**Schema file names:** EXIficient names its output after the input with `.exi` added, so `myschema.xsd` becomes `myschema.xsd.exi`. The loader relies on that for includes: `<include schemaLocation="common.xsd"/>` loads `common.xsd.exi` next to the including file. Imports are never loaded from `schemaLocation`: every imported schema is given on the command line (`exipb myschema.xsd.exi bar.xsd.exi`), and they are matched by namespace. See `utils/bindGen/README.md` for the exact rules.
 
 
 ### Ownership and Filling Structs
@@ -1586,9 +1586,7 @@ int main() {
 - **Reuse EXIP's existing TreeTable parser** from `src/grammarGen/`
 - Input: EXI-encoded XSD files (same format as grammar generator)
 - Use existing functions:
-  - `loadSchemaFiles()` - Load EXI-encoded schemas into BinaryBuffer array
-  - `generateTreeTable(buffer, ..., &treeTable, NULL)` - Parse to AST (NULL schema = no string table population)
-  - `resolveTypeHierarchy()` - Links types and references
+  - `loadLinkedTreeTables()` (`utils/schemaLoader.h`) - Loads the schema files, follows includes and links the TreeTable AST (types and references, through `resolveSchemaReferences()`)
   - Walk TreeTable AST to extract type definitions, elements, attributes
 - **Key difference from exipg:** exipg calls `convertTreeTablesToEXIPSchema()` to build runtime grammars; exipb stops after TreeTable and generates C code instead
 - **No XML parser needed** - EXIP already has this!
