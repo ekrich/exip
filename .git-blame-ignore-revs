@@ -1,0 +1,5 @@
+# Commits that git blame skips (GitHub reads this file automatically).
+# Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Normalize line endings to match .gitattributes (#114)
+98df7f16d4305140d3b4c09670a401aa2ca89ead
