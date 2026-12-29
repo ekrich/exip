@@ -14,7 +14,6 @@
  */
 
 #include "streamDecode.h"
-#include <math.h>
 #include "ioUtil.h"
 #include "streamRead.h"
 #include "stringManipulate.h"

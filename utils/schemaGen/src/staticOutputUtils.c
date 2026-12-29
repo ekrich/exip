@@ -12,8 +12,6 @@
  * @author Rumen Kyusakov
  */
 
-#include "hashtable.h"
-#include "sTables.h"
 #include "schemaOutputUtils.h"
 
 /* Values per line in a string definition: keeps the lines under 120 columns */

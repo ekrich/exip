@@ -13,10 +13,6 @@
  */
 
 #include "genUtils.h"
-#include "grammars.h"
-#include "initSchemaInstance.h"
-#include "ioUtil.h"
-#include "memManagement.h"
 #include "stringManipulate.h"
 
 /** This function @returns true is the two grammar rules represent the same state. Otherwise false */

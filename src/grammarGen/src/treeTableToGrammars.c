@@ -16,7 +16,6 @@
 
 #include "genUtils.h"
 #include "grammars.h"
-#include "initSchemaInstance.h"
 #include "memManagement.h"
 #include "stringManipulate.h"
 #include "treeTableSchema.h"

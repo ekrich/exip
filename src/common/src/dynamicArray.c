@@ -14,7 +14,6 @@
  */
 
 #include "dynamicArray.h"
-#include "memManagement.h"
 
 /**
  * Used for fixing portability issue due to padding in DynArray derived structures such as

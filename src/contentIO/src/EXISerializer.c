@@ -19,7 +19,6 @@
 #include "hashtable.h"
 #include "headerEncode.h"
 #include "initSchemaInstance.h"
-#include "ioUtil.h"
 #include "memManagement.h"
 #include "sTables.h"
 #include "streamEncode.h"

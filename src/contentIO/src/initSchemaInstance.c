@@ -14,7 +14,6 @@
  */
 
 #include "initSchemaInstance.h"
-#include "grammars.h"
 #include "sTables.h"
 
 #ifndef DEFAULT_GRAMMAR_TABLE

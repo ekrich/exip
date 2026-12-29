@@ -17,7 +17,6 @@
 #include "dynamicArray.h"
 #include "grammars.h"
 #include "ioUtil.h"
-#include "memManagement.h"
 #include "sTables.h"
 #include "streamEncode.h"
 #include "stringManipulate.h"
