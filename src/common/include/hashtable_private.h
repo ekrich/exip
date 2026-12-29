@@ -19,22 +19,21 @@
 #include "hashtable.h"
 
 /*****************************************************************************/
-struct entry
-{
+struct entry {
     String key;
     Index value;
     uint32_t hash;
-    struct entry *next;
+    struct entry* next;
 };
 
 struct hashtable {
     unsigned int tablelength;
-    struct entry **table;
+    struct entry** table;
     unsigned int entrycount;
     unsigned int loadlimit;
     unsigned int primeindex;
-    uint32_t (*hashfn) (String key);
-    bool (*eqfn) (const String str1, const String str2);
+    uint32_t (*hashfn)(String key);
+    bool (*eqfn)(const String str1, const String str2);
 };
 
 /*****************************************************************************/
@@ -49,7 +48,7 @@ indexFor(unsigned int tablelength, unsigned int hashvalue) {
     return (hashvalue % tablelength);
 };
 */
-#define indexFor(tablelength,hashvalue)		((unsigned int) (hashvalue % (uint32_t) tablelength))
+#define indexFor(tablelength, hashvalue) ((unsigned int)(hashvalue % (uint32_t)tablelength))
 
 /* Only works if tablelength == 2^N */
 /*static inline unsigned int
@@ -62,7 +61,6 @@ indexFor(unsigned int tablelength, unsigned int hashvalue)
 /*****************************************************************************/
 #define freekey(X) EXIP_MFREE(X)
 /*define freekey(X) ; */
-
 
 /*****************************************************************************/
 

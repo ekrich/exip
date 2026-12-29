@@ -15,17 +15,17 @@
 #ifndef SCHEMABUILDUTILS_H_
 #define SCHEMABUILDUTILS_H_
 
-#include "procTypes.h"
 #include "createGrammars.h"
+#include "procTypes.h"
 
 // Maximum number of characters in a variable name buffer
 #define VAR_BUFFER_MAX_LENGTH 200
 
 typedef struct
 {
-	char typeIdStr[20];
-	char uriIdStr[20];
-	char lnIdStr[20];
+    char typeIdStr[20];
+    char uriIdStr[20];
+    char lnIdStr[20];
 } IndexStrings;
 
 /** TEXT OUTPUT DEFINITIONS */
@@ -134,7 +134,6 @@ void staticUriTableOutput(UriTable* uriTbl, char* prefix, Deviations dvis, FILE*
  */
 void staticEnumTableOutput(EXIPSchema* schema, char* prefix, FILE* out);
 
-
 /** DYNAMIC CODE OUTPUT DEFINITIONS */
 
 /**
@@ -152,6 +151,6 @@ void staticEnumTableOutput(EXIPSchema* schema, char* prefix, FILE* out);
  * @return Error handling code
  */
 errorCode dynExipSchemaOutput(EXIPSchema* schema, char* prefix, unsigned char mask_specified,
-		unsigned char mask_strict, unsigned char mask_sc, unsigned char mask_preserve, FILE* out);
+    unsigned char mask_strict, unsigned char mask_sc, unsigned char mask_preserve, FILE* out);
 
 #endif /* SCHEMABUILDUTILS_H_ */

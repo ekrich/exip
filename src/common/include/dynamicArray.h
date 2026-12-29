@@ -13,7 +13,6 @@
  * @author Rumen Kyusakov
  */
 
-
 #ifndef DYNAMICARRAY_H_
 #define DYNAMICARRAY_H_
 

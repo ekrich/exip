@@ -111,106 +111,124 @@ extern "C" {
 #include <stdio.h>
 
 /* Platform specific debugging character output */
-# ifndef DEBUG_CHAR_OUTPUT
-#  define DEBUG_CHAR_OUTPUT(character)	do {putchar (character);} while(0)
-# endif
+#ifndef DEBUG_CHAR_OUTPUT
+#define DEBUG_CHAR_OUTPUT(character) \
+    do {                             \
+        putchar(character);          \
+    } while (0)
+#endif
 
 /* Platform specific debugging formatted output */
-# ifndef DEBUG_OUTPUT
-#  define DEBUG_OUTPUT(msg)	do {printf msg;} while(0)
-# endif
+#ifndef DEBUG_OUTPUT
+#define DEBUG_OUTPUT(msg) \
+    do {                  \
+        printf msg;       \
+    } while (0)
+#endif
 
-# ifndef EXIP_DEBUG_LEVEL
-#  define EXIP_DEBUG_LEVEL INFO
-# endif
+#ifndef EXIP_DEBUG_LEVEL
+#define EXIP_DEBUG_LEVEL INFO
+#endif
 
-# define DEBUG_MSG(level, module, msg) do { if (level >= EXIP_DEBUG_LEVEL && (level == ERROR || module == ON)) { DEBUG_OUTPUT(msg); } } while(0)
+#define DEBUG_MSG(level, module, msg)                                        \
+    do {                                                                     \
+        if (level >= EXIP_DEBUG_LEVEL && (level == ERROR || module == ON)) { \
+            DEBUG_OUTPUT(msg);                                               \
+        }                                                                    \
+    } while (0)
 #else
-#  define DEBUG_MSG(level, module, msg)
+#define DEBUG_MSG(level, module, msg)
 #endif /* EXIP_DEBUG */
 
 // IMPORTANT: remember to keep in sync with "errorCodeStrings[]" in procTypes.c!
 /* Definitions for error constants. */
-enum errorCode
-{
-	 /** No error, everything is OK. */
-	 EXIP_OK                                     = 0,
-	 /** The code for this function
-	  * is not yet implemented. */
-	 EXIP_NOT_IMPLEMENTED_YET                    = 1,
-	 /** Any error that does not fall
-	  * into the other categories */
-	 EXIP_UNEXPECTED_ERROR                       = 2,
-	 /** Hash table error  */
-	 EXIP_HASH_TABLE_ERROR                       = 3,
-	 /** Array out of bound  */
-	 EXIP_OUT_OF_BOUND_BUFFER                    = 4,
-	 /** Try to access null pointer */
-	 EXIP_NULL_POINTER_REF                       = 5,
-	 /** Unsuccessful memory allocation */
-	 EXIP_MEMORY_ALLOCATION_ERROR                = 6,
-	 /** Error in the EXI header */
-	 EXIP_INVALID_EXI_HEADER                     = 7,
-	 /** Processor state is inconsistent
-	  * with the stream events  */
-	 EXIP_INCONSISTENT_PROC_STATE                = 8,
-	 /** Received EXI value type or event
-	  * encoding that is invalid according
-	  * to the specification */
-	 EXIP_INVALID_EXI_INPUT                      = 9,
-	 /** Buffer end reached  */
-	 EXIP_BUFFER_END_REACHED                     =10,
-	 EXIP_PARSING_COMPLETE                       =11,
-     /** The information passed to
-      * the EXIP API is invalid */
-	 EXIP_INVALID_EXIP_CONFIGURATION             =12,
-     /** When encoding XML Schema in EXI the prefixes must be preserved:
-      * When qualified namesNS are used in the values of AT or CH events in an EXI Stream,
-      * the Preserve.prefixes fidelity option SHOULD be turned on to enable the preservation of
-      * the NS prefix declarations used by these values. Note, in particular among other cases,
-      * that this practice applies to the use of xsi:type attributes in EXI streams when Preserve.lexicalValues
-      * fidelity option is set to true. */
-	 EXIP_NO_PREFIXES_PRESERVED_XML_SCHEMA       =13,
-	 EXIP_INVALID_STRING_OPERATION               =14,
-	 /** Mismatch in the header options.
-	  * This error can be due to:
-	  * 1) The "alignment" element MUST NOT appear in an EXI options document when the "compression" element is present;
-	  * 2) The "strict" element MUST NOT appear in an EXI options document when one of "dtd", "prefixes",
-	  * "comments", "pis" or "selfContained" element is present in the same options document. That is only the
-	  * element "lexicalValues", from the fidelity options, is permitted to occur in the presence of "strict" element;
-	  * 3) The "selfContained" element MUST NOT appear in an EXI options document when one of "compression",
-	  * "pre-compression" or "strict" elements are present in the same options document.
-	  * 4) The  datatypeRepresentationMap option does not take effect when the value of the Preserve.lexicalValues
-	  * fidelity option is true (see 6.3 Fidelity Options), or when the EXI stream is a schema-less EXI stream.
-	  * 5) Presence Bit for EXI Options not set and no out-of-band options set
-	  */
-	 EXIP_HEADER_OPTIONS_MISMATCH                =15,
-	 /**
-	  * Send a signal to the EXIP parser from a content handler callback
-	  * for gracefully stopping the EXI stream parsing.
-	  */
-	 EXIP_HANDLER_STOP                           =16
+enum errorCode {
+    /** No error, everything is OK. */
+    EXIP_OK = 0,
+    /** The code for this function
+     * is not yet implemented. */
+    EXIP_NOT_IMPLEMENTED_YET = 1,
+    /** Any error that does not fall
+     * into the other categories */
+    EXIP_UNEXPECTED_ERROR = 2,
+    /** Hash table error  */
+    EXIP_HASH_TABLE_ERROR = 3,
+    /** Array out of bound  */
+    EXIP_OUT_OF_BOUND_BUFFER = 4,
+    /** Try to access null pointer */
+    EXIP_NULL_POINTER_REF = 5,
+    /** Unsuccessful memory allocation */
+    EXIP_MEMORY_ALLOCATION_ERROR = 6,
+    /** Error in the EXI header */
+    EXIP_INVALID_EXI_HEADER = 7,
+    /** Processor state is inconsistent
+     * with the stream events  */
+    EXIP_INCONSISTENT_PROC_STATE = 8,
+    /** Received EXI value type or event
+     * encoding that is invalid according
+     * to the specification */
+    EXIP_INVALID_EXI_INPUT = 9,
+    /** Buffer end reached  */
+    EXIP_BUFFER_END_REACHED = 10,
+    EXIP_PARSING_COMPLETE = 11,
+    /** The information passed to
+     * the EXIP API is invalid */
+    EXIP_INVALID_EXIP_CONFIGURATION = 12,
+    /** When encoding XML Schema in EXI the prefixes must be preserved:
+     * When qualified namesNS are used in the values of AT or CH events in an EXI Stream,
+     * the Preserve.prefixes fidelity option SHOULD be turned on to enable the preservation of
+     * the NS prefix declarations used by these values. Note, in particular among other cases,
+     * that this practice applies to the use of xsi:type attributes in EXI streams when Preserve.lexicalValues
+     * fidelity option is set to true. */
+    EXIP_NO_PREFIXES_PRESERVED_XML_SCHEMA = 13,
+    EXIP_INVALID_STRING_OPERATION = 14,
+    /** Mismatch in the header options.
+     * This error can be due to:
+     * 1) The "alignment" element MUST NOT appear in an EXI options document when the "compression" element is present;
+     * 2) The "strict" element MUST NOT appear in an EXI options document when one of "dtd", "prefixes",
+     * "comments", "pis" or "selfContained" element is present in the same options document. That is only the
+     * element "lexicalValues", from the fidelity options, is permitted to occur in the presence of "strict" element;
+     * 3) The "selfContained" element MUST NOT appear in an EXI options document when one of "compression",
+     * "pre-compression" or "strict" elements are present in the same options document.
+     * 4) The  datatypeRepresentationMap option does not take effect when the value of the Preserve.lexicalValues
+     * fidelity option is true (see 6.3 Fidelity Options), or when the EXI stream is a schema-less EXI stream.
+     * 5) Presence Bit for EXI Options not set and no out-of-band options set
+     */
+    EXIP_HEADER_OPTIONS_MISMATCH = 15,
+    /**
+     * Send a signal to the EXIP parser from a content handler callback
+     * for gracefully stopping the EXI stream parsing.
+     */
+    EXIP_HANDLER_STOP = 16
 };
 
 typedef enum errorCode errorCode;
 
 #if EXIP_DEBUG == ON
-  extern const char* errorCodeStrings[];
-# define GET_ERR_STRING(indx) errorCodeStrings[indx]
+extern const char* errorCodeStrings[];
+#define GET_ERR_STRING(indx) errorCodeStrings[indx]
 #else
-# define GET_ERR_STRING(indx) ""
+#define GET_ERR_STRING(indx) ""
 #endif
 
-# define TRY(func) do { tmp_err_code = func;\
-						if (tmp_err_code != EXIP_OK) { \
-							DEBUG_MSG(ERROR, EXIP_DEBUG, ("\n>Error %s:%d at %s, line %d\n", GET_ERR_STRING(tmp_err_code), tmp_err_code, __FILE__, __LINE__)); \
-							return tmp_err_code; } } while(0)
+#define TRY(func)                                                                                                                              \
+    do {                                                                                                                                       \
+        tmp_err_code = func;                                                                                                                   \
+        if (tmp_err_code != EXIP_OK) {                                                                                                         \
+            DEBUG_MSG(ERROR, EXIP_DEBUG, ("\n>Error %s:%d at %s, line %d\n", GET_ERR_STRING(tmp_err_code), tmp_err_code, __FILE__, __LINE__)); \
+            return tmp_err_code;                                                                                                               \
+        }                                                                                                                                      \
+    } while (0)
 
-# define TRY_CATCH(func, cblock) do { tmp_err_code = func;\
-									  if (tmp_err_code != EXIP_OK) { \
-									  DEBUG_MSG(ERROR, EXIP_DEBUG, ("\n>Error %s:%d at %s, line %d\n", GET_ERR_STRING(tmp_err_code), tmp_err_code, __FILE__, __LINE__)); \
-									  cblock;\
-									  return tmp_err_code; } } while(0)
+#define TRY_CATCH(func, cblock)                                                                                                                \
+    do {                                                                                                                                       \
+        tmp_err_code = func;                                                                                                                   \
+        if (tmp_err_code != EXIP_OK) {                                                                                                         \
+            DEBUG_MSG(ERROR, EXIP_DEBUG, ("\n>Error %s:%d at %s, line %d\n", GET_ERR_STRING(tmp_err_code), tmp_err_code, __FILE__, __LINE__)); \
+            cblock;                                                                                                                            \
+            return tmp_err_code;                                                                                                               \
+        }                                                                                                                                      \
+    } while (0)
 
 #ifdef __cplusplus
 }

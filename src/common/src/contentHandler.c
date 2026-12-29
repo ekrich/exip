@@ -16,24 +16,24 @@
 
 void initContentHandler(ContentHandler* handler)
 {
-	handler->attribute = NULL;
-	handler->binaryData = NULL;
-	handler->booleanData = NULL;
-	handler->dateTimeData = NULL;
-	handler->decimalData = NULL;
-	handler->endDocument = NULL;
-	handler->endElement = NULL;
-	handler->error = NULL;
-	handler->fatalError = NULL;
-	handler->floatData = NULL;
-	handler->intData = NULL;
-	handler->listData = NULL;
-	handler->qnameData = NULL;
-	handler->processingInstruction = NULL;
-	handler->namespaceDeclaration = NULL;
-	handler->selfContained = NULL;
-	handler->startDocument = NULL;
-	handler->startElement = NULL;
-	handler->stringData = NULL;
-	handler->warning = NULL;
+    handler->attribute = NULL;
+    handler->binaryData = NULL;
+    handler->booleanData = NULL;
+    handler->dateTimeData = NULL;
+    handler->decimalData = NULL;
+    handler->endDocument = NULL;
+    handler->endElement = NULL;
+    handler->error = NULL;
+    handler->fatalError = NULL;
+    handler->floatData = NULL;
+    handler->intData = NULL;
+    handler->listData = NULL;
+    handler->qnameData = NULL;
+    handler->processingInstruction = NULL;
+    handler->namespaceDeclaration = NULL;
+    handler->selfContained = NULL;
+    handler->startDocument = NULL;
+    handler->startElement = NULL;
+    handler->stringData = NULL;
+    handler->warning = NULL;
 }

@@ -14,9 +14,9 @@
 #ifndef SCHEMA_LOADER_H_
 #define SCHEMA_LOADER_H_
 
+#include <stdio.h>
 #include "procTypes.h"
 #include "treeTableSchema.h"
-#include <stdio.h>
 
 /**
  * @brief Load a single schema file into a BinaryBuffer
@@ -81,8 +81,8 @@ FILE* openFile(const char* dir, const char* name, const char* mode);
  * Free with destroyLinkedTreeTables(*treeT, *treeTCount, subsTbl) and destroySchema(schema).
  */
 errorCode loadLinkedTreeTables(const char** files, unsigned int fileCount, EXIOptions* opt,
-                               TreeTable** treeT, unsigned int* treeTCount,
-                               SubstituteTable* subsTbl, EXIPSchema* schema);
+    TreeTable** treeT, unsigned int* treeTCount,
+    SubstituteTable* subsTbl, EXIPSchema* schema);
 
 /**
  * @brief Load schema files and build their grammars into schema

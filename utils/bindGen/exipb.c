@@ -14,15 +14,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "bindModel.h"
+#include "emitC.h"
+#include "emitNames.h"
+#include "emitTypes.h"
+#include "errorHandle.h"
 #include "grammarGenerator.h"
 #include "schemaLoader.h"
 #include "treeTableSchema.h"
-#include "errorHandle.h"
-#include "emitNames.h"
-#include "bindModel.h"
-#include "emitTypes.h"
-#include "emitC.h"
-
 
 #if DEBUG_BINDING == ON
 // Simple tree printer for development. Writes to stderr so stdout only has generated code.
@@ -33,7 +32,8 @@ static void printStringErr(const String* s)
 
 static void printTreeEntry(TreeTableEntry* entry, int depth, const char* prefix)
 {
-    if (entry == NULL) return;
+    if (entry == NULL)
+        return;
 
     // Print indentation
     for (int i = 0; i < depth; i++) {
@@ -157,14 +157,15 @@ static const char* guardName(Emit* e, const char* path)
 
     base = (base != NULL) ? base + 1 : path;
     len = strlen(base);
-    if (len > 4 && strcmp(base + len - 4, ".exi") == 0) len -= 4;   /* the .exi of an .xsd.exi file */
+    if (len > 4 && strcmp(base + len - 4, ".exi") == 0)
+        len -= 4; /* the .exi of an .xsd.exi file */
     name.str = (CharType*)base;
     name.length = (Index)len;
     return cUpper(e, &name);
 }
 
 static errorCode emitBindings(FILE* out, const char* source, const EXIPSchema* schema, const TreeTable* tt,
-                              unsigned int count)
+    unsigned int count)
 {
     errorCode tmp_err_code = EXIP_OK;
     BindModel model;
@@ -226,7 +227,7 @@ static void printUsage(FILE* f)
         "  exipb schema.xsd.exi > schema.h\n");
 }
 
-int main(int argc, char *argv[])
+int main(int argc, char* argv[])
 {
     if (argc > 1 && (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0)) {
         printUsage(stdout);
@@ -239,14 +240,14 @@ int main(int argc, char *argv[])
 
     fprintf(stderr, "Starting exipb ...\n");
 
-    FILE* out = stdout;  /* generated code; diagnostics go to stderr */
+    FILE* out = stdout; /* generated code; diagnostics go to stderr */
 
     const char** schemaFiles = (const char**)&argv[1];
     unsigned int fileCount = (unsigned int)(argc - 1);
 
     TreeTable* treeT = NULL;
     unsigned int treeTCount = 0;
-    SubstituteTable subsTbl = {0};
+    SubstituteTable subsTbl = { 0 };
     EXIPSchema schema;
     EXIOptions opts;
     errorCode err = EXIP_UNEXPECTED_ERROR;

@@ -19,18 +19,18 @@
 
 typedef struct
 {
-	unsigned int url;
-	unsigned int ln;
-	unsigned int grammar;
-	unsigned int pfx;
+    unsigned int url;
+    unsigned int ln;
+    unsigned int grammar;
+    unsigned int pfx;
 } Deviations;
 
-errorCode toText(EXIPSchema* schemaPtr, FILE *outfile);
+errorCode toText(EXIPSchema* schemaPtr, FILE* outfile);
 
-errorCode toStaticSrc(EXIPSchema* schemaPtr, char* prefix, FILE *outfile, Deviations dvis);
+errorCode toStaticSrc(EXIPSchema* schemaPtr, char* prefix, FILE* outfile, Deviations dvis);
 
-errorCode toDynSrc(EXIPSchema* schemaPtr, FILE *outfile);
+errorCode toDynSrc(EXIPSchema* schemaPtr, FILE* outfile);
 
-errorCode toEXIP(EXIPSchema* schemaPtr, FILE *outfile);
+errorCode toEXIP(EXIPSchema* schemaPtr, FILE* outfile);
 
 #endif /* CREATEGRAMMARS_H_ */

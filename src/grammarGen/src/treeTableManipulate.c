@@ -13,15 +13,15 @@
  * @author Rumen Kyusakov
  */
 
-#include "treeTableSchema.h"
 #include "memManagement.h"
-#include "stringManipulate.h"
 #include "sTables.h"
+#include "stringManipulate.h"
+#include "treeTableSchema.h"
 
 #define TREE_TABLE_ENTRY_COUNT 200
 
-#define LOOKUP_TYPE       0
-#define LOOKUP_REF        1
+#define LOOKUP_TYPE 0
+#define LOOKUP_REF 1
 #define LOOKUP_SUPER_TYPE 2
 #define LOOKUP_SUBSTITUTION 3
 
@@ -46,94 +46,75 @@ static bool checkForImportWithNs(TreeTable* treeT, String ns);
 
 errorCode resolveIncludeImportReferences(TreeTable* treeT, unsigned int count)
 {
-	// Check that every <include> and <import> refers to a loaded treeTable instance.
-	// Nothing is loaded here: all the schema files must already be in the treeT array.
+    // Check that every <include> and <import> refers to a loaded treeTable instance.
+    // Nothing is loaded here: all the schema files must already be in the treeT array.
 
-	unsigned int i, j;
-	bool treeTfound = false;
-	Index g;
-	unsigned int includeTblIndex[MAX_INCLUDE_COUNT];
-	unsigned int includeCnt, tmpInclCnt;
+    unsigned int i, j;
+    bool treeTfound = false;
+    Index g;
+    unsigned int includeTblIndex[MAX_INCLUDE_COUNT];
+    unsigned int includeCnt, tmpInclCnt;
 
-	for(i = 0; i < count; i++)
-	{
-		includeCnt = 0;
-		for (g = 0; g < treeT[i].count; ++g)
-		{
-			if(treeT[i].tree[g].element == ELEMENT_REDEFINE ||
-				treeT[i].tree[g].element == ELEMENT_ANNOTATION)
-			{
-				continue;
-			}
-			else if(treeT[i].tree[g].element == ELEMENT_INCLUDE)
-			{
-				if(includeCnt >= MAX_INCLUDE_COUNT)
-					return EXIP_OUT_OF_BOUND_BUFFER;
-				includeTblIndex[includeCnt] = g;
-				includeCnt++;
-			}
-			else if(treeT[i].tree[g].element == ELEMENT_IMPORT)
-			{
-				treeTfound = false;
-				for(j = 0; j < count; j++)
-				{
-					if(j != i && stringEqual(treeT[i].tree[g].attributePointers[ATTRIBUTE_NAMESPACE], treeT[j].globalDefs.targetNs))
-					{
-						treeTfound = true;
-						break;
-					}
-				}
+    for (i = 0; i < count; i++) {
+        includeCnt = 0;
+        for (g = 0; g < treeT[i].count; ++g) {
+            if (treeT[i].tree[g].element == ELEMENT_REDEFINE || treeT[i].tree[g].element == ELEMENT_ANNOTATION) {
+                continue;
+            } else if (treeT[i].tree[g].element == ELEMENT_INCLUDE) {
+                if (includeCnt >= MAX_INCLUDE_COUNT)
+                    return EXIP_OUT_OF_BOUND_BUFFER;
+                includeTblIndex[includeCnt] = g;
+                includeCnt++;
+            } else if (treeT[i].tree[g].element == ELEMENT_IMPORT) {
+                treeTfound = false;
+                for (j = 0; j < count; j++) {
+                    if (j != i && stringEqual(treeT[i].tree[g].attributePointers[ATTRIBUTE_NAMESPACE], treeT[j].globalDefs.targetNs)) {
+                        treeTfound = true;
+                        break;
+                    }
+                }
 
-				if(treeTfound == false)
-				{
-					DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("> Cannot resolve <import"));
-					DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, (" namespace=\""));
-					printString(&treeT[i].tree[g].attributePointers[ATTRIBUTE_NAMESPACE]);
-					DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("\" schemaLocation=\""));
-					printString(&treeT[i].tree[g].attributePointers[ATTRIBUTE_SCHEMA_LOCATION]);
-					DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("\">\n"));
-					return EXIP_INVALID_EXIP_CONFIGURATION;
-				}
-			}
-			else
-			{
-				break;
-			}
-		}
+                if (treeTfound == false) {
+                    DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("> Cannot resolve <import"));
+                    DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, (" namespace=\""));
+                    printString(&treeT[i].tree[g].attributePointers[ATTRIBUTE_NAMESPACE]);
+                    DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("\" schemaLocation=\""));
+                    printString(&treeT[i].tree[g].attributePointers[ATTRIBUTE_SCHEMA_LOCATION]);
+                    DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("\">\n"));
+                    return EXIP_INVALID_EXIP_CONFIGURATION;
+                }
+            } else {
+                break;
+            }
+        }
 
-		if(includeCnt > 0)
-		{
-			treeTfound = false;
-			tmpInclCnt = 0;
-			for(j = 0; j < count; j++)
-			{
-				if(j != i && stringEqual(treeT[i].globalDefs.targetNs, treeT[j].globalDefs.targetNs))
-				{
-					tmpInclCnt++;
-					if(tmpInclCnt < includeCnt)
-						continue;
-					else
-					{
-						treeTfound = true;
-						break;
-					}
-				}
-			}
+        if (includeCnt > 0) {
+            treeTfound = false;
+            tmpInclCnt = 0;
+            for (j = 0; j < count; j++) {
+                if (j != i && stringEqual(treeT[i].globalDefs.targetNs, treeT[j].globalDefs.targetNs)) {
+                    tmpInclCnt++;
+                    if (tmpInclCnt < includeCnt)
+                        continue;
+                    else {
+                        treeTfound = true;
+                        break;
+                    }
+                }
+            }
 
-			if(treeTfound == false)
-			{
-				DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("> Cannot resolve <include"));
-				DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, (" schemaLocation=\""));
-				printString(&treeT[i].tree[includeTblIndex[tmpInclCnt]].attributePointers[ATTRIBUTE_SCHEMA_LOCATION]);
-				DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("\">\n"));
-				return EXIP_INVALID_EXIP_CONFIGURATION;
-			}
-		}
-	}
+            if (treeTfound == false) {
+                DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("> Cannot resolve <include"));
+                DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, (" schemaLocation=\""));
+                printString(&treeT[i].tree[includeTblIndex[tmpInclCnt]].attributePointers[ATTRIBUTE_SCHEMA_LOCATION]);
+                DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("\">\n"));
+                return EXIP_INVALID_EXIP_CONFIGURATION;
+            }
+        }
+    }
 
-	return EXIP_OK;
+    return EXIP_OK;
 }
-
 
 /**
  * Resolve all the TreeTable entries linked to a global TreeTable entry
@@ -150,479 +131,409 @@ static errorCode resolveEntry(EXIPSchema* schema, TreeTable* treeT, unsigned int
 
 errorCode initTreeTable(TreeTable* treeT)
 {
-	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+    errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
-	TRY(initAllocList(&treeT->memList));
+    TRY(initAllocList(&treeT->memList));
 
-	TRY(createDynArray(&treeT->dynArray, sizeof(TreeTableEntry), TREE_TABLE_ENTRY_COUNT));
-	TRY(createDynArray(&treeT->globalDefs.pfxNsTable.dynArray, sizeof(PfxNsEntry), 10));
+    TRY(createDynArray(&treeT->dynArray, sizeof(TreeTableEntry), TREE_TABLE_ENTRY_COUNT));
+    TRY(createDynArray(&treeT->globalDefs.pfxNsTable.dynArray, sizeof(PfxNsEntry), 10));
 
-	treeT->globalDefs.attrFormDefault = UNQUALIFIED;
-	treeT->globalDefs.elemFormDefault = UNQUALIFIED;
-	treeT->count = 0;
-	treeT->globalDefs.targetNsId = 0;
+    treeT->globalDefs.attrFormDefault = UNQUALIFIED;
+    treeT->globalDefs.elemFormDefault = UNQUALIFIED;
+    treeT->count = 0;
+    treeT->globalDefs.targetNsId = 0;
 
 #if HASH_TABLE_USE
-	// TODO: conditionally create the table, only if the schema is big.
-	// How to determine when the schema is big?
-	treeT->typeTbl = create_hashtable(INITIAL_HASH_TABLE_SIZE, djbHash, stringEqual);
-	if(treeT->typeTbl == NULL)
-		return EXIP_HASH_TABLE_ERROR;
+    // TODO: conditionally create the table, only if the schema is big.
+    // How to determine when the schema is big?
+    treeT->typeTbl = create_hashtable(INITIAL_HASH_TABLE_SIZE, djbHash, stringEqual);
+    if (treeT->typeTbl == NULL)
+        return EXIP_HASH_TABLE_ERROR;
 
-	treeT->elemTbl = create_hashtable(INITIAL_HASH_TABLE_SIZE, djbHash, stringEqual);
-	if(treeT->elemTbl == NULL)
-		return EXIP_HASH_TABLE_ERROR;
+    treeT->elemTbl = create_hashtable(INITIAL_HASH_TABLE_SIZE, djbHash, stringEqual);
+    if (treeT->elemTbl == NULL)
+        return EXIP_HASH_TABLE_ERROR;
 
-	treeT->attrTbl = create_hashtable(INITIAL_HASH_TABLE_SIZE, djbHash, stringEqual);
-	if(treeT->attrTbl == NULL)
-		return EXIP_HASH_TABLE_ERROR;
+    treeT->attrTbl = create_hashtable(INITIAL_HASH_TABLE_SIZE, djbHash, stringEqual);
+    if (treeT->attrTbl == NULL)
+        return EXIP_HASH_TABLE_ERROR;
 
-	treeT->groupTbl = create_hashtable(INITIAL_HASH_TABLE_SIZE, djbHash, stringEqual);
-	if(treeT->groupTbl == NULL)
-		return EXIP_HASH_TABLE_ERROR;
+    treeT->groupTbl = create_hashtable(INITIAL_HASH_TABLE_SIZE, djbHash, stringEqual);
+    if (treeT->groupTbl == NULL)
+        return EXIP_HASH_TABLE_ERROR;
 
-	treeT->attrGroupTbl = create_hashtable(INITIAL_HASH_TABLE_SIZE, djbHash, stringEqual);
-	if(treeT->attrGroupTbl == NULL)
-		return EXIP_HASH_TABLE_ERROR;
+    treeT->attrGroupTbl = create_hashtable(INITIAL_HASH_TABLE_SIZE, djbHash, stringEqual);
+    if (treeT->attrGroupTbl == NULL)
+        return EXIP_HASH_TABLE_ERROR;
 #endif
 
-	return EXIP_OK;
+    return EXIP_OK;
 }
 
 void destroyTreeTable(TreeTable* treeT)
 {
-	destroyDynArray(&treeT->dynArray);
-	destroyDynArray(&treeT->globalDefs.pfxNsTable.dynArray);
+    destroyDynArray(&treeT->dynArray);
+    destroyDynArray(&treeT->globalDefs.pfxNsTable.dynArray);
 
 #if HASH_TABLE_USE
-	if(treeT->typeTbl != NULL)
-		hashtable_destroy(treeT->typeTbl);
+    if (treeT->typeTbl != NULL)
+        hashtable_destroy(treeT->typeTbl);
 
-	if(treeT->elemTbl != NULL)
-		hashtable_destroy(treeT->elemTbl);
+    if (treeT->elemTbl != NULL)
+        hashtable_destroy(treeT->elemTbl);
 
-	if(treeT->attrTbl != NULL)
-		hashtable_destroy(treeT->attrTbl);
+    if (treeT->attrTbl != NULL)
+        hashtable_destroy(treeT->attrTbl);
 
-	if(treeT->groupTbl != NULL)
-		hashtable_destroy(treeT->groupTbl);
+    if (treeT->groupTbl != NULL)
+        hashtable_destroy(treeT->groupTbl);
 
-	if(treeT->attrGroupTbl != NULL)
-		hashtable_destroy(treeT->attrGroupTbl);
+    if (treeT->attrGroupTbl != NULL)
+        hashtable_destroy(treeT->attrGroupTbl);
 #endif
-	freeAllocList(&treeT->memList);
+    freeAllocList(&treeT->memList);
 }
 
 errorCode resolveTypeHierarchy(EXIPSchema* schema, TreeTable* treeT, unsigned int count, SubstituteTable* subsTbl)
 {
-	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
-	Index j;
-	unsigned int i;
+    errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+    Index j;
+    unsigned int i;
 
-	/* For every tree table (XSD file) */
-	for(i = 0; i < count; i++)
-	{
-		/* For every three table global entry */
-		for(j = 0; j < treeT[i].count; j++)
-		{
-			/* If element and substitution group defined -> add the substitute to the head in SubstituteTable.
-			 * This check is here as the substitution group elements are only global elements by definition */
-			if(treeT[i].tree[j].element == ELEMENT_ELEMENT && !isStringEmpty(&treeT[i].tree[j].attributePointers[ATTRIBUTE_SUBSTITUTION_GROUP]))
-			{
-			#if DEBUG_GRAMMAR_GEN == ON && EXIP_DEBUG_LEVEL == INFO
-				DEBUG_MSG(INFO, DEBUG_GRAMMAR_GEN, ("\n>Substitution group "));
-				printString(&treeT[i].tree[j].attributePointers[ATTRIBUTE_SUBSTITUTION_GROUP]);
-				DEBUG_MSG(INFO, DEBUG_GRAMMAR_GEN, ("  added: "));
-				printString(&treeT[i].tree[j].attributePointers[ATTRIBUTE_NAME]);
-			#endif
+    /* For every tree table (XSD file) */
+    for (i = 0; i < count; i++) {
+        /* For every three table global entry */
+        for (j = 0; j < treeT[i].count; j++) {
+            /* If element and substitution group defined -> add the substitute to the head in SubstituteTable.
+             * This check is here as the substitution group elements are only global elements by definition */
+            if (treeT[i].tree[j].element == ELEMENT_ELEMENT && !isStringEmpty(&treeT[i].tree[j].attributePointers[ATTRIBUTE_SUBSTITUTION_GROUP])) {
+#if DEBUG_GRAMMAR_GEN == ON && EXIP_DEBUG_LEVEL == INFO
+                DEBUG_MSG(INFO, DEBUG_GRAMMAR_GEN, ("\n>Substitution group "));
+                printString(&treeT[i].tree[j].attributePointers[ATTRIBUTE_SUBSTITUTION_GROUP]);
+                DEBUG_MSG(INFO, DEBUG_GRAMMAR_GEN, ("  added: "));
+                printString(&treeT[i].tree[j].attributePointers[ATTRIBUTE_NAME]);
+#endif
 
-				TRY(lookupGlobalDefinition(schema, treeT, count, i, &treeT[i].tree[j].attributePointers[ATTRIBUTE_SUBSTITUTION_GROUP], LOOKUP_SUBSTITUTION, &treeT[i].tree[j], subsTbl));
-			}
+                TRY(lookupGlobalDefinition(schema, treeT, count, i, &treeT[i].tree[j].attributePointers[ATTRIBUTE_SUBSTITUTION_GROUP], LOOKUP_SUBSTITUTION, &treeT[i].tree[j], subsTbl));
+            }
 
-			TRY(resolveEntry(schema, treeT, count, i, &treeT[i].tree[j]));
-		}
-	}
-	return EXIP_OK;
+            TRY(resolveEntry(schema, treeT, count, i, &treeT[i].tree[j]));
+        }
+    }
+    return EXIP_OK;
 }
 
 static errorCode resolveEntry(EXIPSchema* schema, TreeTable* treeT, unsigned int count, unsigned int currTreeT, TreeTableEntry* entry)
 {
-	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+    errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
-	/* Recursively resolve entries through children first */
-	if(entry->child.entry != NULL)
-	{
-		TRY(resolveEntry(schema, treeT, count, currTreeT, entry->child.entry));
-	}
+    /* Recursively resolve entries through children first */
+    if (entry->child.entry != NULL) {
+        TRY(resolveEntry(schema, treeT, count, currTreeT, entry->child.entry));
+    }
 
-	/* Then through groups (linked by next pointer) */
-	if(entry->next != NULL)
-	{
-		TRY(resolveEntry(schema, treeT, count, currTreeT, entry->next));
-	}
+    /* Then through groups (linked by next pointer) */
+    if (entry->next != NULL) {
+        TRY(resolveEntry(schema, treeT, count, currTreeT, entry->next));
+    }
 
-	/* If elements, attributes, groups or attributeGroups -> link type to global types or
-	 * link ref to global definitions. */
-	if((entry->element == ELEMENT_ELEMENT) ||
-		(entry->element == ELEMENT_ATTRIBUTE) ||
-		(entry->element == ELEMENT_GROUP) ||
-		(entry->element == ELEMENT_ATTRIBUTE_GROUP))
-	{
-		if(!isStringEmpty(&entry->attributePointers[ATTRIBUTE_TYPE]))
-		{
-			if(entry->child.entry != NULL) // TODO: add debug info
-				return EXIP_UNEXPECTED_ERROR;
+    /* If elements, attributes, groups or attributeGroups -> link type to global types or
+     * link ref to global definitions. */
+    if ((entry->element == ELEMENT_ELEMENT) || (entry->element == ELEMENT_ATTRIBUTE) || (entry->element == ELEMENT_GROUP) || (entry->element == ELEMENT_ATTRIBUTE_GROUP)) {
+        if (!isStringEmpty(&entry->attributePointers[ATTRIBUTE_TYPE])) {
+            if (entry->child.entry != NULL) // TODO: add debug info
+                return EXIP_UNEXPECTED_ERROR;
 
-			TRY(lookupGlobalDefinition(schema, treeT, count, currTreeT, &entry->attributePointers[ATTRIBUTE_TYPE], LOOKUP_TYPE, entry, NULL));
-		}
-		else if(!isStringEmpty(&entry->attributePointers[ATTRIBUTE_REF]))
-		{
-			if(entry->child.entry != NULL) // TODO: add debug info
-				return EXIP_UNEXPECTED_ERROR;
+            TRY(lookupGlobalDefinition(schema, treeT, count, currTreeT, &entry->attributePointers[ATTRIBUTE_TYPE], LOOKUP_TYPE, entry, NULL));
+        } else if (!isStringEmpty(&entry->attributePointers[ATTRIBUTE_REF])) {
+            if (entry->child.entry != NULL) // TODO: add debug info
+                return EXIP_UNEXPECTED_ERROR;
 
-			TRY(lookupGlobalDefinition(schema, treeT, count, currTreeT, &entry->attributePointers[ATTRIBUTE_REF], LOOKUP_REF, entry, NULL));
-		}
-	}
-	/* If there are extensions or restrictions, link their base type to the supertype pointer */
-	else if(entry->element == ELEMENT_EXTENSION || entry->element == ELEMENT_RESTRICTION)
-	{
-		if(!isStringEmpty(&entry->attributePointers[ATTRIBUTE_BASE]))
-		{
-			if(entry->supertype.entry != NULL) // TODO: add debug info
-				return EXIP_UNEXPECTED_ERROR;
+            TRY(lookupGlobalDefinition(schema, treeT, count, currTreeT, &entry->attributePointers[ATTRIBUTE_REF], LOOKUP_REF, entry, NULL));
+        }
+    }
+    /* If there are extensions or restrictions, link their base type to the supertype pointer */
+    else if (entry->element == ELEMENT_EXTENSION || entry->element == ELEMENT_RESTRICTION) {
+        if (!isStringEmpty(&entry->attributePointers[ATTRIBUTE_BASE])) {
+            if (entry->supertype.entry != NULL) // TODO: add debug info
+                return EXIP_UNEXPECTED_ERROR;
 
-			TRY(lookupGlobalDefinition(schema, treeT, count, currTreeT, &entry->attributePointers[ATTRIBUTE_BASE], LOOKUP_SUPER_TYPE, entry, NULL));
-		}
-	}
-	/* If there is a list, link its itemType to the supertype pointer */
-	else if(entry->element == ELEMENT_LIST)
-	{
-		if(!isStringEmpty(&entry->attributePointers[ATTRIBUTE_ITEM_TYPE]))
-		{
-			if(entry->supertype.entry != NULL) // TODO: add debug info
-				return EXIP_UNEXPECTED_ERROR;
+            TRY(lookupGlobalDefinition(schema, treeT, count, currTreeT, &entry->attributePointers[ATTRIBUTE_BASE], LOOKUP_SUPER_TYPE, entry, NULL));
+        }
+    }
+    /* If there is a list, link its itemType to the supertype pointer */
+    else if (entry->element == ELEMENT_LIST) {
+        if (!isStringEmpty(&entry->attributePointers[ATTRIBUTE_ITEM_TYPE])) {
+            if (entry->supertype.entry != NULL) // TODO: add debug info
+                return EXIP_UNEXPECTED_ERROR;
 
-			TRY(lookupGlobalDefinition(schema, treeT, count, currTreeT, &entry->attributePointers[ATTRIBUTE_ITEM_TYPE], LOOKUP_SUPER_TYPE, entry, NULL));
-		}
-	}
+            TRY(lookupGlobalDefinition(schema, treeT, count, currTreeT, &entry->attributePointers[ATTRIBUTE_ITEM_TYPE], LOOKUP_SUPER_TYPE, entry, NULL));
+        }
+    }
 
-	return EXIP_OK;
+    return EXIP_OK;
 }
 
 static errorCode lookupGlobalDefinition(EXIPSchema* schema, TreeTable* treeT, unsigned int count, unsigned int currTreeT, String* eName, unsigned char elType, TreeTableEntry* entry, SubstituteTable* subsTbl)
 {
-	Index i;
-	Index globalIndex = INDEX_MAX;
-	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
-	QNameID typeQnameID;
-	unsigned int j;
+    Index i;
+    Index globalIndex = INDEX_MAX;
+    errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+    QNameID typeQnameID;
+    unsigned int j;
 
-	TRY(getTypeQName(schema, &treeT[currTreeT], *eName, &typeQnameID));
+    TRY(getTypeQName(schema, &treeT[currTreeT], *eName, &typeQnameID));
 
-	for(i = 0; i < count; i++)
-	{
-		if(treeT[i].globalDefs.targetNsId == typeQnameID.uriId)
-		{
+    for (i = 0; i < count; i++) {
+        if (treeT[i].globalDefs.targetNsId == typeQnameID.uriId) {
 #if HASH_TABLE_USE
-			/* Use the hash table to do a fast lookup of the tree table index matching the global name */
-			if(treeT[i].typeTbl != NULL && treeT[i].elemTbl != NULL && treeT[i].attrTbl != NULL &&
-					treeT[i].groupTbl != NULL && treeT[i].attrGroupTbl != NULL)
-			{
-				if(elType == LOOKUP_TYPE || elType == LOOKUP_SUPER_TYPE)
-					globalIndex = hashtable_search(treeT[i].typeTbl, GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
-				else if(entry->element == ELEMENT_ELEMENT) // LOOKUP_REF ELEMENT
-					globalIndex = hashtable_search(treeT[i].elemTbl, GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
-				else if(entry->element == ELEMENT_ATTRIBUTE) // LOOKUP_REF ATTRIBUTE
-					globalIndex = hashtable_search(treeT[i].attrTbl, GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
-				else if(entry->element == ELEMENT_GROUP) // LOOKUP_REF GROUP
-					globalIndex = hashtable_search(treeT[i].groupTbl, GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
-				else if(entry->element == ELEMENT_ATTRIBUTE_GROUP) // LOOKUP_REF ATTRIBUTE_GROUP
-					globalIndex = hashtable_search(treeT[i].attrGroupTbl, GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
+            /* Use the hash table to do a fast lookup of the tree table index matching the global name */
+            if (treeT[i].typeTbl != NULL && treeT[i].elemTbl != NULL && treeT[i].attrTbl != NULL && treeT[i].groupTbl != NULL && treeT[i].attrGroupTbl != NULL) {
+                if (elType == LOOKUP_TYPE || elType == LOOKUP_SUPER_TYPE)
+                    globalIndex = hashtable_search(treeT[i].typeTbl, GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
+                else if (entry->element == ELEMENT_ELEMENT) // LOOKUP_REF ELEMENT
+                    globalIndex = hashtable_search(treeT[i].elemTbl, GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
+                else if (entry->element == ELEMENT_ATTRIBUTE) // LOOKUP_REF ATTRIBUTE
+                    globalIndex = hashtable_search(treeT[i].attrTbl, GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
+                else if (entry->element == ELEMENT_GROUP) // LOOKUP_REF GROUP
+                    globalIndex = hashtable_search(treeT[i].groupTbl, GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
+                else if (entry->element == ELEMENT_ATTRIBUTE_GROUP) // LOOKUP_REF ATTRIBUTE_GROUP
+                    globalIndex = hashtable_search(treeT[i].attrGroupTbl, GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
 
-			}
-			else
+            } else
 #endif
-			{
-				/* Do a linear search through the tree table entry until we find it */
-				for(j = 0; j < treeT[i].count; j++)
-				{
-					if(stringEqual(treeT[i].tree[j].attributePointers[ATTRIBUTE_NAME], GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr))
-					{
-						/* If search for global type and the found entry is indeed a simple or complex type */
-						if((elType == LOOKUP_TYPE || elType == LOOKUP_SUPER_TYPE) && (treeT[i].tree[j].element == ELEMENT_SIMPLE_TYPE || treeT[i].tree[j].element == ELEMENT_COMPLEX_TYPE))
-						{
-							globalIndex = j;
-							break;
-						}
-						/* Or if search for REF to element/attr/group/groupAttr or substitutionHead => the entry type must be the same as the one we found*/
-						else if((elType == LOOKUP_REF || elType == LOOKUP_SUBSTITUTION) || (treeT[i].tree[j].element == entry->element))
-						{
-							globalIndex = j;
-							break;
-						}
-					}
-				}
-			}
-			if(globalIndex != INDEX_MAX)
-				break;
-		}
-	}
+            {
+                /* Do a linear search through the tree table entry until we find it */
+                for (j = 0; j < treeT[i].count; j++) {
+                    if (stringEqual(treeT[i].tree[j].attributePointers[ATTRIBUTE_NAME], GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr)) {
+                        /* If search for global type and the found entry is indeed a simple or complex type */
+                        if ((elType == LOOKUP_TYPE || elType == LOOKUP_SUPER_TYPE) && (treeT[i].tree[j].element == ELEMENT_SIMPLE_TYPE || treeT[i].tree[j].element == ELEMENT_COMPLEX_TYPE)) {
+                            globalIndex = j;
+                            break;
+                        }
+                        /* Or if search for REF to element/attr/group/groupAttr or substitutionHead => the entry type must be the same as the one we found*/
+                        else if ((elType == LOOKUP_REF || elType == LOOKUP_SUBSTITUTION) || (treeT[i].tree[j].element == entry->element)) {
+                            globalIndex = j;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (globalIndex != INDEX_MAX)
+                break;
+        }
+    }
 
-	/** There is no TreeTable with the requested target namespace */
-	if(i == count)
-	{
-		if(typeQnameID.uriId == 0 || typeQnameID.uriId > 3)
-		{
-			// The requested target namespace is not a built-in type namespace
-			return EXIP_UNEXPECTED_ERROR;
-		}
-	}
+    /** There is no TreeTable with the requested target namespace */
+    if (i == count) {
+        if (typeQnameID.uriId == 0 || typeQnameID.uriId > 3) {
+            // The requested target namespace is not a built-in type namespace
+            return EXIP_UNEXPECTED_ERROR;
+        }
+    }
 
-	if(globalIndex == INDEX_MAX)
-	{
-		// For types search: The type must be build-in or the schema is buggy - do nothing here; it will be checked later
-		if(elType == LOOKUP_REF || elType == LOOKUP_SUBSTITUTION)
-			return EXIP_UNEXPECTED_ERROR; // TODO: add debug info
-	}
-	else
-	{
-		if(elType == LOOKUP_SUPER_TYPE)
-		{
-			entry->supertype.treeT = &treeT[i];
-			entry->supertype.entry = &treeT[i].tree[globalIndex];
-		}
-		else if (elType == LOOKUP_SUBSTITUTION)
-		{
-			Index s;
-			bool isHeadFound = false;
-			QualifiedTreeTableEntry qEntry;
+    if (globalIndex == INDEX_MAX) {
+        // For types search: The type must be build-in or the schema is buggy - do nothing here; it will be checked later
+        if (elType == LOOKUP_REF || elType == LOOKUP_SUBSTITUTION)
+            return EXIP_UNEXPECTED_ERROR; // TODO: add debug info
+    } else {
+        if (elType == LOOKUP_SUPER_TYPE) {
+            entry->supertype.treeT = &treeT[i];
+            entry->supertype.entry = &treeT[i].tree[globalIndex];
+        } else if (elType == LOOKUP_SUBSTITUTION) {
+            Index s;
+            bool isHeadFound = false;
+            QualifiedTreeTableEntry qEntry;
 
-			assert(subsTbl != NULL);
+            assert(subsTbl != NULL);
 
-			/* I> check if the head already exists in subsTbl*/
-			for(s = 0; s < subsTbl->count; s++)
-			{
-				if(subsTbl->head[s].headId.uriId == typeQnameID.uriId && subsTbl->head[s].headId.lnId == typeQnameID.lnId)
-				{
-					isHeadFound = true;
-					break;
-				}
-			}
+            /* I> check if the head already exists in subsTbl*/
+            for (s = 0; s < subsTbl->count; s++) {
+                if (subsTbl->head[s].headId.uriId == typeQnameID.uriId && subsTbl->head[s].headId.lnId == typeQnameID.lnId) {
+                    isHeadFound = true;
+                    break;
+                }
+            }
 
-			/* II> if no such head exists create one */
-			if(!isHeadFound)
-			{
-				SubtGroupHead newHead;
-				newHead.headId = typeQnameID;
-				TRY(createDynArray(&newHead.dynArray, sizeof(QualifiedTreeTableEntry), 5));
+            /* II> if no such head exists create one */
+            if (!isHeadFound) {
+                SubtGroupHead newHead;
+                newHead.headId = typeQnameID;
+                TRY(createDynArray(&newHead.dynArray, sizeof(QualifiedTreeTableEntry), 5));
 
-				TRY(addDynEntry(&subsTbl->dynArray, (void*) &newHead, &s));
-			}
+                TRY(addDynEntry(&subsTbl->dynArray, (void*)&newHead, &s));
+            }
 
-			/* III> add the substitute to the head */
-			qEntry.treeT = &treeT[currTreeT];
-			qEntry.entry = entry;
-			TRY(addDynEntry(&subsTbl->head[s].dynArray, (void*) &qEntry, &s));
-		}
-		else
-		{
-			entry->child.treeT = &treeT[i];
-			entry->child.entry = &treeT[i].tree[globalIndex];
-		}
-	}
+            /* III> add the substitute to the head */
+            qEntry.treeT = &treeT[currTreeT];
+            qEntry.entry = entry;
+            TRY(addDynEntry(&subsTbl->head[s].dynArray, (void*)&qEntry, &s));
+        } else {
+            entry->child.treeT = &treeT[i];
+            entry->child.entry = &treeT[i].tree[globalIndex];
+        }
+    }
 
-	return EXIP_OK;
+    return EXIP_OK;
 }
 
 errorCode getTypeQName(EXIPSchema* schema, TreeTable* treeT, const String typeLiteral, QNameID* qNameID)
 {
-	Index indx;
-	String lnStr;
-	String uriStr;
-	Index i;
-	bool pfxFound = false;
+    Index indx;
+    String lnStr;
+    String uriStr;
+    Index i;
+    bool pfxFound = false;
 
-	/*
-	 * The type literal string passed in will be in the form of either:
-	 *     <prefix>:<type name>
-	 * or
-	 *     <type name>
-	 * See if there is a prefix to separate out
-	 */
-	indx = getIndexOfChar(&typeLiteral, ':');
+    /*
+     * The type literal string passed in will be in the form of either:
+     *     <prefix>:<type name>
+     * or
+     *     <type name>
+     * See if there is a prefix to separate out
+     */
+    indx = getIndexOfChar(&typeLiteral, ':');
 
-	if(indx != INDEX_MAX)
-	{
-		/* There is a prefix defined. Search the table for a namespace URI which matches the prefix */
-		/* 'Borrow' the uriStr for search use */
-		uriStr.length = indx;
-		uriStr.str = typeLiteral.str;
+    if (indx != INDEX_MAX) {
+        /* There is a prefix defined. Search the table for a namespace URI which matches the prefix */
+        /* 'Borrow' the uriStr for search use */
+        uriStr.length = indx;
+        uriStr.str = typeLiteral.str;
 
-		for(i = 0; i < treeT->globalDefs.pfxNsTable.count; i++)
-		{
-			if(stringEqual(uriStr, treeT->globalDefs.pfxNsTable.pfxNs[i].pfx))
-			{
-				pfxFound = true;
-				break;
-			}
-		}
+        for (i = 0; i < treeT->globalDefs.pfxNsTable.count; i++) {
+            if (stringEqual(uriStr, treeT->globalDefs.pfxNsTable.pfxNs[i].pfx)) {
+                pfxFound = true;
+                break;
+            }
+        }
 
-		if(pfxFound)
-		{
-			/* Replace with URI of actual namespace */
-			uriStr = treeT->globalDefs.pfxNsTable.pfxNs[i].ns;
-		}
-		else
-		{
-			// see http://www.w3.org/XML/1998/namespace
-			if(stringEqual(uriStr, URI_1_PFX))
-			{
-				uriStr = XML_NAMESPACE;
-			}
-			else
-			{
-				DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, (">Invalid schema base type definition\n"));
-				return EXIP_INVALID_EXI_INPUT;
-			}
-		}
+        if (pfxFound) {
+            /* Replace with URI of actual namespace */
+            uriStr = treeT->globalDefs.pfxNsTable.pfxNs[i].ns;
+        } else {
+            // see http://www.w3.org/XML/1998/namespace
+            if (stringEqual(uriStr, URI_1_PFX)) {
+                uriStr = XML_NAMESPACE;
+            } else {
+                DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, (">Invalid schema base type definition\n"));
+                return EXIP_INVALID_EXI_INPUT;
+            }
+        }
 
-		/* Adjust the length of the remaining type name and assign the string */
-		lnStr.length = typeLiteral.length - indx - 1;
-		lnStr.str = typeLiteral.str + indx + 1;
-	}
-	else
-	{
-		/* There is no prefix defined. Search the table for a namespace URI with a void prefix */
-		for(i = 0; i < treeT->globalDefs.pfxNsTable.count; i++)
-		{
-			if(isStringEmpty(&treeT->globalDefs.pfxNsTable.pfxNs[i].pfx))
-			{
-				pfxFound = true;
-				break;
-			}
-		}
+        /* Adjust the length of the remaining type name and assign the string */
+        lnStr.length = typeLiteral.length - indx - 1;
+        lnStr.str = typeLiteral.str + indx + 1;
+    } else {
+        /* There is no prefix defined. Search the table for a namespace URI with a void prefix */
+        for (i = 0; i < treeT->globalDefs.pfxNsTable.count; i++) {
+            if (isStringEmpty(&treeT->globalDefs.pfxNsTable.pfxNs[i].pfx)) {
+                pfxFound = true;
+                break;
+            }
+        }
 
-		if(pfxFound)
-		{
-			/* Replace with URI of actual namespace (void in this case) */
-			uriStr = treeT->globalDefs.pfxNsTable.pfxNs[i].ns;
-		}
-		else
-		{
-			/* Replace with URI with empty string */
-			getEmptyString(&uriStr);
-		}
+        if (pfxFound) {
+            /* Replace with URI of actual namespace (void in this case) */
+            uriStr = treeT->globalDefs.pfxNsTable.pfxNs[i].ns;
+        } else {
+            /* Replace with URI with empty string */
+            getEmptyString(&uriStr);
+        }
 
-		/* The type name is the whole string */
-		lnStr.length = typeLiteral.length;
-		lnStr.str = typeLiteral.str;
-	}
+        /* The type name is the whole string */
+        lnStr.length = typeLiteral.length;
+        lnStr.str = typeLiteral.str;
+    }
 
-	if(!lookupUri(&schema->uriTable, uriStr, &qNameID->uriId))
-		return EXIP_INVALID_EXI_INPUT;
-	if(!lookupLn(&schema->uriTable.uri[qNameID->uriId].lnTable, lnStr, &qNameID->lnId))
-		return EXIP_INVALID_EXI_INPUT;
+    if (!lookupUri(&schema->uriTable, uriStr, &qNameID->uriId))
+        return EXIP_INVALID_EXI_INPUT;
+    if (!lookupLn(&schema->uriTable.uri[qNameID->uriId].lnTable, lnStr, &qNameID->lnId))
+        return EXIP_INVALID_EXI_INPUT;
 
-	// http://www.w3.org/TR/xmlschema11-1/#sec-src-resolve
-	// Validation checks:
-	//	The appropriate case among the following must be true:
-	//		4.1 If the namespace name of the QName is absent, then one of the following must be true:
-	//		4.1.1 The <schema> element information item of the schema document containing the QName has no targetNamespace [attribute].
-	//		4.1.2 The <schema> element information item of the that schema document contains an <import> element information item with no namespace [attribute].
-	//		4.2 otherwise the namespace name of the QName is the same as one of the following:
-	//		4.2.1 The actual value of the targetNamespace [attribute] of the <schema> element information item of the schema document containing the QName.
-	//		4.2.2 The actual value of the namespace [attribute] of some <import> element information item contained in the <schema> element information item of that schema document.
-	//		4.2.3 http://www.w3.org/2001/XMLSchema.
-	//		4.2.4 http://www.w3.org/2001/XMLSchema-instance.
+    // http://www.w3.org/TR/xmlschema11-1/#sec-src-resolve
+    // Validation checks:
+    //	The appropriate case among the following must be true:
+    //		4.1 If the namespace name of the QName is absent, then one of the following must be true:
+    //		4.1.1 The <schema> element information item of the schema document containing the QName has no targetNamespace [attribute].
+    //		4.1.2 The <schema> element information item of the that schema document contains an <import> element information item with no namespace [attribute].
+    //		4.2 otherwise the namespace name of the QName is the same as one of the following:
+    //		4.2.1 The actual value of the targetNamespace [attribute] of the <schema> element information item of the schema document containing the QName.
+    //		4.2.2 The actual value of the namespace [attribute] of some <import> element information item contained in the <schema> element information item of that schema document.
+    //		4.2.3 http://www.w3.org/2001/XMLSchema.
+    //		4.2.4 http://www.w3.org/2001/XMLSchema-instance.
 
-	if(isStringEmpty(&uriStr)) // 4.1
-	{
-		// Check 4.1.1 and 4.1.2
-		if(treeT->globalDefs.targetNsId != 0 && !checkForImportWithNs(treeT, uriStr))
-		{
-			return EXIP_INVALID_EXI_INPUT;
-		}
-	}
-	else if(!stringEqual(uriStr, XML_SCHEMA_NAMESPACE) && !stringEqual(uriStr, XML_SCHEMA_INSTANCE)) // 4.2
-	{
-		// Check 4.2.1 and 4.2.2
-		if(treeT->globalDefs.targetNsId != qNameID->uriId && !checkForImportWithNs(treeT, uriStr))
-		{
-			return EXIP_INVALID_EXI_INPUT;
-		}
-	}
+    if (isStringEmpty(&uriStr)) // 4.1
+    {
+        // Check 4.1.1 and 4.1.2
+        if (treeT->globalDefs.targetNsId != 0 && !checkForImportWithNs(treeT, uriStr)) {
+            return EXIP_INVALID_EXI_INPUT;
+        }
+    } else if (!stringEqual(uriStr, XML_SCHEMA_NAMESPACE) && !stringEqual(uriStr, XML_SCHEMA_INSTANCE)) // 4.2
+    {
+        // Check 4.2.1 and 4.2.2
+        if (treeT->globalDefs.targetNsId != qNameID->uriId && !checkForImportWithNs(treeT, uriStr)) {
+            return EXIP_INVALID_EXI_INPUT;
+        }
+    }
 
-	return EXIP_OK;
+    return EXIP_OK;
 }
 
 static bool checkForImportWithNs(TreeTable* treeT, String ns)
 {
-	Index i;
+    Index i;
 
-	for (i = 0; i < treeT->count; ++i)
-	{
-		if(treeT->tree[i].element == ELEMENT_INCLUDE ||
-				treeT->tree[i].element == ELEMENT_REDEFINE ||
-				treeT->tree[i].element == ELEMENT_ANNOTATION)
-		{
-			continue;
-		}
-		else if(treeT->tree[i].element == ELEMENT_IMPORT)
-		{
-			if(stringEqual(treeT->tree[i].attributePointers[ATTRIBUTE_NAMESPACE], ns))
-			{
-				return true;
-			}
-		}
-		else
-		{
-			break;
-		}
-	}
+    for (i = 0; i < treeT->count; ++i) {
+        if (treeT->tree[i].element == ELEMENT_INCLUDE || treeT->tree[i].element == ELEMENT_REDEFINE || treeT->tree[i].element == ELEMENT_ANNOTATION) {
+            continue;
+        } else if (treeT->tree[i].element == ELEMENT_IMPORT) {
+            if (stringEqual(treeT->tree[i].attributePointers[ATTRIBUTE_NAMESPACE], ns)) {
+                return true;
+            }
+        } else {
+            break;
+        }
+    }
 
-	return false;
+    return false;
 }
 
 errorCode getNsList(TreeTable* treeT, String nsList, NsTable* nsTable)
 {
-	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
-	Index dummy_elemID;
+    errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+    Index dummy_elemID;
 
-	if(isStringEmpty(&nsList))
-		return EXIP_OK;
-	else
-	{
-		Index sChIndex;
-		String attrNamespece;
+    if (isStringEmpty(&nsList))
+        return EXIP_OK;
+    else {
+        Index sChIndex;
+        String attrNamespece;
 
-		attrNamespece.length = nsList.length;
-		attrNamespece.str = nsList.str;
-		sChIndex = getIndexOfChar(&attrNamespece, ' ');
+        attrNamespece.length = nsList.length;
+        attrNamespece.str = nsList.str;
+        sChIndex = getIndexOfChar(&attrNamespece, ' ');
 
-		while(sChIndex != INDEX_MAX)
-		{
-			String tmpNS;
-			tmpNS.length = sChIndex;
-			tmpNS.str = attrNamespece.str;
+        while (sChIndex != INDEX_MAX) {
+            String tmpNS;
+            tmpNS.length = sChIndex;
+            tmpNS.str = attrNamespece.str;
 
-			if(stringEqualToAscii(tmpNS, "##targetNamespace"))
-			{
-				tmpNS = treeT->globalDefs.targetNs;
-			}
-			if(stringEqualToAscii(tmpNS, "##local"))
-			{
-				getEmptyString(&tmpNS);
-			}
+            if (stringEqualToAscii(tmpNS, "##targetNamespace")) {
+                tmpNS = treeT->globalDefs.targetNs;
+            }
+            if (stringEqualToAscii(tmpNS, "##local")) {
+                getEmptyString(&tmpNS);
+            }
 
-			TRY(addDynEntry(&nsTable->dynArray, &tmpNS, &dummy_elemID));
+            TRY(addDynEntry(&nsTable->dynArray, &tmpNS, &dummy_elemID));
 
-			attrNamespece.length = attrNamespece.length - sChIndex - 1;
-			attrNamespece.str = attrNamespece.str + sChIndex + 1;
+            attrNamespece.length = attrNamespece.length - sChIndex - 1;
+            attrNamespece.str = attrNamespece.str + sChIndex + 1;
 
-			sChIndex = getIndexOfChar(&attrNamespece, ' ');
-		}
+            sChIndex = getIndexOfChar(&attrNamespece, ' ');
+        }
 
-		TRY(addDynEntry(&nsTable->dynArray, &attrNamespece, &dummy_elemID));
-	}
-	return EXIP_OK;
+        TRY(addDynEntry(&nsTable->dynArray, &attrNamespece, &dummy_elemID));
+    }
+    return EXIP_OK;
 }

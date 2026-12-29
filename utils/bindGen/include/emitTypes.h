@@ -14,10 +14,10 @@
 #define EMITTYPES_H_
 
 #include <stdio.h>
-#include "errorHandle.h"
-#include "procTypes.h"
 #include "bindModel.h"
 #include "emitC.h"
+#include "errorHandle.h"
+#include "procTypes.h"
 
 /** Emits a C enum (and its optional wrapper, if used) for each named enumeration simpleType */
 void emitEnumTypes(Emit* e, const BindModel* model);

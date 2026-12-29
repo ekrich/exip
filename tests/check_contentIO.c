@@ -13,100 +13,100 @@
  * @author Rumen Kyusakov
  */
 
-#include <stdlib.h>
 #include <check.h>
-#include "headerDecode.h"
+#include <stdlib.h>
 #include "bodyDecode.h"
+#include "headerDecode.h"
 #include "memManagement.h"
 
 /* BEGIN: header tests */
 
-START_TEST (test_decodeHeader)
+START_TEST(test_decodeHeader)
 {
-	EXIStream testStream;  // Default options, no EXI cookie
-	char buf[3];
-	errorCode err = EXIP_UNEXPECTED_ERROR;
-	EXIStream testStream2;  // Default options, with EXI cookie
-	char buf2[7];
+    EXIStream testStream; // Default options, no EXI cookie
+    char buf[3];
+    errorCode err = EXIP_UNEXPECTED_ERROR;
+    EXIStream testStream2; // Default options, with EXI cookie
+    char buf2[7];
 
-	testStream.context.bitPointer = 0;
-	buf[0] = (char) 0x80;
-	buf[1] = (char) 0x60;
-	buf[2] = (char) 0x7C;
-	testStream.buffer.buf = buf;
-	testStream.context.bufferIndx = 0;
-	testStream.buffer.bufLen = 3;
-	testStream.buffer.bufContent = 3;
-	testStream.buffer.ioStrm.readWriteToStream = NULL;
-	testStream.buffer.ioStrm.stream = NULL;
-	makeDefaultOpts(&testStream.header.opts);
+    testStream.context.bitPointer = 0;
+    buf[0] = (char)0x80;
+    buf[1] = (char)0x60;
+    buf[2] = (char)0x7C;
+    testStream.buffer.buf = buf;
+    testStream.context.bufferIndx = 0;
+    testStream.buffer.bufLen = 3;
+    testStream.buffer.bufContent = 3;
+    testStream.buffer.ioStrm.readWriteToStream = NULL;
+    testStream.buffer.ioStrm.stream = NULL;
+    makeDefaultOpts(&testStream.header.opts);
 
-	err = decodeHeader(&testStream, true);
-	fail_unless (err == EXIP_OK, "decodeHeader returns error code %d", err);
-	fail_unless (testStream.header.has_cookie == 0,
-				"decodeHeader founds EXI cookie");
-	fail_unless (testStream.header.has_options == 0,
-					"decodeHeader founds options");
-	fail_unless (testStream.header.is_preview_version == 0,
-					"decodeHeader founds preview version");
-	fail_unless (testStream.header.version_number == 1,
-					"decodeHeader does not recognize version 1 of the stream");
+    err = decodeHeader(&testStream, true);
+    fail_unless(err == EXIP_OK, "decodeHeader returns error code %d", err);
+    fail_unless(testStream.header.has_cookie == 0,
+        "decodeHeader founds EXI cookie");
+    fail_unless(testStream.header.has_options == 0,
+        "decodeHeader founds options");
+    fail_unless(testStream.header.is_preview_version == 0,
+        "decodeHeader founds preview version");
+    fail_unless(testStream.header.version_number == 1,
+        "decodeHeader does not recognize version 1 of the stream");
 
-	testStream2.context.bitPointer = 0;
+    testStream2.context.bitPointer = 0;
 
-	buf2[0] = (char) 36;
-	buf2[1] = (char) 69;
-	buf2[2] = (char) 88;
-	buf2[3] = (char) 73;
-	buf2[4] = (char) 0x80;
-	buf2[5] = (char) 0x60;
-	buf2[6] = (char) 0x7C;
+    buf2[0] = (char)36;
+    buf2[1] = (char)69;
+    buf2[2] = (char)88;
+    buf2[3] = (char)73;
+    buf2[4] = (char)0x80;
+    buf2[5] = (char)0x60;
+    buf2[6] = (char)0x7C;
 
-	testStream2.buffer.buf = buf2;
-	testStream2.context.bufferIndx = 0;
-	testStream2.buffer.bufLen = 7;
-	testStream2.buffer.bufContent = 7;
-	testStream2.buffer.ioStrm.readWriteToStream = NULL;
-	testStream2.buffer.ioStrm.stream = NULL;
-	makeDefaultOpts(&testStream2.header.opts);
+    testStream2.buffer.buf = buf2;
+    testStream2.context.bufferIndx = 0;
+    testStream2.buffer.bufLen = 7;
+    testStream2.buffer.bufContent = 7;
+    testStream2.buffer.ioStrm.readWriteToStream = NULL;
+    testStream2.buffer.ioStrm.stream = NULL;
+    makeDefaultOpts(&testStream2.header.opts);
 
-	err = decodeHeader(&testStream2, true);
-	fail_unless (err == EXIP_OK, "decodeHeader returns error code %d", err);
-	fail_unless (testStream2.header.has_cookie == 1,
-				"decodeHeader does not found EXI cookie");
-	fail_unless (testStream2.header.has_options == 0,
-					"decodeHeader founds options");
-	fail_unless (testStream2.header.is_preview_version == 0,
-					"decodeHeader founds preview version");
-	fail_unless (testStream2.header.version_number == 1,
-					"decodeHeader does not recognize version 1 of the stream");
+    err = decodeHeader(&testStream2, true);
+    fail_unless(err == EXIP_OK, "decodeHeader returns error code %d", err);
+    fail_unless(testStream2.header.has_cookie == 1,
+        "decodeHeader does not found EXI cookie");
+    fail_unless(testStream2.header.has_options == 0,
+        "decodeHeader founds options");
+    fail_unless(testStream2.header.is_preview_version == 0,
+        "decodeHeader founds preview version");
+    fail_unless(testStream2.header.version_number == 1,
+        "decodeHeader does not recognize version 1 of the stream");
 }
 END_TEST
 
 /* END: header tests */
 
-Suite * contentio_suite (void)
+Suite* contentio_suite(void)
 {
-  Suite *s = suite_create ("ContentIO");
+    Suite* s = suite_create("ContentIO");
 
-  /* Header test case */
-  TCase *tc_header = tcase_create ("EXI Header");
-  tcase_add_test (tc_header, test_decodeHeader);
-  suite_add_tcase (s, tc_header);
-  return s;
+    /* Header test case */
+    TCase* tc_header = tcase_create("EXI Header");
+    tcase_add_test(tc_header, test_decodeHeader);
+    suite_add_tcase(s, tc_header);
+    return s;
 }
 
-int main (void)
+int main(void)
 {
-	int number_failed;
-	Suite *s = contentio_suite();
-	SRunner *sr = srunner_create (s);
-	srunner_set_fork_status(sr, CK_NOFORK);
+    int number_failed;
+    Suite* s = contentio_suite();
+    SRunner* sr = srunner_create(s);
+    srunner_set_fork_status(sr, CK_NOFORK);
 #ifdef _MSC_VER
-	srunner_set_fork_status(sr, CK_NOFORK);
+    srunner_set_fork_status(sr, CK_NOFORK);
 #endif
-	srunner_run_all (sr, CK_VERBOSE);
-	number_failed = srunner_ntests_failed (sr);
-	srunner_free (sr);
-	return (number_failed == 0) ? EXIT_SUCCESS : EXIT_FAILURE;
+    srunner_run_all(sr, CK_VERBOSE);
+    number_failed = srunner_ntests_failed(sr);
+    srunner_free(sr);
+    return (number_failed == 0) ? EXIT_SUCCESS : EXIT_FAILURE;
 }

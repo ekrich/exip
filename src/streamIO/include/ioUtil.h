@@ -16,8 +16,8 @@
 #ifndef IOUTIL_H_
 #define IOUTIL_H_
 
-#include "procTypes.h"
 #include "errorHandle.h"
+#include "procTypes.h"
 
 /**
  * @brief Moves the BitPointer with certain positions. Takes care of byteIndex increasing when

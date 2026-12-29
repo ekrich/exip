@@ -16,31 +16,30 @@
 #ifndef INITSCHEMAINSTANCE_H_
 #define INITSCHEMAINSTANCE_H_
 
-#include "errorHandle.h"
-#include "procTypes.h"
 #include "dynamicArray.h"
+#include "errorHandle.h"
 #include "memManagement.h"
+#include "procTypes.h"
 
 /* Three different levels of EXIPSchema object initialization */
-enum InitSchemaType
-{
-	/** Only the string tables and the SchemaGrammarTable are used */
-	INIT_SCHEMA_SCHEMA_LESS_MODE = 0,
-	/**
-	 * When the value of the "schemaId" element is empty, no user defined schema information
-	 * is used for processing the EXI body; however, the built-in XML schema types are available
-	 * for use in the EXI body
-	 */
-	INIT_SCHEMA_BUILD_IN_TYPES   = 1,
-	/** Full schema information with schema-informed grammars */
-	INIT_SCHEMA_SCHEMA_ENABLED   = 2
+enum InitSchemaType {
+    /** Only the string tables and the SchemaGrammarTable are used */
+    INIT_SCHEMA_SCHEMA_LESS_MODE = 0,
+    /**
+     * When the value of the "schemaId" element is empty, no user defined schema information
+     * is used for processing the EXI body; however, the built-in XML schema types are available
+     * for use in the EXI body
+     */
+    INIT_SCHEMA_BUILD_IN_TYPES = 1,
+    /** Full schema information with schema-informed grammars */
+    INIT_SCHEMA_SCHEMA_ENABLED = 2
 };
 
 typedef enum InitSchemaType InitSchemaType;
 
 /**
  * @brief Generate a Schema-informed Type and TypeEmpty Grammars for all built-in XML Schema Types
- * 
+ *
  * It is used by generateSchemaInformedGrammars() and when the value of the "schemaId" element is empty,
  * no user defined schema information is used for processing the EXI body; however, the built-in XML schema
  * types are available for use in the EXI body.
@@ -49,7 +48,6 @@ typedef enum InitSchemaType InitSchemaType;
  * @return Error handling code
  */
 errorCode generateBuiltInTypesGrammars(EXIPSchema* schema);
-
 
 /**
  * @brief Populate initial simple type array with the build-in simple types
@@ -62,7 +60,7 @@ errorCode createBuiltInTypesDefinitions(SimpleTypeTable* simpleTypeTable, AllocL
 
 /**
  * @brief Initialize a EXIPSchema object
- * 
+ *
  * Generate all build in Schema-informed Element and Type Grammars when not in
  * schema-less mode. It is also used during grammar generation.
  *

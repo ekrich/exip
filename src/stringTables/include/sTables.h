@@ -15,14 +15,14 @@
 #ifndef STABLES_H_
 #define STABLES_H_
 
-#include "procTypes.h"
 #include "errorHandle.h"
+#include "procTypes.h"
 
 #define DEFAULT_VALUE_ENTRIES_NUMBER 50
-#define DEFAULT_URI_ENTRIES_NUMBER   4
-#define DEFAULT_PFX_ENTRIES_NUMBER   1
-#define DEFAULT_LN_ENTRIES_NUMBER    10
-#define DEFAULT_VX_ENTRIES_NUMBER    10
+#define DEFAULT_URI_ENTRIES_NUMBER 4
+#define DEFAULT_PFX_ENTRIES_NUMBER 1
+#define DEFAULT_LN_ENTRIES_NUMBER 10
+#define DEFAULT_VX_ENTRIES_NUMBER 10
 
 // Get local name entry from pointer to URI table using QNameID
 #define GET_LN_P_URI_QNAME(uriTable, qnameID) ((uriTable)->uri[(qnameID).uriId].lnTable.ln[(qnameID).lnId])
@@ -41,7 +41,6 @@
 
 // Get local name entry from URI table using separate URI and LN IDs
 #define GET_LN_URI_IDS(uriTable, uriId, lnId) ((uriTable).uri[uriId].lnTable.ln[lnId])
-
 
 /**
  * @brief Creates fresh empty ValueTable (value partition of EXI string table)
@@ -104,7 +103,7 @@ errorCode addPfxEntry(PfxTable* pfxTable, String pfxStr, SmallIndex* pfxEntryId)
  * @return Error handling code
  */
 errorCode createUriTableEntry(UriTable* uriTable, const String uri, int createPfx,
-	const String pfx, const String* lnBase, Index lnSize);
+    const String pfx, const String* lnBase, Index lnSize);
 
 /**
  * @brief Create all string table partitions for a URI table

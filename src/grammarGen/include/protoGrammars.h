@@ -20,39 +20,36 @@
 /**
  * Productions in a rule with the same number of parts in their event codes
  */
-struct ProtoRuleEntry
-{
+struct ProtoRuleEntry {
 #if DYN_ARRAY_USE == ON
-	DynArray dynArray;
+    DynArray dynArray;
 #endif
-	Production* prod;
-	Index count;
+    Production* prod;
+    Index count;
 };
 
 typedef struct ProtoRuleEntry ProtoRuleEntry;
 
-struct ProtoGrammar
-{
+struct ProtoGrammar {
 #if DYN_ARRAY_USE == ON
-	DynArray dynArray;
+    DynArray dynArray;
 #endif
-	/**
-	 * Each proto rule has a set of productions
-	 */
-	ProtoRuleEntry* rule;
-	SmallIndex count;
-	unsigned int contentIndex;
+    /**
+     * Each proto rule has a set of productions
+     */
+    ProtoRuleEntry* rule;
+    SmallIndex count;
+    unsigned int contentIndex;
 };
 
 typedef struct ProtoGrammar ProtoGrammar;
 
-struct ProtoGrammarArray
-{
+struct ProtoGrammarArray {
 #if DYN_ARRAY_USE == ON
-	DynArray dynArray;
+    DynArray dynArray;
 #endif
-	ProtoGrammar** pg;
-	uint16_t count;
+    ProtoGrammar** pg;
+    uint16_t count;
 };
 
 typedef struct ProtoGrammarArray ProtoGrammarArray;

@@ -26,25 +26,23 @@ extern "C" {
 /**
  * Parses an EXI document.
  */
-struct Parser
-{
-	/** Stream containing the EXI document for parsing. */
-	EXIStream strm;
-	/** Function pointers for document events. */
-	ContentHandler handler;
-	void* app_data;
+struct Parser {
+    /** Stream containing the EXI document for parsing. */
+    EXIStream strm;
+    /** Function pointers for document events. */
+    ContentHandler handler;
+    void* app_data;
 };
 
 typedef struct Parser Parser;
 
-struct EXIParser
-{
-	errorCode (*initParser)(Parser* parser, BinaryBuffer buffer, void* app_data);
-	errorCode (*parseHeader)(Parser* parser, bool outOfBandOpts);
-	errorCode (*setSchema)(Parser* parser, EXIPSchema* schema);
-	errorCode (*parseNext)(Parser* parser);
-	errorCode (*pushEXIData)(char* inBuf, unsigned int bufSize, unsigned int* bytesRead, Parser* parser);
-	void (*destroyParser)(Parser* parser);
+struct EXIParser {
+    errorCode (*initParser)(Parser* parser, BinaryBuffer buffer, void* app_data);
+    errorCode (*parseHeader)(Parser* parser, bool outOfBandOpts);
+    errorCode (*setSchema)(Parser* parser, EXIPSchema* schema);
+    errorCode (*parseNext)(Parser* parser);
+    errorCode (*pushEXIData)(char* inBuf, unsigned int bufSize, unsigned int* bytesRead, Parser* parser);
+    void (*destroyParser)(Parser* parser);
 };
 
 typedef struct EXIParser EXIParser;
@@ -62,7 +60,6 @@ extern const EXIParser parse;
  * @return Error handling code
  */
 errorCode initParser(Parser* parser, BinaryBuffer buffer, void* app_data);
-
 
 /**
  * @brief Parse the header on the EXI stream contained in the parser object

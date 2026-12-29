@@ -12,18 +12,18 @@
  * @author Rumen Kyusakov
  */
 
-#include "schemaOutputUtils.h"
 #include "hashtable.h"
+#include "schemaOutputUtils.h"
 #include "stringManipulate.h"
 
 #define MAX_GRAMMARS_COUNT 5000
 
-//TODO: split this code into separate functions
+// TODO: split this code into separate functions
 errorCode dynExipSchemaOutput(EXIPSchema* schema, char* prefix, unsigned char mask_specified,
-		unsigned char mask_strict, unsigned char mask_sc, unsigned char mask_preserve, FILE* out)
+    unsigned char mask_strict, unsigned char mask_sc, unsigned char mask_preserve, FILE* out)
 {
 
-	// TODO: must be fixed!
+    // TODO: must be fixed!
 #if 0
 	Index uriIter, lnIter, pfxIter, ruleIter, partIter, prodIter;
 	EXIGrammar* tmpGrammar;
@@ -241,5 +241,5 @@ errorCode dynExipSchemaOutput(EXIPSchema* schema, char* prefix, unsigned char ma
 
 	hashtable_destroy(typeGrammarsHash);
 #endif
-	return EXIP_OK;
+    return EXIP_OK;
 }

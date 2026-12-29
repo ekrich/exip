@@ -19,7 +19,7 @@
 #ifndef EXIPCONFIG_H_
 #define EXIPCONFIG_H_
 
-#define ON  1
+#define ON 1
 #define OFF 0
 
 /**
@@ -43,19 +43,19 @@
  * @def DEBUG_STRING_TBLS
  * 		Turns the debugging ON/OFF for the STRING_TBLS module
  * @ref debugging */
-#define EXIP_DEBUG  	   ON
+#define EXIP_DEBUG ON
 #define EXIP_DEBUG_LEVEL INFO
 
-#define DEBUG_STREAM_IO   OFF
-#define DEBUG_COMMON      OFF
-#define DEBUG_CONTENT_IO  OFF
-#define DEBUG_GRAMMAR     OFF
+#define DEBUG_STREAM_IO OFF
+#define DEBUG_COMMON OFF
+#define DEBUG_CONTENT_IO OFF
+#define DEBUG_GRAMMAR OFF
 #define DEBUG_GRAMMAR_GEN OFF
-#define DEBUG_BINDING     ON
+#define DEBUG_BINDING ON
 #define DEBUG_STRING_TBLS OFF
 
 #if EXIP_DEBUG != ON
-# define NDEBUG
+#define NDEBUG
 #endif
 
 #include <assert.h>
@@ -128,8 +128,8 @@
 #define EXI_PROFILE_DEFAULT OFF
 
 #if EXI_PROFILE_DEFAULT
-# define VALUE_CROSSTABLE_USE  OFF
-# define BUILD_IN_GRAMMARS_USE OFF
+#define VALUE_CROSSTABLE_USE OFF
+#define BUILD_IN_GRAMMARS_USE OFF
 #else
 // Configure here which of the EXI features/components to be included in the compilation:
 
@@ -139,14 +139,12 @@
  * local value tables is valid EXI stream can be decoded with full-fledged EXI processor.
  * Disabling the local values indexing is used in EXI Profile
  * and can possibly found use in other application profiles of the EXI spec. */
-#define VALUE_CROSSTABLE_USE  ON
+#define VALUE_CROSSTABLE_USE ON
 
 /* Whether to enable the use of build-in grammars.
  * NOTE: Only useful for schema STRICT mode processing without schema extension points
  * or so called wildcard elements and attributes. */
 #define BUILD_IN_GRAMMARS_USE ON
 #endif
-
-
 
 #endif /* EXIPCONFIG_H_ */

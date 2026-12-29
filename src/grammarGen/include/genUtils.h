@@ -15,11 +15,11 @@
 #ifndef GENUTILS_H_
 #define GENUTILS_H_
 
+#include "dynamicArray.h"
 #include "errorHandle.h"
 #include "procTypes.h"
-#include "dynamicArray.h"
-#include "sTables.h"
 #include "protoGrammars.h"
+#include "sTables.h"
 #include "treeTableSchema.h"
 
 /**
@@ -63,7 +63,7 @@ errorCode createSimpleTypeGrammar(Index typeId, ProtoGrammar* simpleGrammar);
  * @return Error handling code
  */
 errorCode createComplexTypeGrammar(ProtoGrammarArray* attrUseArray, ProtoGrammar* contentTypeGrammar,
-								bool isMixedContent, ProtoGrammar* complexGrammar);
+    bool isMixedContent, ProtoGrammar* complexGrammar);
 
 /**
  * @brief Creates Complex Ur-Type Grammar from XML Schema complex ur-type
@@ -83,7 +83,7 @@ errorCode createComplexUrTypeGrammar(ProtoGrammar* result);
  * @return Error handling code
  */
 errorCode createAttributeUseGrammar(bool required, Index typeId,
-									ProtoGrammar* attrGrammar, QNameID qnameID);
+    ProtoGrammar* attrGrammar, QNameID qnameID);
 
 /**
  * @brief Creates Particle Proto-Grammar from XML Schema particle

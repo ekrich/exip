@@ -35,103 +35,96 @@ typedef struct
 
 errorCode createDynArray(DynArray* dynArray, size_t entrySize, uint16_t chunkEntries)
 {
-	void** base = &((OuterDynamicArray *)dynArray)->base;
-	Index* count = &((OuterDynamicArray *)dynArray)->count;
+    void** base = &((OuterDynamicArray*)dynArray)->base;
+    Index* count = &((OuterDynamicArray*)dynArray)->count;
 
-	*base = EXIP_MALLOC(entrySize*chunkEntries);
-	if(*base == NULL)
-		return EXIP_MEMORY_ALLOCATION_ERROR;
+    *base = EXIP_MALLOC(entrySize * chunkEntries);
+    if (*base == NULL)
+        return EXIP_MEMORY_ALLOCATION_ERROR;
 
-	dynArray->entrySize = entrySize;
-	*count = 0;
-	dynArray->chunkEntries = chunkEntries;
-	dynArray->arrayEntries = chunkEntries;
+    dynArray->entrySize = entrySize;
+    *count = 0;
+    dynArray->chunkEntries = chunkEntries;
+    dynArray->arrayEntries = chunkEntries;
 
-	return EXIP_OK;
+    return EXIP_OK;
 }
 
 errorCode addEmptyDynEntry(DynArray* dynArray, void** entry, Index* entryID)
 {
-	void** base;
-	Index* count;
+    void** base;
+    Index* count;
 
-	if(dynArray == NULL)
-		return EXIP_NULL_POINTER_REF;
+    if (dynArray == NULL)
+        return EXIP_NULL_POINTER_REF;
 
-	base = &((OuterDynamicArray *)dynArray)->base;
-	count = &((OuterDynamicArray *)dynArray)->count;
-	if(dynArray->arrayEntries == *count)   // The dynamic array must be extended first
-	{
-		size_t addedEntries;
+    base = &((OuterDynamicArray*)dynArray)->base;
+    count = &((OuterDynamicArray*)dynArray)->count;
+    if (dynArray->arrayEntries == *count) // The dynamic array must be extended first
+    {
+        size_t addedEntries;
 
-		addedEntries = (dynArray->chunkEntries == 0)?DEFAULT_NUMBER_CHUNK_ENTRIES:dynArray->chunkEntries;
+        addedEntries = (dynArray->chunkEntries == 0) ? DEFAULT_NUMBER_CHUNK_ENTRIES : dynArray->chunkEntries;
 
-		if(*base == NULL)
-		{
-			*base = EXIP_MALLOC(dynArray->entrySize * addedEntries);
-			if(*base == NULL)
-				return EXIP_MEMORY_ALLOCATION_ERROR;
-		}
-		else
-		{
-			*base = EXIP_REALLOC(*base, dynArray->entrySize * (*count + addedEntries));
-			if(*base == NULL)
-				return EXIP_MEMORY_ALLOCATION_ERROR;
-		}
+        if (*base == NULL) {
+            *base = EXIP_MALLOC(dynArray->entrySize * addedEntries);
+            if (*base == NULL)
+                return EXIP_MEMORY_ALLOCATION_ERROR;
+        } else {
+            *base = EXIP_REALLOC(*base, dynArray->entrySize * (*count + addedEntries));
+            if (*base == NULL)
+                return EXIP_MEMORY_ALLOCATION_ERROR;
+        }
 
-		dynArray->arrayEntries = dynArray->arrayEntries + addedEntries;
-	}
+        dynArray->arrayEntries = dynArray->arrayEntries + addedEntries;
+    }
 
-	*entry = (void*)((unsigned char *)(*base) + (*count * dynArray->entrySize));
+    *entry = (void*)((unsigned char*)(*base) + (*count * dynArray->entrySize));
 
-	*entryID = *count;
+    *entryID = *count;
 
-	*count += 1;
-	return EXIP_OK;
+    *count += 1;
+    return EXIP_OK;
 }
 
 errorCode addDynEntry(DynArray* dynArray, void* entry, Index* entryID)
 {
-	errorCode tmp_err_code;
-	void *emptyEntry;
+    errorCode tmp_err_code;
+    void* emptyEntry;
 
-	TRY(addEmptyDynEntry(dynArray, &emptyEntry, entryID));
+    TRY(addEmptyDynEntry(dynArray, &emptyEntry, entryID));
 
-	memcpy(emptyEntry, entry, dynArray->entrySize);
-	return EXIP_OK;
+    memcpy(emptyEntry, entry, dynArray->entrySize);
+    return EXIP_OK;
 }
 
 errorCode delDynEntry(DynArray* dynArray, Index entryID)
 {
-	void** base;
-	Index* count;
+    void** base;
+    Index* count;
 
-	if(dynArray == NULL)
-		return EXIP_NULL_POINTER_REF;
+    if (dynArray == NULL)
+        return EXIP_NULL_POINTER_REF;
 
-	base = &((OuterDynamicArray *)dynArray)->base;
-	count = &((OuterDynamicArray *)dynArray)->count;
+    base = &((OuterDynamicArray*)dynArray)->base;
+    count = &((OuterDynamicArray*)dynArray)->count;
 
-	if(entryID == *count - 1)
-	{
-		*count -= 1;
-	}
-	else if(*count - 1 - entryID >= 0)
-	{
-		/* Shuffle the array down to fill the removed entry */
-		memcpy(((unsigned char *)*base) + entryID * dynArray->entrySize,
-			   ((unsigned char *)*base) + entryID * dynArray->entrySize + dynArray->entrySize,
-			   (*count - 1 - entryID) * dynArray->entrySize);
-		*count -= 1;
-	}
-	else
-		return EXIP_OUT_OF_BOUND_BUFFER;
+    if (entryID == *count - 1) {
+        *count -= 1;
+    } else if (*count - 1 - entryID >= 0) {
+        /* Shuffle the array down to fill the removed entry */
+        memcpy(((unsigned char*)*base) + entryID * dynArray->entrySize,
+            ((unsigned char*)*base) + entryID * dynArray->entrySize + dynArray->entrySize,
+            (*count - 1 - entryID) * dynArray->entrySize);
+        *count -= 1;
+    } else
+        return EXIP_OUT_OF_BOUND_BUFFER;
 
-	return EXIP_OK;
+    return EXIP_OK;
 }
 
 void destroyDynArray(DynArray* dynArray)
 {
-	void** base = &((OuterDynamicArray *)dynArray)->base;
-	EXIP_MFREE(*base);
+    void** base = &((OuterDynamicArray*)dynArray)->base;
+    EXIP_MFREE(*base);
 }
