@@ -13,6 +13,7 @@
  * @author Rumen Kyusakov
  */
 
+#include "dynamicArray.h"
 #include "memManagement.h"
 #include "sTables.h"
 #include "stringManipulate.h"

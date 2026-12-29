@@ -13,6 +13,8 @@
  */
 
 #include "genUtils.h"
+#include "dynamicArray.h"
+#include "sTables.h"
 #include "stringManipulate.h"
 
 /** This function @returns true is the two grammar rules represent the same state. Otherwise false */

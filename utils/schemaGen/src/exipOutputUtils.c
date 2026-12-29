@@ -12,4 +12,4 @@
  * @author Rumen Kyusakov
  */
 
-#include "schemaOutputUtils.h"
+#include "schemaOutputUtils.h" // IWYU pragma: keep (placeholder for toEXIP helpers)

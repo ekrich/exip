@@ -16,9 +16,7 @@
 #ifndef INITSCHEMAINSTANCE_H_
 #define INITSCHEMAINSTANCE_H_
 
-#include "dynamicArray.h"
 #include "errorHandle.h"
-#include "memManagement.h"
 #include "procTypes.h"
 
 /* Three different levels of EXIPSchema object initialization */
