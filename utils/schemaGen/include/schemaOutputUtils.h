@@ -15,17 +15,17 @@
 #ifndef SCHEMABUILDUTILS_H_
 #define SCHEMABUILDUTILS_H_
 
-#include "procTypes.h"
 #include "createGrammars.h"
+#include "procTypes.h"
 
 // Maximum number of characters in a variable name buffer
 #define VAR_BUFFER_MAX_LENGTH 200
 
 typedef struct
 {
-	char typeIdStr[20];
-	char uriIdStr[20];
-	char lnIdStr[20];
+    char typeIdStr[20];
+    char uriIdStr[20];
+    char lnIdStr[20];
 } IndexStrings;
 
 /** TEXT OUTPUT DEFINITIONS */
@@ -64,7 +64,8 @@ errorCode recursiveTextGrammarOutput(QNameID qnameid, Index grIndex, EXIGrammar*
 void staticStringDefOutput(String* str, char* varName, FILE* out);
 
 /**
- * @brief Builds all the CharType* arrays of all strings in the string tables of a schema as a static code representation
+ * @brief Builds all the CharType* arrays of all strings in the string
+ * tables of a schema as a static code representation
  * @param[in] uriTbl the UriTable instance containing the string table entries
  * @param[in] prefix prefix for the definitions
  * @param[out] out output stream
@@ -134,7 +135,6 @@ void staticUriTableOutput(UriTable* uriTbl, char* prefix, Deviations dvis, FILE*
  */
 void staticEnumTableOutput(EXIPSchema* schema, char* prefix, FILE* out);
 
-
 /** DYNAMIC CODE OUTPUT DEFINITIONS */
 
 /**
@@ -152,6 +152,6 @@ void staticEnumTableOutput(EXIPSchema* schema, char* prefix, FILE* out);
  * @return Error handling code
  */
 errorCode dynExipSchemaOutput(EXIPSchema* schema, char* prefix, unsigned char mask_specified,
-		unsigned char mask_strict, unsigned char mask_sc, unsigned char mask_preserve, FILE* out);
+    unsigned char mask_strict, unsigned char mask_sc, unsigned char mask_preserve, FILE* out);
 
 #endif /* SCHEMABUILDUTILS_H_ */

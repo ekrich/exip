@@ -47,9 +47,9 @@
 
 typedef struct {
     FILE* out;
-    int depth;                          /* current indentation level, four spaces each */
-    int failed;                         /* set when the scratch buffer was too small */
-    size_t used;                        /* scratch bytes handed out since the last emit call */
+    int depth; /* current indentation level, four spaces each */
+    int failed; /* set when the scratch buffer was too small */
+    size_t used; /* scratch bytes handed out since the last emit call */
     char scratch[EMIT_SCRATCH_SIZE];
 } Emit;
 

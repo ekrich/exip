@@ -13,154 +13,147 @@
  * @author Ken Bannister
  */
 
+#include <check.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <check.h>
-#include "procTypes.h"
-#include "EXISerializer.h"
 #include "EXIParser.h"
-#include "stringManipulate.h"
+#include "EXISerializer.h"
 #include "grammarGenerator.h"
+#include "procTypes.h"
 #include "schemaLoader.h"
+#include "stringManipulate.h"
 
 #define INPUT_BUFFER_SIZE 200
 
 /* Location for external test data */
-static char *dataDir;
+static char* dataDir;
 
-struct appData
-{
-	unsigned int eventCount;
-	unsigned int attributeCount;
+struct appData {
+    unsigned int eventCount;
+    unsigned int attributeCount;
 };
-
 
 /* Helper functions */
 
 size_t readFileInputStream(void* buf, size_t readSize, void* stream)
 {
-	FILE *infile = (FILE*) stream;
-	return fread(buf, 1, readSize, infile);
+    FILE* infile = (FILE*)stream;
+    return fread(buf, 1, readSize, infile);
 }
-
 
 /* Document callbacks */
 
 static errorCode sample_fatalError(const errorCode code, const char* msg, void* app_data)
 {
-	printf("\n%d : FATAL ERROR: %s\n", code, msg);
-	return EXIP_HANDLER_STOP;
+    printf("\n%d : FATAL ERROR: %s\n", code, msg);
+    return EXIP_HANDLER_STOP;
 }
 
 static errorCode sample_attribute(QName qname, void* app_data)
 {
-	struct appData* appD = (struct appData*) app_data;
-	appD->attributeCount++;
+    struct appData* appD = (struct appData*)app_data;
+    appD->attributeCount++;
 
-	return EXIP_OK;
+    return EXIP_OK;
 }
-
 
 /* Tests */
 
 /* Basic count of document events and attributes. */
-START_TEST (test_decode_ant_example01)
+START_TEST(test_decode_ant_example01)
 {
-	FILE *infile;
-	Parser testParser;
-	char buf[INPUT_BUFFER_SIZE];
-	const char *exifname = "Ant/build-build.bitPacked";
-	struct appData parsingData;
-	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
-	BinaryBuffer buffer;
+    FILE* infile;
+    Parser testParser;
+    char buf[INPUT_BUFFER_SIZE];
+    const char* exifname = "Ant/build-build.bitPacked";
+    struct appData parsingData;
+    errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+    BinaryBuffer buffer;
 
-	buffer.buf = buf;
-	buffer.bufContent = 0;
-	buffer.bufLen = INPUT_BUFFER_SIZE;
+    buffer.buf = buf;
+    buffer.bufContent = 0;
+    buffer.bufLen = INPUT_BUFFER_SIZE;
 
-	// Parsing steps:
+    // Parsing steps:
 
-	// I: First, define an external stream for the input to the parser if any
-	infile = openFile(dataDir, exifname, "rb");
-	fail_if(!infile, "Unable to open file %s/%s", dataDir, exifname);
+    // I: First, define an external stream for the input to the parser if any
+    infile = openFile(dataDir, exifname, "rb");
+    fail_if(!infile, "Unable to open file %s/%s", dataDir, exifname);
 
-	buffer.ioStrm.readWriteToStream = readFileInputStream;
-	buffer.ioStrm.stream = infile;
+    buffer.ioStrm.readWriteToStream = readFileInputStream;
+    buffer.ioStrm.stream = infile;
 
-	// II: Second, initialize the parser object
-	tmp_err_code = initParser(&testParser, buffer, &parsingData);
-	fail_unless (tmp_err_code == EXIP_OK, "initParser returns an error code %d", tmp_err_code);
+    // II: Second, initialize the parser object
+    tmp_err_code = initParser(&testParser, buffer, &parsingData);
+    fail_unless(tmp_err_code == EXIP_OK, "initParser returns an error code %d", tmp_err_code);
 
-	// III: Initialize the parsing data and hook the callback handlers to the parser object
-	parsingData.eventCount = 0;
-	parsingData.attributeCount = 0;
+    // III: Initialize the parsing data and hook the callback handlers to the parser object
+    parsingData.eventCount = 0;
+    parsingData.attributeCount = 0;
 
-	testParser.handler.fatalError = sample_fatalError;
-	testParser.handler.error = sample_fatalError;
-	testParser.handler.attribute = sample_attribute;
+    testParser.handler.fatalError = sample_fatalError;
+    testParser.handler.error = sample_fatalError;
+    testParser.handler.attribute = sample_attribute;
 
-	// IV: Parse the header of the stream
-	tmp_err_code = parseHeader(&testParser, true);
-	fail_unless (tmp_err_code == EXIP_OK, "parsing the header returns an error code %d", tmp_err_code);
-	parsingData.eventCount++; // SD event is implicit
+    // IV: Parse the header of the stream
+    tmp_err_code = parseHeader(&testParser, true);
+    fail_unless(tmp_err_code == EXIP_OK, "parsing the header returns an error code %d", tmp_err_code);
+    parsingData.eventCount++; // SD event is implicit
 
-	tmp_err_code = setSchema(&testParser, NULL);
-	fail_unless (tmp_err_code == EXIP_OK, "setSchema() returns an error code %d", tmp_err_code);
+    tmp_err_code = setSchema(&testParser, NULL);
+    fail_unless(tmp_err_code == EXIP_OK, "setSchema() returns an error code %d", tmp_err_code);
 
-	// V: Parse the body of the EXI stream
-	while(tmp_err_code == EXIP_OK)
-	{
-		tmp_err_code = parseNext(&testParser);
-		parsingData.eventCount++;
-	}
+    // V: Parse the body of the EXI stream
+    while (tmp_err_code == EXIP_OK) {
+        tmp_err_code = parseNext(&testParser);
+        parsingData.eventCount++;
+    }
 
-	fail_unless(parsingData.eventCount == 401,
-	            "Unexpected event count: %u", parsingData.eventCount);
-	fail_unless(parsingData.attributeCount == 171,
-	            "Unexpected attribute count: %u", parsingData.attributeCount);
+    fail_unless(parsingData.eventCount == 401,
+        "Unexpected event count: %u", parsingData.eventCount);
+    fail_unless(parsingData.attributeCount == 171,
+        "Unexpected attribute count: %u", parsingData.attributeCount);
 
-	// VI: Free the memory allocated by the parser object
-	destroyParser(&testParser);
-	fclose(infile);
-	fail_unless (tmp_err_code == EXIP_PARSING_COMPLETE, "Error during parsing of the EXI body %d", tmp_err_code);
+    // VI: Free the memory allocated by the parser object
+    destroyParser(&testParser);
+    fclose(infile);
+    fail_unless(tmp_err_code == EXIP_PARSING_COMPLETE, "Error during parsing of the EXI body %d", tmp_err_code);
 }
 END_TEST
-
 
 /* Test suite */
 
 Suite* exip_suite(void)
 {
-	Suite *s = suite_create("Built-in Grammar");
+    Suite* s = suite_create("Built-in Grammar");
 
-	{
-	  /* Schema-less test case */
-	  TCase *tc_builtin = tcase_create ("Built-in Grammar");
-	  tcase_add_test (tc_builtin, test_decode_ant_example01);
-	  suite_add_tcase (s, tc_builtin);
-	}
+    {
+        /* Schema-less test case */
+        TCase* tc_builtin = tcase_create("Built-in Grammar");
+        tcase_add_test(tc_builtin, test_decode_ant_example01);
+        suite_add_tcase(s, tc_builtin);
+    }
 
-	return s;
+    return s;
 }
 
-int main (int argc, char *argv[])
+int main(int argc, char* argv[])
 {
-	if (argc < 2)
-	{
-		printf("ERR: Expected test data directory\n");
-		exit(1);
-	}
-	dataDir = argv[1];
+    if (argc < 2) {
+        printf("ERR: Expected test data directory\n");
+        exit(1);
+    }
+    dataDir = argv[1];
 
-	int number_failed;
-	Suite *s = exip_suite();
-	SRunner *sr = srunner_create (s);
-	srunner_set_fork_status(sr, CK_NOFORK);
+    int number_failed;
+    Suite* s = exip_suite();
+    SRunner* sr = srunner_create(s);
+    srunner_set_fork_status(sr, CK_NOFORK);
 #ifdef _MSC_VER
-	srunner_set_fork_status(sr, CK_NOFORK);
+    srunner_set_fork_status(sr, CK_NOFORK);
 #endif
-	srunner_run_all (sr, CK_VERBOSE);
-	number_failed = srunner_ntests_failed (sr);
-	srunner_free (sr);
-	return (number_failed == 0) ? EXIT_SUCCESS : EXIT_FAILURE;
+    srunner_run_all(sr, CK_VERBOSE);
+    number_failed = srunner_ntests_failed(sr);
+    srunner_free(sr);
+    return (number_failed == 0) ? EXIT_SUCCESS : EXIT_FAILURE;
 }

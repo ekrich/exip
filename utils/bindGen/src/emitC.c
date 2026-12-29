@@ -10,10 +10,10 @@
  * @brief Output helper for the C code generator: indented lines and C names for schema names
  */
 
+#include "emitC.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-#include "emitC.h"
 #include "bindUtil.h"
 
 static const char* const cKeywords[] = {
@@ -21,7 +21,7 @@ static const char* const cKeywords[] = {
     "enum", "extern", "float", "for", "goto", "if", "inline", "int", "long", "register",
     "restrict", "return", "short", "signed", "sizeof", "static", "struct", "switch", "typedef",
     "union", "unsigned", "void", "volatile", "while", "_Bool", "_Complex", "_Imaginary",
-    "bool", "true", "false"   /* the stdbool.h macros */
+    "bool", "true", "false" /* the stdbool.h macros */
 };
 
 void emitInit(Emit* e, FILE* out)
@@ -47,7 +47,8 @@ char* emitScratch(Emit* e, size_t n)
 
 void emitBegin(Emit* e)
 {
-    for (int i = 0; i < e->depth; i++) fputs("    ", e->out);
+    for (int i = 0; i < e->depth; i++)
+        fputs("    ", e->out);
 }
 
 void emitPart(Emit* e, const char* fmt, ...)
@@ -99,7 +100,8 @@ void emitClose(Emit* e, const char* fmt, ...)
 {
     va_list ap;
 
-    if (e->depth > 0) e->depth--;
+    if (e->depth > 0)
+        e->depth--;
     emitBegin(e);
     va_start(ap, fmt);
     vfprintf(e->out, fmt, ap);
@@ -116,7 +118,8 @@ static size_t writeIdentPart(char* buf, const String* s)
     for (Index i = 0; i < s->length; i++) {
         char c = s->str[i];
         int ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || (c >= '0' && c <= '9');
-        if (i == 0 && c >= '0' && c <= '9') buf[n++] = '_';
+        if (i == 0 && c >= '0' && c <= '9')
+            buf[n++] = '_';
         buf[n++] = ok ? c : '_';
     }
     return n;
@@ -124,10 +127,11 @@ static size_t writeIdentPart(char* buf, const String* s)
 
 const char* cPart(Emit* e, const String* name)
 {
-    char* buf = emitScratch(e, (size_t)name->length + 2);   /* a leading '_' and the NUL */
+    char* buf = emitScratch(e, (size_t)name->length + 2); /* a leading '_' and the NUL */
     size_t n;
 
-    if (buf == NULL) return "?";
+    if (buf == NULL)
+        return "?";
     n = writeIdentPart(buf, name);
     buf[n] = '\0';
     return buf;
@@ -135,10 +139,11 @@ const char* cPart(Emit* e, const String* name)
 
 const char* cIdent(Emit* e, const String* name)
 {
-    char* buf = emitScratch(e, (size_t)name->length + 3);   /* a leading '_', a trailing '_' and the NUL */
+    char* buf = emitScratch(e, (size_t)name->length + 3); /* a leading '_', a trailing '_' and the NUL */
     size_t n;
 
-    if (buf == NULL) return "?";
+    if (buf == NULL)
+        return "?";
     n = writeIdentPart(buf, name);
     for (size_t k = 0; k < sizeof(cKeywords) / sizeof(cKeywords[0]); k++) {
         if (strIs(name, cKeywords[k])) {
@@ -154,11 +159,14 @@ const char* cUpper(Emit* e, const String* name)
 {
     char* buf = emitScratch(e, (size_t)name->length + 1);
 
-    if (buf == NULL) return "?";
+    if (buf == NULL)
+        return "?";
     for (Index i = 0; i < name->length; i++) {
         unsigned char c = (unsigned char)name->str[i];
-        if (c >= 'a' && c <= 'z') c = (unsigned char)(c - 'a' + 'A');
-        else if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) c = '_';
+        if (c >= 'a' && c <= 'z')
+            c = (unsigned char)(c - 'a' + 'A');
+        else if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')))
+            c = '_';
         buf[i] = (char)c;
     }
     buf[name->length] = '\0';
@@ -169,7 +177,8 @@ const char* cRaw(Emit* e, const String* name)
 {
     char* buf = emitScratch(e, (size_t)name->length + 1);
 
-    if (buf == NULL) return "?";
+    if (buf == NULL)
+        return "?";
     memcpy(buf, name->str, name->length);
     buf[name->length] = '\0';
     return buf;

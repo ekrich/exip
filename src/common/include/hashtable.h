@@ -100,10 +100,10 @@ struct hashtable;
  * @return                  newly created hashtable or NULL on failure
  */
 
-struct hashtable *
+struct hashtable*
 create_hashtable(unsigned int minsize,
-				 uint32_t (*hashfn) (String key),
-				 bool (*eqfn) (const String str1, const String str2));
+    uint32_t (*hashfn)(String key),
+    bool (*eqfn)(const String str1, const String str2));
 
 /*****************************************************************************
  * hashtable_insert
@@ -124,7 +124,7 @@ create_hashtable(unsigned int minsize,
  * If in doubt, remove before insert.
  */
 
-errorCode hashtable_insert(struct hashtable *h, String key, Index value);
+errorCode hashtable_insert(struct hashtable* h, String key, Index value);
 
 /*
 //#define DEFINE_HASHTABLE_INSERT(fnname, keytype, valuetype) \
@@ -143,7 +143,7 @@ errorCode hashtable_insert(struct hashtable *h, String key, Index value);
  * @return      the value associated with the key, or INDEX_MAX if none found
  */
 
-Index hashtable_search(struct hashtable *h, String key);
+Index hashtable_search(struct hashtable* h, String key);
 
 /*
 //#define DEFINE_HASHTABLE_SEARCH(fnname, keytype, valuetype) \
@@ -162,7 +162,7 @@ Index hashtable_search(struct hashtable *h, String key);
  * @return      the value associated with the key, or INDEX_MAX if none found
  */
 
-Index hashtable_remove(struct hashtable *h, String key);
+Index hashtable_remove(struct hashtable* h, String key);
 
 /*
 //#define DEFINE_HASHTABLE_REMOVE(fnname, keytype, valuetype) \
@@ -179,8 +179,7 @@ Index hashtable_remove(struct hashtable *h, String key);
  * @param   h   the hashtable
  * @return      the number of items stored in the hashtable
  */
-unsigned int hashtable_count(struct hashtable *h);
-
+unsigned int hashtable_count(struct hashtable* h);
 
 /*****************************************************************************
  * hashtable_destroy
@@ -190,6 +189,6 @@ unsigned int hashtable_count(struct hashtable *h);
  * @param       free_values     whether to call 'free' on the remaining values
  */
 
-void hashtable_destroy(struct hashtable *h);
+void hashtable_destroy(struct hashtable* h);
 
 #endif /* __HASHTABLE_CWC22_H__ */

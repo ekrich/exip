@@ -13,7 +13,6 @@
  * @author Rumen Kyusakov
  */
 
-
 #ifndef HEADERENCODE_H_
 #define HEADERENCODE_H_
 

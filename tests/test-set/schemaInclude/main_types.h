@@ -2,9 +2,9 @@
 #ifndef EXIPB_MAIN_XSD_H_
 #define EXIPB_MAIN_XSD_H_
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <stdbool.h>
 #include <time.h>
 
 typedef enum {
@@ -23,20 +23,20 @@ typedef struct {
     Status status;
 } order;
 
-#ifdef EXIPB_NAMES   /* define before including to get the EXIP name constants */
+#ifdef EXIPB_NAMES /* define before including to get the EXIP name constants */
 
 #include "procTypes.h"
 
 /* Namespaces */
-static const String NS_EMPTY_STR = {NULL, 0};
-static const String NS_INCLUDE_TEST_STR = {"urn:exip:include-test", 21};
+static const String NS_EMPTY_STR = { NULL, 0 };
+static const String NS_INCLUDE_TEST_STR = { "urn:exip:include-test", 21 };
 
 /* Element names */
-static const String ELEM_ORDER_STR = {"order", 5};
-static const String ELEM_ID_STR = {"id", 2};
-static const String ELEM_CUSTOMER_STR = {"customer", 8};
-static const String ELEM_STATUS_STR = {"status", 6};
-static const String ELEM_NAME_STR = {"name", 4};
+static const String ELEM_ORDER_STR = { "order", 5 };
+static const String ELEM_ID_STR = { "id", 2 };
+static const String ELEM_CUSTOMER_STR = { "customer", 8 };
+static const String ELEM_STATUS_STR = { "status", 6 };
+static const String ELEM_NAME_STR = { "name", 4 };
 
 /* Attribute names */
 

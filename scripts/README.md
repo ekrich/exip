@@ -85,3 +85,48 @@ valgrind: `no memory errors`). A leak or memory error prints the report and the 
 
 CI builds the guide on pull requests that change it (`.github/workflows/user-guide.yml`) and builds
 and publishes it on main (`.github/workflows/ci.yml`).
+
+## clangfmt
+
+Formats the C code with `clang-format` (`.clang-format` at the repo root: WebKit style, includes
+in one sorted block). The style follows the [WebKit Code Style Guidelines](https://webkit.org/code-style-guidelines/),
+except that pointers are written `Type* p` in C too. Includes follow the guide (the file's own
+header first, the rest sorted), but like most of the original EXIP code they form one block without
+blank lines, with system headers `<...>` before the project's `"..."` headers. If includes must
+come first, put a comment above them saying why and one after them: `clang-format` sorts each side of
+a comment separately (see `include/procTypes.h`, where Newlib on Zoul needs `<stdio.h>` first for `_REENT`).
+
+```sh
+scripts/clangfmt              # format all tracked .c and .h files in place
+scripts/clangfmt src/x.c      # format only these files
+scripts/clangfmt --test       # check only (CI): report files that need formatting and lines over 120
+```
+
+The `clang-format` version is pinned in `scripts/requirements.txt`, so everyone, CI included,
+formats the same way; a locally installed `clang-format` is not used. The script runs it through
+`uvx` ([uv](https://docs.astral.sh/uv/)) or `pipx`, which download it on first use; install one
+of them. Dependabot opens a PR when a new `clang-format` is released.
+
+The WebKit default format allows any line length and doesn't wrap, so both modes warn about each
+line over 120 columns and exit 1; wrap those lines by hand. Break after `(` or `,`, or before an
+operator (`&&`, `||` start the next line): a break after an operator is joined back into one line.
+When you split a string, put the space at the start of the next piece (`"... a"` / `" b ..."`):
+a leading space is easy to see, a trailing one is easy to miss, and a missing space joins two words.
+When a trailing `//` comment makes a line too long, move it to its own line above the code.
+In a multi-line initializer, put a comma after the last member too. In a nested list the comma keeps
+the closing `},` on its own line (without the comma, `clang-format` moves the `}` up onto the last
+member's line); the outer `};` stays on its own line anyway, but add the comma there too for
+consistency. The comma also makes adding a member later a one-line diff (Go requires the comma,
+rustfmt and Prettier add one by default). `clang-format` can't add the comma for C, so this is up to you.
+The comma forces `clang-format` to wrap: each member goes on its own line and the `}` on the next,
+even if the list could fit on one line.
+
+```c
+        .type_test = {
+            .choiceType = basicType_bool,
+            .choice = { .bool_ = true },
+            .id = { .value = 1001, .exists = true },        // ends the nested list
+        },
+        .extendedTypeTest = { .value = types, .exists = true },  // ends the outer list, before };
+    };
+```

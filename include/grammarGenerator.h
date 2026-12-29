@@ -25,12 +25,11 @@ extern "C" {
 /** @name Supported schema formats
  * Such as XML-XSD, EXI-XSD, DTD or any other schema representation
  */
-enum SchemaFormat
-{
-	SCHEMA_FORMAT_XSD_EXI   = 0,
-	SCHEMA_FORMAT_XSD_XML   = 1,
-	SCHEMA_FORMAT_DTD       = 2,
-	SCHEMA_FORMAT_RELAX_NG  = 3
+enum SchemaFormat {
+    SCHEMA_FORMAT_XSD_EXI = 0,
+    SCHEMA_FORMAT_XSD_XML = 1,
+    SCHEMA_FORMAT_DTD = 2,
+    SCHEMA_FORMAT_RELAX_NG = 3
 };
 
 typedef enum SchemaFormat SchemaFormat;
@@ -61,7 +60,8 @@ typedef enum SchemaFormat SchemaFormat;
  * that has non empty target namespace and the referenced/included XML schema have an empty target
  * namespace, although this is allowed by the XML Schema spec.
  */
-errorCode generateSchemaInformedGrammars(BinaryBuffer* buffers, unsigned int bufCount, SchemaFormat schemaFormat, EXIOptions* opt, EXIPSchema* schema);
+errorCode generateSchemaInformedGrammars(BinaryBuffer* buffers, unsigned int bufCount, SchemaFormat schemaFormat,
+    EXIOptions* opt, EXIPSchema* schema);
 
 /**
  * @brief Frees all the memory allocated by an EXIPSchema object

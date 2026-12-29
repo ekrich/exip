@@ -2,18 +2,18 @@
 #ifndef EXIPB_EXIPE_TEST_XSD_H_
 #define EXIPB_EXIPE_TEST_XSD_H_
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <stdbool.h>
 #include <time.h>
 
 /* xs:dateTime: a C struct tm plus fractional seconds and time zone */
 typedef struct {
-    struct tm dateTime;      /* year since 1900, month 0-11, day, hour, min, sec */
-    uint32_t fSecs;          /* fractional seconds value */
-    int8_t fSecsOffset;      /* fSecs is scaled by 10^-fSecsOffset (3 = ms, 6 = us, 9 = ns) */
-    int16_t TimeZone;        /* TZHours * 64 + TZMinutes */
-    uint8_t presenceMask;    /* TZONE_PRESENCE and/or FRACT_PRESENCE */
+    struct tm dateTime; /* year since 1900, month 0-11, day, hour, min, sec */
+    uint32_t fSecs; /* fractional seconds value */
+    int8_t fSecsOffset; /* fSecs is scaled by 10^-fSecsOffset (3 = ms, 6 = us, 9 = ns) */
+    int16_t TimeZone; /* TZHours * 64 + TZMinutes */
+    uint8_t presenceMask; /* TZONE_PRESENCE and/or FRACT_PRESENCE */
 } DateTime;
 
 #ifndef TZONE_PRESENCE
@@ -54,13 +54,13 @@ typedef struct {
 
 typedef struct {
     char* value;
-    char* version;  /* NULL = not present */
+    char* version; /* NULL = not present */
     OptionalInt8 testByte;
 } EXIPEncoder;
 
 typedef struct {
     char* value;
-    char* goal;  /* NULL = not present */
+    char* goal; /* NULL = not present */
 } testSetup;
 
 typedef enum {
@@ -98,35 +98,35 @@ typedef struct {
     Optional_typesTest extendedTypeTest;
 } MultipleXSDsTest;
 
-#ifdef EXIPB_NAMES   /* define before including to get the EXIP name constants */
+#ifdef EXIPB_NAMES /* define before including to get the EXIP name constants */
 
 #include "procTypes.h"
 
 /* Namespaces */
-static const String NS_EMPTY_STR = {NULL, 0};
-static const String NS_NESTED_XSD_STR = {"http://www.ltu.se/EISLAB/nested-xsd", 35};
-static const String NS_SCHEMA_TEST_STR = {"http://www.ltu.se/EISLAB/schema-test", 36};
-static const String NS_TYPES_STR = {"http://www.ltu.se/EISLAB/types", 30};
+static const String NS_EMPTY_STR = { NULL, 0 };
+static const String NS_NESTED_XSD_STR = { "http://www.ltu.se/EISLAB/nested-xsd", 35 };
+static const String NS_SCHEMA_TEST_STR = { "http://www.ltu.se/EISLAB/schema-test", 36 };
+static const String NS_TYPES_STR = { "http://www.ltu.se/EISLAB/types", 30 };
 
 /* Element names */
-static const String ELEM_EXIPENCODER_STR = {"EXIPEncoder", 11};
-static const String ELEM_MULTIPLEXSDSTEST_STR = {"MultipleXSDsTest", 16};
-static const String ELEM_DESCRIPTION_STR = {"description", 11};
-static const String ELEM_TYPE_TEST_STR = {"type-test", 9};
-static const String ELEM_EXTENDEDTYPETEST_STR = {"extendedTypeTest", 16};
-static const String ELEM_TESTSETUP_STR = {"testSetup", 9};
-static const String ELEM_BOOL_STR = {"bool", 4};
-static const String ELEM_INT_STR = {"int", 3};
-static const String ELEM_BYTETEST_STR = {"byteTest", 8};
-static const String ELEM_DATETIMETEST_STR = {"dateTimeTest", 12};
-static const String ELEM_BINARYTEST_STR = {"binaryTest", 10};
-static const String ELEM_ENUMTEST_STR = {"enumTest", 8};
+static const String ELEM_EXIPENCODER_STR = { "EXIPEncoder", 11 };
+static const String ELEM_MULTIPLEXSDSTEST_STR = { "MultipleXSDsTest", 16 };
+static const String ELEM_DESCRIPTION_STR = { "description", 11 };
+static const String ELEM_TYPE_TEST_STR = { "type-test", 9 };
+static const String ELEM_EXTENDEDTYPETEST_STR = { "extendedTypeTest", 16 };
+static const String ELEM_TESTSETUP_STR = { "testSetup", 9 };
+static const String ELEM_BOOL_STR = { "bool", 4 };
+static const String ELEM_INT_STR = { "int", 3 };
+static const String ELEM_BYTETEST_STR = { "byteTest", 8 };
+static const String ELEM_DATETIMETEST_STR = { "dateTimeTest", 12 };
+static const String ELEM_BINARYTEST_STR = { "binaryTest", 10 };
+static const String ELEM_ENUMTEST_STR = { "enumTest", 8 };
 
 /* Attribute names */
-static const String ATTR_VERSION_STR = {"version", 7};
-static const String ATTR_TESTBYTE_STR = {"testByte", 8};
-static const String ATTR_GOAL_STR = {"goal", 4};
-static const String ATTR_ID_STR = {"id", 2};
+static const String ATTR_VERSION_STR = { "version", 7 };
+static const String ATTR_TESTBYTE_STR = { "testByte", 8 };
+static const String ATTR_GOAL_STR = { "goal", 4 };
+static const String ATTR_ID_STR = { "id", 2 };
 
 #endif /* EXIPB_NAMES */
 

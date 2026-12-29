@@ -13,10 +13,10 @@
  */
 
 #include "sTables.h"
-#include "stringManipulate.h"
-#include "memManagement.h"
-#include "hashtable.h"
 #include "dynamicArray.h"
+#include "hashtable.h"
+#include "memManagement.h"
+#include "stringManipulate.h"
 
 /********* BEGIN: String table default entries ***************/
 
@@ -78,409 +78,392 @@ extern CharType ops_LN_3_43[];
 extern CharType ops_LN_3_44[];
 extern CharType ops_LN_3_45[];
 
-const String XML_NAMESPACE = {ops_URI_1, 36};
-const String XML_SCHEMA_INSTANCE = {ops_URI_2, 41};
-const String XML_SCHEMA_NAMESPACE = {ops_URI_3, 32};
+const String XML_NAMESPACE = { ops_URI_1, 36 };
+const String XML_SCHEMA_INSTANCE = { ops_URI_2, 41 };
+const String XML_SCHEMA_NAMESPACE = { ops_URI_3, 32 };
 
-const String URI_1_PFX = {ops_PFX_1_0, 3};
-static const String URI_2_PFX = {ops_PFX_2_0, 3};
+const String URI_1_PFX = { ops_PFX_1_0, 3 };
+static const String URI_2_PFX = { ops_PFX_2_0, 3 };
 
 #define URI_1_LN_SIZE 4
-static const String URI_1_LN[] = {{ops_LN_1_0, 4}, {ops_LN_1_1, 2}, {ops_LN_1_2, 4}, {ops_LN_1_3, 5}};
+static const String URI_1_LN[] = { { ops_LN_1_0, 4 }, { ops_LN_1_1, 2 }, { ops_LN_1_2, 4 }, { ops_LN_1_3, 5 } };
 
 #define URI_2_LN_SIZE 2
-const String URI_2_LN[] = {{ops_LN_2_0, 3}, {ops_LN_2_1, 4}};
+const String URI_2_LN[] = { { ops_LN_2_0, 3 }, { ops_LN_2_1, 4 } };
 
 #define URI_3_LN_SIZE 46
 static const String URI_3_LN[] = {
-			{ops_LN_3_0, 8},
-			{ops_LN_3_1, 6},
-			{ops_LN_3_2, 2},
-			{ops_LN_3_3, 5},
-			{ops_LN_3_4, 6},
-			{ops_LN_3_5, 6},
-			{ops_LN_3_6, 7},
-			{ops_LN_3_7, 8},
-			{ops_LN_3_8, 8},
-			{ops_LN_3_9, 4},
-			{ops_LN_3_10, 5},
-			{ops_LN_3_11, 13},
-			{ops_LN_3_12, 7},
-			{ops_LN_3_13, 6},
-			{ops_LN_3_14, 12},
-			{ops_LN_3_15, 7},
-			{ops_LN_3_16, 4},
-			{ops_LN_3_17, 4},
-			{ops_LN_3_18, 8},
-			{ops_LN_3_19, 7},
-			{ops_LN_3_20, 6},
-			{ops_LN_3_21, 8},
-			{ops_LN_3_22, 5},
-			{ops_LN_3_23, 4},
-			{ops_LN_3_24, 6},
-			{ops_LN_3_25, 9},
-			{ops_LN_3_26, 5},
-			{ops_LN_3_27, 10},
-			{ops_LN_3_28, 9},
-			{ops_LN_3_29, 3},
-			{ops_LN_3_30, 7},
-			{ops_LN_3_31, 8},
-			{ops_LN_3_32, 4},
-			{ops_LN_3_33, 15},
-			{ops_LN_3_34, 18},
-			{ops_LN_3_35, 18},
-			{ops_LN_3_36, 16},
-			{ops_LN_3_37, 15},
-			{ops_LN_3_38, 5},
-			{ops_LN_3_39, 6},
-			{ops_LN_3_40, 4},
-			{ops_LN_3_41, 5},
-			{ops_LN_3_42, 12},
-			{ops_LN_3_43, 11},
-			{ops_LN_3_44, 12},
-			{ops_LN_3_45, 13}
-	};
+    { ops_LN_3_0, 8 },
+    { ops_LN_3_1, 6 },
+    { ops_LN_3_2, 2 },
+    { ops_LN_3_3, 5 },
+    { ops_LN_3_4, 6 },
+    { ops_LN_3_5, 6 },
+    { ops_LN_3_6, 7 },
+    { ops_LN_3_7, 8 },
+    { ops_LN_3_8, 8 },
+    { ops_LN_3_9, 4 },
+    { ops_LN_3_10, 5 },
+    { ops_LN_3_11, 13 },
+    { ops_LN_3_12, 7 },
+    { ops_LN_3_13, 6 },
+    { ops_LN_3_14, 12 },
+    { ops_LN_3_15, 7 },
+    { ops_LN_3_16, 4 },
+    { ops_LN_3_17, 4 },
+    { ops_LN_3_18, 8 },
+    { ops_LN_3_19, 7 },
+    { ops_LN_3_20, 6 },
+    { ops_LN_3_21, 8 },
+    { ops_LN_3_22, 5 },
+    { ops_LN_3_23, 4 },
+    { ops_LN_3_24, 6 },
+    { ops_LN_3_25, 9 },
+    { ops_LN_3_26, 5 },
+    { ops_LN_3_27, 10 },
+    { ops_LN_3_28, 9 },
+    { ops_LN_3_29, 3 },
+    { ops_LN_3_30, 7 },
+    { ops_LN_3_31, 8 },
+    { ops_LN_3_32, 4 },
+    { ops_LN_3_33, 15 },
+    { ops_LN_3_34, 18 },
+    { ops_LN_3_35, 18 },
+    { ops_LN_3_36, 16 },
+    { ops_LN_3_37, 15 },
+    { ops_LN_3_38, 5 },
+    { ops_LN_3_39, 6 },
+    { ops_LN_3_40, 4 },
+    { ops_LN_3_41, 5 },
+    { ops_LN_3_42, 12 },
+    { ops_LN_3_43, 11 },
+    { ops_LN_3_44, 12 },
+    { ops_LN_3_45, 13 }
+};
 
 /********* END: String table default entries ***************/
 
 errorCode createValueTable(ValueTable* valueTable)
 {
-	errorCode tmp_err_code;
+    errorCode tmp_err_code;
 
-	TRY(createDynArray(&valueTable->dynArray, sizeof(ValueEntry), DEFAULT_VALUE_ENTRIES_NUMBER));
+    TRY(createDynArray(&valueTable->dynArray, sizeof(ValueEntry), DEFAULT_VALUE_ENTRIES_NUMBER));
 
-	valueTable->globalId = 0;
+    valueTable->globalId = 0;
 #if HASH_TABLE_USE
-	valueTable->hashTbl = NULL;
+    valueTable->hashTbl = NULL;
 #endif
-	return EXIP_OK;
+    return EXIP_OK;
 }
 
 errorCode addUriEntry(UriTable* uriTable, String uriStr, SmallIndex* uriEntryId)
 {
-	errorCode tmp_err_code;
-	UriEntry* uriEntry;
-	Index uriLEntryId;
+    errorCode tmp_err_code;
+    UriEntry* uriEntry;
+    Index uriLEntryId;
 
-	TRY(addEmptyDynEntry(&uriTable->dynArray, (void**)&uriEntry, &uriLEntryId));
+    TRY(addEmptyDynEntry(&uriTable->dynArray, (void**)&uriEntry, &uriLEntryId));
 
-	// Fill in URI entry
-	uriEntry->uriStr = uriStr;
+    // Fill in URI entry
+    uriEntry->uriStr = uriStr;
 
-	// Create an empty prefix table
-	TRY(createDynArray(&uriEntry->pfxTable.dynArray, sizeof(String), DEFAULT_PFX_ENTRIES_NUMBER));
+    // Create an empty prefix table
+    TRY(createDynArray(&uriEntry->pfxTable.dynArray, sizeof(String), DEFAULT_PFX_ENTRIES_NUMBER));
 
-	// Create local names table for this URI
-	TRY(createDynArray(&uriEntry->lnTable.dynArray, sizeof(LnEntry), DEFAULT_LN_ENTRIES_NUMBER));
+    // Create local names table for this URI
+    TRY(createDynArray(&uriEntry->lnTable.dynArray, sizeof(LnEntry), DEFAULT_LN_ENTRIES_NUMBER));
 
-	*uriEntryId = (SmallIndex)uriLEntryId;
-	return EXIP_OK;
+    *uriEntryId = (SmallIndex)uriLEntryId;
+    return EXIP_OK;
 }
 
 errorCode addLnEntry(LnTable* lnTable, String lnStr, Index* lnEntryId)
 {
-	errorCode tmp_err_code;
-	LnEntry* lnEntry;
+    errorCode tmp_err_code;
+    LnEntry* lnEntry;
 
-	TRY(addEmptyDynEntry(&lnTable->dynArray, (void**)&lnEntry, lnEntryId));
+    TRY(addEmptyDynEntry(&lnTable->dynArray, (void**)&lnEntry, lnEntryId));
 
-	// Fill in local names entry
-	lnEntry->lnStr = lnStr;
-	lnEntry->elemGrammar = INDEX_MAX;
-	lnEntry->typeGrammar = INDEX_MAX;
+    // Fill in local names entry
+    lnEntry->lnStr = lnStr;
+    lnEntry->elemGrammar = INDEX_MAX;
+    lnEntry->typeGrammar = INDEX_MAX;
 #if VALUE_CROSSTABLE_USE
-	// The Vx table is created on-demand (additions to value cross table are done when a value is inserted in the value table)
-	lnEntry->vxTable = NULL;
+    // The Vx table is created on-demand (additions to value cross table
+    // are done when a value is inserted in the value table)
+    lnEntry->vxTable = NULL;
 #endif
-	return EXIP_OK;
+    return EXIP_OK;
 }
 
 errorCode addValueEntry(EXIStream* strm, String valueStr, QNameID qnameID)
 {
-	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
-	ValueEntry* valueEntry = NULL;
-	Index valueEntryId;
+    errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+    ValueEntry* valueEntry = NULL;
+    Index valueEntryId;
 
 #if VALUE_CROSSTABLE_USE
-	Index vxEntryId;
-	{
-		struct LnEntry* lnEntry;
-		VxEntry vxEntry;
+    Index vxEntryId;
+    {
+        struct LnEntry* lnEntry;
+        VxEntry vxEntry;
 
-		// Find the local name entry from QNameID
-		lnEntry = &GET_LN_URI_QNAME(strm->schema->uriTable, qnameID);
+        // Find the local name entry from QNameID
+        lnEntry = &GET_LN_URI_QNAME(strm->schema->uriTable, qnameID);
 
-		// Add entry to the local name entry's value cross table (vxTable)
-		if(lnEntry->vxTable == NULL)
-		{
-			lnEntry->vxTable = memManagedAllocate(&strm->memList, sizeof(VxTable));
-			if(lnEntry->vxTable == NULL)
-				return EXIP_MEMORY_ALLOCATION_ERROR;
+        // Add entry to the local name entry's value cross table (vxTable)
+        if (lnEntry->vxTable == NULL) {
+            lnEntry->vxTable = memManagedAllocate(&strm->memList, sizeof(VxTable));
+            if (lnEntry->vxTable == NULL)
+                return EXIP_MEMORY_ALLOCATION_ERROR;
 
-			// First value entry - create the vxTable
-			TRY(createDynArray(&lnEntry->vxTable->dynArray, sizeof(VxEntry), DEFAULT_VX_ENTRIES_NUMBER));
-		}
+            // First value entry - create the vxTable
+            TRY(createDynArray(&lnEntry->vxTable->dynArray, sizeof(VxEntry), DEFAULT_VX_ENTRIES_NUMBER));
+        }
 
-		assert(lnEntry->vxTable->vx);
+        assert(lnEntry->vxTable->vx);
 
-		// Set the global ID in the value cross table entry
-		vxEntry.globalId = strm->valueTable.globalId;
+        // Set the global ID in the value cross table entry
+        vxEntry.globalId = strm->valueTable.globalId;
 
-		// Add the entry
-		TRY(addDynEntry(&lnEntry->vxTable->dynArray, (void*) &vxEntry, &vxEntryId));
-	}
+        // Add the entry
+        TRY(addDynEntry(&lnEntry->vxTable->dynArray, (void*)&vxEntry, &vxEntryId));
+    }
 #endif
 
-	// If the global ID is less than the actual array size, we must have wrapped around
-	// In this case, we must reuse an existing entry
-	if(strm->valueTable.globalId < strm->valueTable.count)
-	{
-		// Get the existing value entry
-		valueEntry = &strm->valueTable.value[strm->valueTable.globalId];
+    // If the global ID is less than the actual array size, we must have wrapped around
+    // In this case, we must reuse an existing entry
+    if (strm->valueTable.globalId < strm->valueTable.count) {
+        // Get the existing value entry
+        valueEntry = &strm->valueTable.value[strm->valueTable.globalId];
 
 #if VALUE_CROSSTABLE_USE
-		assert(GET_LN_URI_QNAME(strm->schema->uriTable, valueEntry->locValuePartition.forQNameId).vxTable);
-		// Null out the existing cross table entry
-		GET_LN_URI_QNAME(strm->schema->uriTable, valueEntry->locValuePartition.forQNameId).vxTable->vx[valueEntry->locValuePartition.vxEntryId].globalId = INDEX_MAX;
+        assert(GET_LN_URI_QNAME(strm->schema->uriTable, valueEntry->locValuePartition.forQNameId).vxTable);
+        // Null out the existing cross table entry
+        GET_LN_URI_QNAME(strm->schema->uriTable, valueEntry->locValuePartition.forQNameId)
+            .vxTable->vx[valueEntry->locValuePartition.vxEntryId]
+            .globalId = INDEX_MAX;
 #endif
 
 #if HASH_TABLE_USE
-		// Remove existing value string from hash table (if present)
-		if(strm->valueTable.hashTbl != NULL)
-		{
-			hashtable_remove(strm->valueTable.hashTbl, valueEntry->valueStr);
-		}
+        // Remove existing value string from hash table (if present)
+        if (strm->valueTable.hashTbl != NULL) {
+            hashtable_remove(strm->valueTable.hashTbl, valueEntry->valueStr);
+        }
 #endif
-		// Free the memory allocated by the previous string entry
-		EXIP_MFREE(valueEntry->valueStr.str);
-	}
-	else
-	{
-		// We are filling up the array and have not wrapped round yet
-		// See http://www.w3.org/TR/exi/#encodingOptimizedForMisses
-		TRY(addEmptyDynEntry(&strm->valueTable.dynArray, (void**)&valueEntry, &valueEntryId));
-	}
+        // Free the memory allocated by the previous string entry
+        EXIP_MFREE(valueEntry->valueStr.str);
+    } else {
+        // We are filling up the array and have not wrapped round yet
+        // See http://www.w3.org/TR/exi/#encodingOptimizedForMisses
+        TRY(addEmptyDynEntry(&strm->valueTable.dynArray, (void**)&valueEntry, &valueEntryId));
+    }
 
-	// Set the value entry fields
-	valueEntry->valueStr = valueStr;
+    // Set the value entry fields
+    valueEntry->valueStr = valueStr;
 #if VALUE_CROSSTABLE_USE
-	valueEntry->locValuePartition.forQNameId = qnameID;
-	valueEntry->locValuePartition.vxEntryId = vxEntryId;
+    valueEntry->locValuePartition.forQNameId = qnameID;
+    valueEntry->locValuePartition.vxEntryId = vxEntryId;
 #endif
 
 #if HASH_TABLE_USE
-	// Add value string to hash table (if present)
-	if(strm->valueTable.hashTbl != NULL)
-	{
-		TRY(hashtable_insert(strm->valueTable.hashTbl, valueStr, strm->valueTable.globalId));
-	}
+    // Add value string to hash table (if present)
+    if (strm->valueTable.hashTbl != NULL) {
+        TRY(hashtable_insert(strm->valueTable.hashTbl, valueStr, strm->valueTable.globalId));
+    }
 #endif
 
-	// Increment global ID
-	strm->valueTable.globalId++;
+    // Increment global ID
+    strm->valueTable.globalId++;
 
-	// The value table is limited by valuePartitionCapacity. If we have exceeded, we wrap around
-	// to the beginning of the value table and null out existing IDs in the corresponding
-	// cross table IDs
-	if(strm->valueTable.globalId == strm->header.opts.valuePartitionCapacity)
-		strm->valueTable.globalId = 0;
+    // The value table is limited by valuePartitionCapacity. If we have exceeded, we wrap around
+    // to the beginning of the value table and null out existing IDs in the corresponding
+    // cross table IDs
+    if (strm->valueTable.globalId == strm->header.opts.valuePartitionCapacity)
+        strm->valueTable.globalId = 0;
 
-	return EXIP_OK;
+    return EXIP_OK;
 }
 
 errorCode addPfxEntry(PfxTable* pfxTable, String pfxStr, SmallIndex* pfxEntryId)
 {
-	errorCode tmp_err_code;
-	String* strEntry;
+    errorCode tmp_err_code;
+    String* strEntry;
 
-	TRY(addEmptyDynEntry(&pfxTable->dynArray, (void**)&strEntry, pfxEntryId));
+    TRY(addEmptyDynEntry(&pfxTable->dynArray, (void**)&strEntry, pfxEntryId));
 
-	// Fill in local names entry
-	strEntry->length = pfxStr.length;
-	strEntry->str = pfxStr.str;
+    // Fill in local names entry
+    strEntry->length = pfxStr.length;
+    strEntry->str = pfxStr.str;
 
-	return EXIP_OK;
+    return EXIP_OK;
 }
 
-errorCode createUriTableEntry(UriTable* uriTable, const String uri, int createPfx, const String pfx, const String* lnBase, Index lnSize)
+errorCode createUriTableEntry(UriTable* uriTable, const String uri, int createPfx, const String pfx,
+    const String* lnBase, Index lnSize)
 {
-	errorCode tmp_err_code;
-	Index i;
-	SmallIndex pfxEntryId;
-	SmallIndex uriEntryId;
-	Index lnEntryId;
-	UriEntry* uriEntry;
+    errorCode tmp_err_code;
+    Index i;
+    SmallIndex pfxEntryId;
+    SmallIndex uriEntryId;
+    Index lnEntryId;
+    UriEntry* uriEntry;
 
-	// Add resulting String to URI table (creates lnTable as well)
-	TRY(addUriEntry(uriTable, uri, &uriEntryId));
+    // Add resulting String to URI table (creates lnTable as well)
+    TRY(addUriEntry(uriTable, uri, &uriEntryId));
 
-	// Get ptr. to URI Entry
-	uriEntry = &uriTable->uri[uriEntryId];
+    // Get ptr. to URI Entry
+    uriEntry = &uriTable->uri[uriEntryId];
 
-	if(createPfx)
-		TRY(addPfxEntry(&uriEntry->pfxTable, pfx, &pfxEntryId));
+    if (createPfx)
+        TRY(addPfxEntry(&uriEntry->pfxTable, pfx, &pfxEntryId));
 
-	for(i = 0; i < lnSize; i++)
-	{
-		TRY(addLnEntry(&uriEntry->lnTable, lnBase[i], &lnEntryId));
-	}
-	return EXIP_OK;
+    for (i = 0; i < lnSize; i++) {
+        TRY(addLnEntry(&uriEntry->lnTable, lnBase[i], &lnEntryId));
+    }
+    return EXIP_OK;
 }
 
 errorCode createUriTableEntries(UriTable* uriTable, bool withSchema)
 {
-	errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
-	String emptyStr;
-	getEmptyString(&emptyStr);
+    errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
+    String emptyStr;
+    getEmptyString(&emptyStr);
 
-	// See http://www.w3.org/TR/exi/#initialUriValues
+    // See http://www.w3.org/TR/exi/#initialUriValues
 
-	// URI 0: "" (empty string)
-	TRY(createUriTableEntry(uriTable,
-									   emptyStr,   // Namespace - empty string
-									   true, // Create prefix entry
-									   emptyStr,   // Prefix entry - empty string
-									   NULL, // No local names
-									   0));
+    // URI 0: "" (empty string)
+    TRY(createUriTableEntry(uriTable,
+        emptyStr, // Namespace - empty string
+        true, // Create prefix entry
+        emptyStr, // Prefix entry - empty string
+        NULL, // No local names
+        0));
 
-	// URI 1: "http://www.w3.org/XML/1998/namespace"
-	TRY(createUriTableEntry(uriTable,
-									   XML_NAMESPACE,     // URI: "http://www.w3.org/XML/1998/namespace"
-									   true,      // Create prefix entry
-									   URI_1_PFX, // Prefix: "xml"
-									   URI_1_LN,  // Add local names
-									   URI_1_LN_SIZE));
+    // URI 1: "http://www.w3.org/XML/1998/namespace"
+    TRY(createUriTableEntry(uriTable,
+        XML_NAMESPACE, // URI: "http://www.w3.org/XML/1998/namespace"
+        true, // Create prefix entry
+        URI_1_PFX, // Prefix: "xml"
+        URI_1_LN, // Add local names
+        URI_1_LN_SIZE));
 
-	// URI 2: "http://www.w3.org/2001/XMLSchema-instance"
-	TRY(createUriTableEntry(uriTable,
-									   XML_SCHEMA_INSTANCE,     // URI: "http://www.w3.org/2001/XMLSchema-instance"
-									   true,		// Create prefix entry
-									   URI_2_PFX, // Prefix: "xsi"
-									   URI_2_LN,  // Add local names
-									   URI_2_LN_SIZE));
+    // URI 2: "http://www.w3.org/2001/XMLSchema-instance"
+    TRY(createUriTableEntry(uriTable,
+        XML_SCHEMA_INSTANCE, // URI: "http://www.w3.org/2001/XMLSchema-instance"
+        true, // Create prefix entry
+        URI_2_PFX, // Prefix: "xsi"
+        URI_2_LN, // Add local names
+        URI_2_LN_SIZE));
 
-	if(withSchema == true)
-	{
-		// URI 3: "http://www.w3.org/2001/XMLSchema"
-		TRY(createUriTableEntry(uriTable,
-										   XML_SCHEMA_NAMESPACE,    // URI: "http://www.w3.org/2001/XMLSchema"
-										   false,    // No prefix entry (see http://www.w3.org/TR/exi/#initialPrefixValues) 
-										   emptyStr,     // (no prefix)
-										   URI_3_LN, // Add local names
-										   URI_3_LN_SIZE));
-	}
+    if (withSchema == true) {
+        // URI 3: "http://www.w3.org/2001/XMLSchema"
+        TRY(createUriTableEntry(uriTable,
+            XML_SCHEMA_NAMESPACE, // URI: "http://www.w3.org/2001/XMLSchema"
+            false, // No prefix entry (see http://www.w3.org/TR/exi/#initialPrefixValues)
+            emptyStr, // (no prefix)
+            URI_3_LN, // Add local names
+            URI_3_LN_SIZE));
+    }
 
-	return EXIP_OK;
+    return EXIP_OK;
 }
 
 bool lookupUri(UriTable* uriTable, String uriStr, SmallIndex* uriEntryId)
 {
-	SmallIndex i;
+    SmallIndex i;
 
-	if(uriTable == NULL)
-		return false;
+    if (uriTable == NULL)
+        return false;
 
-	for(i = 0; i < uriTable->count; i++)
-	{
-		if(stringEqual(uriTable->uri[i].uriStr, uriStr))
-		{
-			*uriEntryId = i;
-			return true;
-		}
-	}
-	return false;
+    for (i = 0; i < uriTable->count; i++) {
+        if (stringEqual(uriTable->uri[i].uriStr, uriStr)) {
+            *uriEntryId = i;
+            return true;
+        }
+    }
+    return false;
 }
 
 bool lookupLn(LnTable* lnTable, String lnStr, Index* lnEntryId)
 {
-	Index i;
+    Index i;
 
-	if(lnTable == NULL)
-		return false;
-	for(i = 0; i < lnTable->count; i++)
-	{
-		if(stringEqual(lnTable->ln[i].lnStr, lnStr))
-		{
-			*lnEntryId = i;
-			return true;
-		}
-	}
-	return false;
+    if (lnTable == NULL)
+        return false;
+    for (i = 0; i < lnTable->count; i++) {
+        if (stringEqual(lnTable->ln[i].lnStr, lnStr)) {
+            *lnEntryId = i;
+            return true;
+        }
+    }
+    return false;
 }
 
 bool lookupPfx(PfxTable* pfxTable, String pfxStr, SmallIndex* pfxEntryId)
 {
-	SmallIndex i;
+    SmallIndex i;
 
-	for(i = 0; i < pfxTable->count; i++)
-	{
-		if(stringEqual(pfxTable->pfx[i], pfxStr))
-		{
-			*pfxEntryId = i;
-			return true;
-		}
-	}
-	return false;
+    for (i = 0; i < pfxTable->count; i++) {
+        if (stringEqual(pfxTable->pfx[i], pfxStr)) {
+            *pfxEntryId = i;
+            return true;
+        }
+    }
+    return false;
 }
 
 #if VALUE_CROSSTABLE_USE
 bool lookupVx(ValueTable* valueTable, VxTable* vxTable, String valueStr, Index* vxEntryId)
 {
-	Index i;
-	VxEntry* vxEntry;
-	ValueEntry* valueEntry;
+    Index i;
+    VxEntry* vxEntry;
+    ValueEntry* valueEntry;
 
-	if(vxTable == NULL || vxTable->vx == NULL)
-		return false;
+    if (vxTable == NULL || vxTable->vx == NULL)
+        return false;
 
-	for(i = 0; i < vxTable->count; i++)
-	{
-		vxEntry = vxTable->vx + i;
-		if(vxEntry->globalId == INDEX_MAX) // The value was removed from the local value partition
-			continue;
-		valueEntry = valueTable->value + vxEntry->globalId;
-		if(stringEqual(valueEntry->valueStr, valueStr))
-		{
-			*vxEntryId = i;
-			return true;
-		}
-	}
-	return false;
+    for (i = 0; i < vxTable->count; i++) {
+        vxEntry = vxTable->vx + i;
+        if (vxEntry->globalId == INDEX_MAX) // The value was removed from the local value partition
+            continue;
+        valueEntry = valueTable->value + vxEntry->globalId;
+        if (stringEqual(valueEntry->valueStr, valueStr)) {
+            *vxEntryId = i;
+            return true;
+        }
+    }
+    return false;
 }
 #endif
 
 bool lookupValue(ValueTable* valueTable, String valueStr, Index* valueEntryId)
 {
-	Index i;
-	ValueEntry* valueEntry;
+    Index i;
+    ValueEntry* valueEntry;
 
-	assert(valueTable);
+    assert(valueTable);
 
 #if HASH_TABLE_USE
-	if(valueTable->hashTbl != NULL)
-	{
-		// Use hash table search
-		i = hashtable_search(valueTable->hashTbl, valueStr);
-		if(i != INDEX_MAX)
-		{
-			*valueEntryId = i;
-			return true;
-		}
-	}
-	else
+    if (valueTable->hashTbl != NULL) {
+        // Use hash table search
+        i = hashtable_search(valueTable->hashTbl, valueStr);
+        if (i != INDEX_MAX) {
+            *valueEntryId = i;
+            return true;
+        }
+    } else
 #endif
-	{
-		// No hash table - linear search
-		for(i = 0; i < valueTable->count; i++)
-		{
-			valueEntry = valueTable->value + i;
-			if(stringEqual(valueEntry->valueStr, valueStr))
-			{
-				*valueEntryId = i;
-				return true;
-			}
-		}
-	}
+    {
+        // No hash table - linear search
+        for (i = 0; i < valueTable->count; i++) {
+            valueEntry = valueTable->value + i;
+            if (stringEqual(valueEntry->valueStr, valueStr)) {
+                *valueEntryId = i;
+                return true;
+            }
+        }
+    }
 
-	return false;
+    return false;
 }

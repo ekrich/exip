@@ -28,7 +28,8 @@
  * @param[out] prodHit the matched grammar production
  * @return Error handling code
  */
-errorCode encodeProduction(EXIStream* strm, EventTypeClass eventClass, bool isSchemaType, QName* qname, EXITypeClass chTypeClass, Production* prodHit);
+errorCode encodeProduction(EXIStream* strm, EventTypeClass eventClass, bool isSchemaType, QName* qname,
+    EXITypeClass chTypeClass, Production* prodHit);
 
 /**
  * @brief Encodes String value into EXI stream

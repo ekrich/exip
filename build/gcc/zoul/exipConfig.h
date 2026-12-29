@@ -12,30 +12,35 @@
  * @author Rumen Kyusakov
  */
 
-
 #include "os/lib/heapmem.h"
 
 #ifndef EXIPCONFIG_H_
 #define EXIPCONFIG_H_
 
-#define ON  1
+#define ON 1
 #define OFF 0
 
-#define EXIP_DEBUG  	  OFF
+#define EXIP_DEBUG OFF
 #define EXIP_DEBUG_LEVEL INFO
 
-#define DEBUG_STREAM_IO   OFF
-#define DEBUG_COMMON      OFF
-#define DEBUG_CONTENT_IO  OFF
-#define DEBUG_GRAMMAR     OFF
+#define DEBUG_STREAM_IO OFF
+#define DEBUG_COMMON OFF
+#define DEBUG_CONTENT_IO OFF
+#define DEBUG_GRAMMAR OFF
 #define DEBUG_GRAMMAR_GEN OFF
-#define DEBUG_BINDING     OFF
+#define DEBUG_BINDING OFF
 #define DEBUG_STRING_TBLS OFF
 
-#define DEBUG_CHAR_OUTPUT(character)	do {_printf ("%c", character);} while(0)
-#define DEBUG_OUTPUT(msg)	do {_printf msg;} while(0)
+#define DEBUG_CHAR_OUTPUT(character) \
+    do {                             \
+        _printf("%c", character);    \
+    } while (0)
+#define DEBUG_OUTPUT(msg) \
+    do {                  \
+        _printf msg;      \
+    } while (0)
 
-//#define assert(ignore)((void) 0)
+// #define assert(ignore)((void) 0)
 
 /**
  * Define the memory allocation and freeing functions
@@ -50,24 +55,22 @@
 #define MAX_HASH_TABLE_SIZE 3000
 #define DYN_ARRAY_USE ON
 
-
 // Some types in procTypes.h
 #define EXIP_UNSIGNED_INTEGER uint32_t
 #define EXIP_INTEGER int32_t
 
-struct ThinFloat
-{
-	int32_t mantissa;
-	char exponent;
+struct ThinFloat {
+    int32_t mantissa;
+    char exponent;
 };
 
 #define EXIP_FLOAT struct ThinFloat
 
-//#define LLONG_MAX LONG_MAX
-//#define LLONG_MIN LONG_MIN
+// #define LLONG_MAX LONG_MAX
+// #define LLONG_MIN LONG_MIN
 
-#define DEFAULT_GRAMMAR_TABLE         40
-#define DEFAULT_SIMPLE_GRAMMAR_TABLE  55
+#define DEFAULT_GRAMMAR_TABLE 40
+#define DEFAULT_SIMPLE_GRAMMAR_TABLE 55
 
 #define EXIP_INDEX uint16_t
 #define EXIP_INDEX_MAX UINT16_MAX
@@ -111,8 +114,8 @@ struct ThinFloat
 #define EXI_PROFILE_DEFAULT OFF
 
 #if EXI_PROFILE_DEFAULT
-# define VALUE_CROSSTABLE_USE  OFF
-# define BUILD_IN_GRAMMARS_USE OFF
+#define VALUE_CROSSTABLE_USE OFF
+#define BUILD_IN_GRAMMARS_USE OFF
 #else
 // Configure here which of the EXI features/components to be included in the compilation:
 
@@ -122,7 +125,7 @@ struct ThinFloat
  * local value tables is valid EXI stream can be decoded with full-fledged EXI processor.
  * Disabling the local values indexing is used in EXI Profile
  * and can possibly found use in other application profiles of the EXI spec. */
-#define VALUE_CROSSTABLE_USE  ON
+#define VALUE_CROSSTABLE_USE ON
 
 /* Whether to enable the use of build-in grammars.
  * NOTE: Only useful for schema STRICT mode processing without schema extension points

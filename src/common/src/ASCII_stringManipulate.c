@@ -18,25 +18,25 @@
 #include <string.h>
 /* Other standard C lib and then local includes */
 #include <stdlib.h>
-#include "stringManipulate.h"
 #include "memManagement.h"
+#include "stringManipulate.h"
 
 #define PARSING_STRING_MAX_LENGTH 100
 
 errorCode allocateStringMemory(CharType** str, Index UCSchars)
 {
-	*str = EXIP_MALLOC(sizeof(CharType)*UCSchars);
-	if((*str) == NULL)
-		return EXIP_MEMORY_ALLOCATION_ERROR;
-	return EXIP_OK;
+    *str = EXIP_MALLOC(sizeof(CharType) * UCSchars);
+    if ((*str) == NULL)
+        return EXIP_MEMORY_ALLOCATION_ERROR;
+    return EXIP_OK;
 }
 
 errorCode allocateStringMemoryManaged(CharType** str, Index UCSchars, AllocList* memList)
 {
-	(*str) = (CharType*) memManagedAllocate(memList, sizeof(CharType)*UCSchars);
-	if((*str) == NULL)
-		return EXIP_MEMORY_ALLOCATION_ERROR;
-	return EXIP_OK;
+    (*str) = (CharType*)memManagedAllocate(memList, sizeof(CharType) * UCSchars);
+    if ((*str) == NULL)
+        return EXIP_MEMORY_ALLOCATION_ERROR;
+    return EXIP_OK;
 }
 
 /**
@@ -44,305 +44,289 @@ errorCode allocateStringMemoryManaged(CharType** str, Index UCSchars, AllocList*
  */
 errorCode writeCharToString(String* str, uint32_t code_point, Index* writerPosition)
 {
-	if(*writerPosition >= str->length)
-		return EXIP_OUT_OF_BOUND_BUFFER;
-	str->str[*writerPosition] = (CharType) code_point;
-	*writerPosition += 1;
-	return EXIP_OK;
+    if (*writerPosition >= str->length)
+        return EXIP_OUT_OF_BOUND_BUFFER;
+    str->str[*writerPosition] = (CharType)code_point;
+    *writerPosition += 1;
+    return EXIP_OK;
 }
 
 void getEmptyString(String* emptyStr)
 {
-	emptyStr->length = 0;
-	emptyStr->str = NULL;
+    emptyStr->length = 0;
+    emptyStr->str = NULL;
 }
 
 bool isStringEmpty(const String* str)
 {
-	if(str == NULL || str->length == 0)
-		return 1;
-	return 0;
+    if (str == NULL || str->length == 0)
+        return 1;
+    return 0;
 }
 
 errorCode asciiToString(const char* inStr, String* outStr, AllocList* memList, bool clone)
 {
-	outStr->length = strlen(inStr);
-	if(outStr->length > 0)  // If == 0 -> empty string
-	{
-		if(clone == false)
-		{
-			outStr->str = (CharType*) inStr;
-			return EXIP_OK;
-		}
-		else
-		{
-			outStr->str = (CharType*) memManagedAllocate(memList, sizeof(CharType)*(outStr->length));
-			if(outStr->str == NULL)
-				return EXIP_MEMORY_ALLOCATION_ERROR;
-			memcpy(outStr->str, inStr, outStr->length);
-			return EXIP_OK;
-		}
-	}
-	else
-		outStr->str = NULL;
-	return EXIP_OK;
+    outStr->length = strlen(inStr);
+    if (outStr->length > 0) // If == 0 -> empty string
+    {
+        if (clone == false) {
+            outStr->str = (CharType*)inStr;
+            return EXIP_OK;
+        } else {
+            outStr->str = (CharType*)memManagedAllocate(memList, sizeof(CharType) * (outStr->length));
+            if (outStr->str == NULL)
+                return EXIP_MEMORY_ALLOCATION_ERROR;
+            memcpy(outStr->str, inStr, outStr->length);
+            return EXIP_OK;
+        }
+    } else
+        outStr->str = NULL;
+    return EXIP_OK;
 }
 
 bool stringEqual(const String str1, const String str2)
 {
-	if(str1.length != str2.length)
-		return 0;
-	else if(str1.length == 0)
-		return 1;
-	else // The strings have the same length
-	{
-		Index i;
-		for(i = 0; i < str1.length; i++)
-		{
-			if(str1.str[i] != str2.str[i])
-				return 0;
-		}
-		return 1;
-	}
+    if (str1.length != str2.length)
+        return 0;
+    else if (str1.length == 0)
+        return 1;
+    else // The strings have the same length
+    {
+        Index i;
+        for (i = 0; i < str1.length; i++) {
+            if (str1.str[i] != str2.str[i])
+                return 0;
+        }
+        return 1;
+    }
 }
 
 bool stringEqualToAscii(const String str1, const char* str2)
 {
-	if(str1.length != strlen(str2))
-		return 0;
-	else // The strings have the same length
-	{
-		Index i;
-		for(i = 0; i < str1.length; i++)
-		{
-			if(str1.str[i] != str2[i])
-				return 0;
-		}
-		return 1;
-	}
+    if (str1.length != strlen(str2))
+        return 0;
+    else // The strings have the same length
+    {
+        Index i;
+        for (i = 0; i < str1.length; i++) {
+            if (str1.str[i] != str2[i])
+                return 0;
+        }
+        return 1;
+    }
 }
 
 int stringCompare(const String str1, const String str2)
 {
-	/* Check for NULL string pointers */
-	if(str1.str == NULL)
-	{
-		if(str2.str == NULL)
-			return 0;
-		return -1;
-	}
-	else if(str2.str == NULL)
-		return 1;
-	else // None of the strings is NULL
-	{
-		int diff;
-		Index i;
-		for(i = 0; i < str1.length && i < str2.length; i++)
-		{
-			diff = str1.str[i] - str2.str[i];
-			if(diff)
-				return diff; // There is a difference in the characters at index i
-		}
-		/* Up to index i the strings have the same characters and might differ only in length*/
-		return str1.length - str2.length;
-	}
+    /* Check for NULL string pointers */
+    if (str1.str == NULL) {
+        if (str2.str == NULL)
+            return 0;
+        return -1;
+    } else if (str2.str == NULL)
+        return 1;
+    else // None of the strings is NULL
+    {
+        int diff;
+        Index i;
+        for (i = 0; i < str1.length && i < str2.length; i++) {
+            diff = str1.str[i] - str2.str[i];
+            if (diff)
+                return diff; // There is a difference in the characters at index i
+        }
+        /* Up to index i the strings have the same characters and might differ only in length*/
+        return str1.length - str2.length;
+    }
 }
 
 uint32_t readCharFromString(const String* str, Index* readerPosition)
 {
-	assert(*readerPosition < str->length);
-	*readerPosition += 1;
-	return (uint32_t) str->str[*readerPosition - 1];
+    assert(*readerPosition < str->length);
+    *readerPosition += 1;
+    return (uint32_t)str->str[*readerPosition - 1];
 }
 
 errorCode cloneString(const String* src, String* newStr)
 {
-	if(newStr == NULL)
-		return EXIP_NULL_POINTER_REF;
-	newStr->str = EXIP_MALLOC(sizeof(CharType)*src->length);
-	if(newStr->str == NULL)
-		return EXIP_MEMORY_ALLOCATION_ERROR;
-	newStr->length = src->length;
-	memcpy(newStr->str, src->str, src->length);
-	return EXIP_OK;
+    if (newStr == NULL)
+        return EXIP_NULL_POINTER_REF;
+    newStr->str = EXIP_MALLOC(sizeof(CharType) * src->length);
+    if (newStr->str == NULL)
+        return EXIP_MEMORY_ALLOCATION_ERROR;
+    newStr->length = src->length;
+    memcpy(newStr->str, src->str, src->length);
+    return EXIP_OK;
 }
 
 errorCode cloneStringManaged(const String* src, String* newStr, AllocList* memList)
 {
-	if(newStr == NULL)
-		return EXIP_NULL_POINTER_REF;
-	newStr->str = memManagedAllocate(memList, sizeof(CharType)*src->length);
-	if(newStr->str == NULL)
-		return EXIP_MEMORY_ALLOCATION_ERROR;
-	newStr->length = src->length;
-	memcpy(newStr->str, src->str, src->length);
-	return EXIP_OK;
+    if (newStr == NULL)
+        return EXIP_NULL_POINTER_REF;
+    newStr->str = memManagedAllocate(memList, sizeof(CharType) * src->length);
+    if (newStr->str == NULL)
+        return EXIP_MEMORY_ALLOCATION_ERROR;
+    newStr->length = src->length;
+    memcpy(newStr->str, src->str, src->length);
+    return EXIP_OK;
 }
 
 Index getIndexOfChar(const String* src, CharType sCh)
 {
-	Index i;
+    Index i;
 
-	for(i = 0; i < src->length; i++)
-	{
-		if(src->str[i] == sCh)
-			return i;
-	}
-	return INDEX_MAX;
+    for (i = 0; i < src->length; i++) {
+        if (src->str[i] == sCh)
+            return i;
+    }
+    return INDEX_MAX;
 }
 
 errorCode stringToInteger(const String* src, int* number)
 {
-	char buff[PARSING_STRING_MAX_LENGTH];
-	long result;
-	char *endPointer;
+    char buff[PARSING_STRING_MAX_LENGTH];
+    long result;
+    char* endPointer;
 
-	if(src->length == 0 || src->length >= PARSING_STRING_MAX_LENGTH)
-		return EXIP_INVALID_STRING_OPERATION;
+    if (src->length == 0 || src->length >= PARSING_STRING_MAX_LENGTH)
+        return EXIP_INVALID_STRING_OPERATION;
 
-	memcpy(buff, src->str, src->length);
-	buff[src->length] = '\0';
+    memcpy(buff, src->str, src->length);
+    buff[src->length] = '\0';
 
-	result = strtol(buff, &endPointer, 10);
+    result = strtol(buff, &endPointer, 10);
 
-	if(result == LONG_MAX || result == LONG_MIN || *src->str == *endPointer)
-		return EXIP_INVALID_STRING_OPERATION;
+    if (result == LONG_MAX || result == LONG_MIN || *src->str == *endPointer)
+        return EXIP_INVALID_STRING_OPERATION;
 
-	if(result >= INT_MAX || result <= INT_MIN)
-		return EXIP_OUT_OF_BOUND_BUFFER;
+    if (result >= INT_MAX || result <= INT_MIN)
+        return EXIP_OUT_OF_BOUND_BUFFER;
 
-	*number = (int) result;
+    *number = (int)result;
 
-	return EXIP_OK;
+    return EXIP_OK;
 }
 
 errorCode stringToInt64(const String* src, int64_t* number)
 {
-	char buff[PARSING_STRING_MAX_LENGTH];
-	long long result;
-	char *endPointer;
+    char buff[PARSING_STRING_MAX_LENGTH];
+    long long result;
+    char* endPointer;
 
-	if(src->length == 0 || src->length >= PARSING_STRING_MAX_LENGTH)
-		return EXIP_INVALID_STRING_OPERATION;
+    if (src->length == 0 || src->length >= PARSING_STRING_MAX_LENGTH)
+        return EXIP_INVALID_STRING_OPERATION;
 
-	memcpy(buff, src->str, src->length);
-	buff[src->length] = '\0';
+    memcpy(buff, src->str, src->length);
+    buff[src->length] = '\0';
 
-	result = strtoll(buff, &endPointer, 10);
+    result = strtoll(buff, &endPointer, 10);
 
-	if(result == LLONG_MAX || result == LLONG_MIN || *src->str == *endPointer)
-		return EXIP_INVALID_STRING_OPERATION;
+    if (result == LLONG_MAX || result == LLONG_MIN || *src->str == *endPointer)
+        return EXIP_INVALID_STRING_OPERATION;
 
-	if(result >= LLONG_MAX || result <= LLONG_MIN)
-		return EXIP_OUT_OF_BOUND_BUFFER;
+    if (result >= LLONG_MAX || result <= LLONG_MIN)
+        return EXIP_OUT_OF_BOUND_BUFFER;
 
-	*number = (int64_t) result;
+    *number = (int64_t)result;
 
-	return EXIP_OK;
+    return EXIP_OK;
 }
 
 #if EXIP_IMPLICIT_DATA_TYPE_CONVERSION
 
 errorCode integerToString(Integer number, String* outStr)
 {
-	return EXIP_NOT_IMPLEMENTED_YET;
+    return EXIP_NOT_IMPLEMENTED_YET;
 }
 
 errorCode booleanToString(bool b, String* outStr)
 {
-	return EXIP_NOT_IMPLEMENTED_YET;
+    return EXIP_NOT_IMPLEMENTED_YET;
 }
 
 errorCode floatToString(Float f, String* outStr)
 {
-	return EXIP_NOT_IMPLEMENTED_YET;
+    return EXIP_NOT_IMPLEMENTED_YET;
 }
 
 errorCode decimalToString(Decimal d, String* outStr)
 {
-	return EXIP_NOT_IMPLEMENTED_YET;
+    return EXIP_NOT_IMPLEMENTED_YET;
 }
 
 errorCode dateTimeToString(EXIPDateTime dt, String* outStr)
 {
-	return EXIP_NOT_IMPLEMENTED_YET;
+    return EXIP_NOT_IMPLEMENTED_YET;
 }
 
 #endif /* EXIP_IMPLICIT_DATA_TYPE_CONVERSION */
 
 errorCode normalizeWhitespace(String* str, WSType wsType)
 {
-	if(str == NULL || str->str == NULL)
-		return EXIP_NULL_POINTER_REF;
+    if (str == NULL || str->str == NULL)
+        return EXIP_NULL_POINTER_REF;
 
-	if(str->length == 0 || wsType == WHITESPACE_PRESERVE)
-		return EXIP_OK;  // Nothing to normalize
+    if (str->length == 0 || wsType == WHITESPACE_PRESERVE)
+        return EXIP_OK; // Nothing to normalize
 
-	Index readPos, writePos;
-	CharType ch;
-	bool inWhitespace = false;
+    Index readPos, writePos;
+    CharType ch;
+    bool inWhitespace = false;
 
-	// Step 1: Replace tabs, newlines, CR with spaces (for REPLACE and COLLAPSE)
-	for(readPos = 0; readPos < str->length; readPos++)
-	{
-		ch = str->str[readPos];
-		if(ch == '\t' || ch == '\n' || ch == '\r')
-			str->str[readPos] = ' ';
-	}
+    // Step 1: Replace tabs, newlines, CR with spaces (for REPLACE and COLLAPSE)
+    for (readPos = 0; readPos < str->length; readPos++) {
+        ch = str->str[readPos];
+        if (ch == '\t' || ch == '\n' || ch == '\r')
+            str->str[readPos] = ' ';
+    }
 
-	if(wsType == WHITESPACE_REPLACE)
-		return EXIP_OK;  // REPLACE only does the substitution above
+    if (wsType == WHITESPACE_REPLACE)
+        return EXIP_OK; // REPLACE only does the substitution above
 
-	// Step 2: COLLAPSE - remove leading/trailing spaces and collapse sequences
-	readPos = 0;
-	writePos = 0;
+    // Step 2: COLLAPSE - remove leading/trailing spaces and collapse sequences
+    readPos = 0;
+    writePos = 0;
 
-	// Skip leading whitespace
-	while(readPos < str->length && str->str[readPos] == ' ')
-		readPos++;
+    // Skip leading whitespace
+    while (readPos < str->length && str->str[readPos] == ' ')
+        readPos++;
 
-	// Process middle content
-	while(readPos < str->length)
-	{
-		ch = str->str[readPos];
+    // Process middle content
+    while (readPos < str->length) {
+        ch = str->str[readPos];
 
-		if(ch == ' ')
-		{
-			if(!inWhitespace)
-			{
-				// First space in a sequence - keep it
-				str->str[writePos++] = ' ';
-				inWhitespace = true;
-			}
-			// Skip subsequent spaces in sequence
-		}
-		else
-		{
-			// Non-whitespace character
-			str->str[writePos++] = ch;
-			inWhitespace = false;
-		}
-		readPos++;
-	}
+        if (ch == ' ') {
+            if (!inWhitespace) {
+                // First space in a sequence - keep it
+                str->str[writePos++] = ' ';
+                inWhitespace = true;
+            }
+            // Skip subsequent spaces in sequence
+        } else {
+            // Non-whitespace character
+            str->str[writePos++] = ch;
+            inWhitespace = false;
+        }
+        readPos++;
+    }
 
-	// Remove trailing whitespace (if we ended with a space)
-	if(writePos > 0 && str->str[writePos - 1] == ' ')
-		writePos--;
+    // Remove trailing whitespace (if we ended with a space)
+    if (writePos > 0 && str->str[writePos - 1] == ' ')
+        writePos--;
 
-	// Update string length
-	str->length = writePos;
+    // Update string length
+    str->length = writePos;
 
-	return EXIP_OK;
+    return EXIP_OK;
 }
 
 #if EXIP_DEBUG == ON
 
 void printString(const String* inStr)
 {
-	if(inStr->length == 0)
-		return;
+    if (inStr->length == 0)
+        return;
 
-	DEBUG_OUTPUT(("%.*s", (int) inStr->length, inStr->str));
+    DEBUG_OUTPUT(("%.*s", (int)inStr->length, inStr->str));
 }
 
 #endif /* EXIP_DEBUG */

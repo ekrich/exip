@@ -14,9 +14,9 @@
 #define EMITNAMES_H_
 
 #include <stdio.h>
+#include "emitC.h"
 #include "errorHandle.h"
 #include "treeTableSchema.h"
-#include "emitC.h"
 
 /** Emits a String constant for the empty namespace and each namespace in the schema's URI table
  *  after the built-in ones (xml, xsi, XML Schema) */

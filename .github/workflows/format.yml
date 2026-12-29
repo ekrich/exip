@@ -1,0 +1,25 @@
+name: Format
+
+# Checks the C formatting (scripts/clangfmt --test) when C files or the format setup change.
+on:
+  pull_request:
+    paths: &format-paths
+      - '**.c'
+      - '**.h'
+      - '.clang-format'
+      - 'scripts/clangfmt'
+      - 'scripts/requirements.txt'
+      - '.github/workflows/format.yml'
+  push:
+    branches: [main]
+    paths: *format-paths
+
+jobs:
+  clangfmt:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout current branch
+        uses: actions/checkout@v7
+
+      - name: Check formatting and lines over 120
+        run: scripts/clangfmt --test

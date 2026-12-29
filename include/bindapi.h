@@ -31,9 +31,9 @@
 #ifndef BINDAPI_H_
 #define BINDAPI_H_
 
-#include "procTypes.h"
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
+#include "procTypes.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -157,7 +157,7 @@ errorCode bindBoolToString(EXIStream* strm, bool value);
  * @param[in]     len Total size of the pre-allocated destination buffer.
  * @return Pointer to the first valid numeric character inside the buffer.
  */
-char* int32_to_str(int32_t num, char *buf, size_t len);
+char* int32_to_str(int32_t num, char* buf, size_t len);
 
 /**
  * @brief Converts an unsigned 32-bit integer to a null-terminated string.
@@ -166,7 +166,7 @@ char* int32_to_str(int32_t num, char *buf, size_t len);
  * @param[in]     len Total size of the pre-allocated destination buffer.
  * @return Pointer to the first valid numeric character inside the buffer.
  */
-char* uint32_to_str(uint32_t num, char *buf, size_t len);
+char* uint32_to_str(uint32_t num, char* buf, size_t len);
 
 #ifdef __cplusplus
 }

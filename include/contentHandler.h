@@ -27,37 +27,36 @@ extern "C" {
 /**
  * Simple container for function pointers for document events.
  */
-struct ContentHandler
-{
-	// For handling the meta-data (document structure)
-	errorCode (*startDocument)(void* app_data);
-	errorCode (*endDocument)(void* app_data);
-	errorCode (*startElement)(QName qname, void* app_data);
-	errorCode (*endElement)(void* app_data);
-	errorCode (*attribute)(QName qname, void* app_data);
+struct ContentHandler {
+    // For handling the meta-data (document structure)
+    errorCode (*startDocument)(void* app_data);
+    errorCode (*endDocument)(void* app_data);
+    errorCode (*startElement)(QName qname, void* app_data);
+    errorCode (*endElement)(void* app_data);
+    errorCode (*attribute)(QName qname, void* app_data);
 
-	// For handling the data
-	errorCode (*intData)(Integer int_val, void* app_data);
-	errorCode (*booleanData)(bool bool_val, void* app_data);
-	errorCode (*stringData)(const String str_val, void* app_data);
-	errorCode (*floatData)(Float float_val, void* app_data);
-	errorCode (*binaryData)(const char* binary_val, Index nbytes, void* app_data);
-	errorCode (*dateTimeData)(EXIPDateTime dt_val, void* app_data);
-	errorCode (*decimalData)(Decimal dec_val, void* app_data);
-	errorCode (*listData)(EXITypeClass exiType, unsigned int itemCount, void* app_data);
-	errorCode (*qnameData)(const QName qname, void* app_data); // xsi:type value only
-	errorCode (*nilData)(const bool* bool_val, const String* str_value, void* app_data); // xsi:nil value only
-	// Miscellaneous
-	errorCode (*processingInstruction)(void* app_data); // TODO: define the parameters!
-	errorCode (*namespaceDeclaration)(const String ns, const String prefix, bool isLocalElementNS, void* app_data);
+    // For handling the data
+    errorCode (*intData)(Integer int_val, void* app_data);
+    errorCode (*booleanData)(bool bool_val, void* app_data);
+    errorCode (*stringData)(const String str_val, void* app_data);
+    errorCode (*floatData)(Float float_val, void* app_data);
+    errorCode (*binaryData)(const char* binary_val, Index nbytes, void* app_data);
+    errorCode (*dateTimeData)(EXIPDateTime dt_val, void* app_data);
+    errorCode (*decimalData)(Decimal dec_val, void* app_data);
+    errorCode (*listData)(EXITypeClass exiType, unsigned int itemCount, void* app_data);
+    errorCode (*qnameData)(const QName qname, void* app_data); // xsi:type value only
+    errorCode (*nilData)(const bool* bool_val, const String* str_value, void* app_data); // xsi:nil value only
+    // Miscellaneous
+    errorCode (*processingInstruction)(void* app_data); // TODO: define the parameters!
+    errorCode (*namespaceDeclaration)(const String ns, const String prefix, bool isLocalElementNS, void* app_data);
 
-	// For error handling
-	errorCode (*warning)(const errorCode code, const char* msg, void* app_data);
-	errorCode (*error)(const errorCode code, const char* msg, void* app_data);
-	errorCode (*fatalError)(const errorCode code, const char* msg, void* app_data);
+    // For error handling
+    errorCode (*warning)(const errorCode code, const char* msg, void* app_data);
+    errorCode (*error)(const errorCode code, const char* msg, void* app_data);
+    errorCode (*fatalError)(const errorCode code, const char* msg, void* app_data);
 
-	// EXI specific
-	errorCode (*selfContained)(void* app_data);  // Used for indexing independent elements for random access
+    // EXI specific
+    errorCode (*selfContained)(void* app_data); // Used for indexing independent elements for random access
 };
 
 typedef struct ContentHandler ContentHandler;

@@ -23,39 +23,38 @@
 extern "C" {
 #endif
 
-struct EXISerializer
-{
-	// For handling the meta-data (document structure)
-	errorCode (*startDocument)(EXIStream* strm);
-	errorCode (*endDocument)(EXIStream* strm);
-	errorCode (*startElement)(EXIStream* strm, QName qname, EXITypeClass* valueType);
-	errorCode (*endElement)(EXIStream* strm);
-	errorCode (*attribute)(EXIStream* strm, QName qname, bool isSchemaType, EXITypeClass* valueType);
+struct EXISerializer {
+    // For handling the meta-data (document structure)
+    errorCode (*startDocument)(EXIStream* strm);
+    errorCode (*endDocument)(EXIStream* strm);
+    errorCode (*startElement)(EXIStream* strm, QName qname, EXITypeClass* valueType);
+    errorCode (*endElement)(EXIStream* strm);
+    errorCode (*attribute)(EXIStream* strm, QName qname, bool isSchemaType, EXITypeClass* valueType);
 
-	// For handling the data
-	errorCode (*intData)(EXIStream* strm, Integer int_val);
-	errorCode (*booleanData)(EXIStream* strm, bool bool_val);
-	errorCode (*stringData)(EXIStream* strm, const String str_val);
-	errorCode (*floatData)(EXIStream* strm, Float float_val);
-	errorCode (*binaryData)(EXIStream* strm, const char* binary_val, Index nbytes);
-	errorCode (*dateTimeData)(EXIStream* strm, EXIPDateTime dt_val);
-	errorCode (*decimalData)(EXIStream* strm, Decimal dec_val);
-	errorCode (*listData)(EXIStream* strm, unsigned int itemCount);
-	errorCode (*qnameData)(EXIStream* strm, QName qname); // xsi:type value only
+    // For handling the data
+    errorCode (*intData)(EXIStream* strm, Integer int_val);
+    errorCode (*booleanData)(EXIStream* strm, bool bool_val);
+    errorCode (*stringData)(EXIStream* strm, const String str_val);
+    errorCode (*floatData)(EXIStream* strm, Float float_val);
+    errorCode (*binaryData)(EXIStream* strm, const char* binary_val, Index nbytes);
+    errorCode (*dateTimeData)(EXIStream* strm, EXIPDateTime dt_val);
+    errorCode (*decimalData)(EXIStream* strm, Decimal dec_val);
+    errorCode (*listData)(EXIStream* strm, unsigned int itemCount);
+    errorCode (*qnameData)(EXIStream* strm, QName qname); // xsi:type value only
 
-	// Miscellaneous
-	errorCode (*processingInstruction)(EXIStream* strm); // TODO: define the parameters!
-	errorCode (*namespaceDeclaration)(EXIStream* strm, const String ns, const String prefix, bool isLocalElementNS);
+    // Miscellaneous
+    errorCode (*processingInstruction)(EXIStream* strm); // TODO: define the parameters!
+    errorCode (*namespaceDeclaration)(EXIStream* strm, const String ns, const String prefix, bool isLocalElementNS);
 
-	// EXI specific
-	errorCode (*exiHeader)(EXIStream* strm);
-	errorCode (*selfContained)(EXIStream* strm);  // Used for indexing independent elements for random access
+    // EXI specific
+    errorCode (*exiHeader)(EXIStream* strm);
+    errorCode (*selfContained)(EXIStream* strm); // Used for indexing independent elements for random access
 
-	// EXIP specific
-	void (*initHeader)(EXIStream* strm);
-	errorCode (*initStream)(EXIStream* strm, BinaryBuffer buffer, EXIPSchema* schema);
-	errorCode (*closeEXIStream)(EXIStream* strm);
-	errorCode (*flushEXIData)(EXIStream* strm, char* outBuf, unsigned int bufSize, unsigned int* bytesFlush);
+    // EXIP specific
+    void (*initHeader)(EXIStream* strm);
+    errorCode (*initStream)(EXIStream* strm, BinaryBuffer buffer, EXIPSchema* schema);
+    errorCode (*closeEXIStream)(EXIStream* strm);
+    errorCode (*flushEXIData)(EXIStream* strm, char* outBuf, unsigned int bufSize, unsigned int* bytesFlush);
 };
 
 typedef struct EXISerializer EXISerializer;
@@ -104,8 +103,6 @@ errorCode startElement(EXIStream* strm, QName qname, EXITypeClass* valueType);
  * @return Error handling code
  */
 errorCode endElement(EXIStream* strm);
-
-
 
 /**
  * @brief Encodes a start of an attribute with qualified name
@@ -263,10 +260,11 @@ void initHeader(EXIStream* strm);
  *
  * @param[in, out] strm EXI stream
  * @param[in, out] buffer output buffer for storing the encoded EXI stream
- * @param[in] schema a compiled schema information to be used for schema enabled processing, NULL if no schema is available
+ * @param[in] schema a compiled schema information to be used for
+ * schema enabled processing, NULL if no schema is available
  * @return Error handling code
  */
-errorCode initStream(EXIStream* strm, BinaryBuffer buffer, EXIPSchema *schema);
+errorCode initStream(EXIStream* strm, BinaryBuffer buffer, EXIPSchema* schema);
 
 /**
  * @brief Destroy an EXI stream object releasing all the allocated memory for it
@@ -311,7 +309,6 @@ errorCode closeEXIStream(EXIStream* strm);
 errorCode flushEXIData(EXIStream* strm, char* outBuf, unsigned int bufSize, unsigned int* bytesFlush);
 
 /****  END: Serializer API implementation  ****/
-
 
 /**** START: Fast, low level API for schema encoding only ****/
 

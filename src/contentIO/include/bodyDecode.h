@@ -97,7 +97,8 @@ errorCode decodeStringValue(EXIStream* strm, QNameID qnameID, String* value);
  * @param[in] app_data Application data to be passed to the content handler callbacks
  * @return Error handling code
  */
-errorCode decodeEventContent(EXIStream* strm, Production* prodHit, ContentHandler* handler, SmallIndex* nonTermID_out, void* app_data);
+errorCode decodeEventContent(EXIStream* strm, Production* prodHit, ContentHandler* handler, SmallIndex* nonTermID_out,
+    void* app_data);
 
 /**
  * @brief Decodes the value content item of an EXI event
@@ -110,7 +111,8 @@ errorCode decodeEventContent(EXIStream* strm, Production* prodHit, ContentHandle
  * @param[in] app_data Application data to be passed to the content handler callbacks
  * @return Error handling code
  */
-errorCode decodeValueItem(EXIStream* strm, Index typeId, ContentHandler* handler, SmallIndex* nonTermID_out, QNameID localQNameID, void* app_data);
+errorCode decodeValueItem(EXIStream* strm, Index typeId, ContentHandler* handler, SmallIndex* nonTermID_out,
+    QNameID localQNameID, void* app_data);
 
 /**
  * @brief Decodes NS event
@@ -141,6 +143,5 @@ errorCode decodeSEWildcardEvent(EXIStream* strm, ContentHandler* handler, SmallI
  * @return Error handling code
  */
 errorCode decodeATWildcardEvent(EXIStream* strm, ContentHandler* handler, SmallIndex* nonTermID_out, void* app_data);
-
 
 #endif /* BODYDECODE_H_ */

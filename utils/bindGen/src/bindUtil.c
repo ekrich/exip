@@ -10,10 +10,10 @@
  * @brief Small helpers shared by the exipb code generators
  */
 
+#include "bindUtil.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "bindUtil.h"
 
 /** Returns the part of an XSD type name after the namespace prefix, e.g. "xs:int" -> "int" */
 String localName(const String* s)

@@ -10,37 +10,36 @@
  * @brief Emits C type declarations (structs and optional wrappers) from the binding model
  */
 
+#include "emitTypes.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "errorHandle.h"
 #include "bindModel.h"
 #include "emitC.h"
-#include "emitTypes.h"
+#include "errorHandle.h"
 
 /* ---- C types for the model's value kinds ---------------------------- */
 
 static const struct {
-    const char* ctype;     /* C type */
-    const char* optName;   /* wrapper typedef name (not used for strings and binary) */
+    const char* ctype; /* C type */
+    const char* optName; /* wrapper typedef name (not used for strings and binary) */
 } kindTable[XSD_BUILTIN_COUNT] = {
-    [XSD_INT]    = {"int32_t",  "OptionalInt32"},
-    [XSD_LONG]   = {"int64_t",  "OptionalInt64"},
-    [XSD_SHORT]  = {"int16_t",  "OptionalInt16"},
-    [XSD_BYTE]   = {"int8_t",   "OptionalInt8"},
-    [XSD_UNSIGNED_INT] = {"uint32_t", "OptionalUint32"},
-    [XSD_BOOLEAN]  = {"bool",   "OptionalBool"},
-    [XSD_FLOAT]    = {"float",  "OptionalFloat"},
-    [XSD_DOUBLE]   = {"double", "OptionalDouble"},
-    [XSD_DATETIME] = {"DateTime", "OptionalDateTime"},
-    [XSD_STRING]   = {"char",   NULL},
-    [XSD_BASE64_BINARY] = {"Binary", NULL}   /* value + len, value NULL = not present */
+    [XSD_INT] = { "int32_t", "OptionalInt32" },
+    [XSD_LONG] = { "int64_t", "OptionalInt64" },
+    [XSD_SHORT] = { "int16_t", "OptionalInt16" },
+    [XSD_BYTE] = { "int8_t", "OptionalInt8" },
+    [XSD_UNSIGNED_INT] = { "uint32_t", "OptionalUint32" },
+    [XSD_BOOLEAN] = { "bool", "OptionalBool" },
+    [XSD_FLOAT] = { "float", "OptionalFloat" },
+    [XSD_DOUBLE] = { "double", "OptionalDouble" },
+    [XSD_DATETIME] = { "DateTime", "OptionalDateTime" },
+    [XSD_STRING] = { "char", NULL },
+    [XSD_BASE64_BINARY] = { "Binary", NULL } /* value + len, value NULL = not present */
 };
 
 static int isOptionalScalar(const BindField* f)
 {
-    return f->minOccurs == 0 && f->maxOccurs == 1 &&
-           f->kind != XSD_STRING && f->kind != XSD_BASE64_BINARY;
+    return f->minOccurs == 0 && f->maxOccurs == 1 && f->kind != XSD_STRING && f->kind != XSD_BASE64_BINARY;
 }
 
 /** The name of the enumeration or complexType a field uses (kind XSD_ENUM or XSD_COMPLEX) */
@@ -52,7 +51,8 @@ static const String* customTypeName(const BindField* f)
 /** The C type of a field: a scalar type from kindTable or the typedef name of the enum or struct */
 static const char* typeStr(Emit* e, const BindField* f)
 {
-    if (f->kind == XSD_ENUM || f->kind == XSD_COMPLEX) return cIdent(e, customTypeName(f));
+    if (f->kind == XSD_ENUM || f->kind == XSD_COMPLEX)
+        return cIdent(e, customTypeName(f));
     return kindTable[f->kind].ctype;
 }
 
@@ -62,13 +62,13 @@ static void emitTodo(Emit* e, const BindType* t, const BindField* f)
     const char* what = f->isAttribute ? "attribute" : "element";
 
     fprintf(stderr, "WARNING: %.*s: unsupported %s '%.*s' (type '%.*s')\n",
-            (int)t->name.length, t->name.str, what,
-            (int)(f->name.str != NULL ? f->name.length : 1), f->name.str != NULL ? f->name.str : "?",
-            (int)(f->typeName.str != NULL ? f->typeName.length : 1),
-            f->typeName.str != NULL ? f->typeName.str : "?");
+        (int)t->name.length, t->name.str, what,
+        (int)(f->name.str != NULL ? f->name.length : 1), f->name.str != NULL ? f->name.str : "?",
+        (int)(f->typeName.str != NULL ? f->typeName.length : 1),
+        f->typeName.str != NULL ? f->typeName.str : "?");
     emitLine(e, "/* TODO unsupported %s '%s' (type '%s') */", what,
-             f->name.str != NULL ? cRaw(e, &f->name) : "?",
-             f->typeName.str != NULL ? cRaw(e, &f->typeName) : "?");
+        f->name.str != NULL ? cRaw(e, &f->name) : "?",
+        f->typeName.str != NULL ? cRaw(e, &f->typeName) : "?");
 }
 
 /** Warns about the facets the generator does not use yet, so a constraint is never dropped silently */
@@ -77,9 +77,9 @@ static void warnIgnoredFacets(const BindType* t, const BindField* f)
     for (unsigned int i = 0; i < 64; i++) {
         if (f->ignoredFacets & (1ULL << i)) {
             fprintf(stderr, "WARNING: %.*s.%.*s: facet '%s' is ignored\n",
-                    (int)t->name.length, t->name.str,
-                    (int)(f->name.str != NULL ? f->name.length : 1), f->name.str != NULL ? f->name.str : "?",
-                    elemStrings[i]);
+                (int)t->name.length, t->name.str,
+                (int)(f->name.str != NULL ? f->name.length : 1), f->name.str != NULL ? f->name.str : "?",
+                elemStrings[i]);
         }
     }
 }
@@ -99,26 +99,31 @@ static void emitMember(Emit* e, const BindType* t, const BindField* f)
     warnIgnoredFacets(t, f);
     unbounded = (f->maxOccurs < 0);
     array = (f->maxOccurs != 1);
-    pointerString = (f->kind == XSD_STRING && f->maxLength < 0);   /* no limit: a char* */
+    pointerString = (f->kind == XSD_STRING && f->maxLength < 0); /* no limit: a char* */
     size = f->maxLength + 1;
 
     if (array && unbounded) {
         fprintf(stderr, "WARNING: %.*s.%.*s: maxOccurs is unbounded, using a pointer and a count (needs heap memory)\n",
-                (int)t->name.length, t->name.str, (int)f->name.length, f->name.str);
+            (int)t->name.length, t->name.str, (int)f->name.length, f->name.str);
     }
     if (pointerString) {
         fprintf(stderr, "WARNING: %.*s.%.*s: no maxLength, using char* (no size limit)\n",
-                (int)t->name.length, t->name.str, (int)f->name.length, f->name.str);
+            (int)t->name.length, t->name.str, (int)f->name.length, f->name.str);
     }
 
     if (array && unbounded) {
-        if (f->kind == XSD_STRING) emitLine(e, "char** %s;", cIdent(e, &f->name));
-        else emitLine(e, "%s* %s;", typeStr(e, f), cIdent(e, &f->name));
+        if (f->kind == XSD_STRING)
+            emitLine(e, "char** %s;", cIdent(e, &f->name));
+        else
+            emitLine(e, "%s* %s;", typeStr(e, f), cIdent(e, &f->name));
         emitLine(e, "size_t %sCount;", cIdent(e, &f->name));
     } else if (array) {
-        if (pointerString) emitLine(e, "%s* %s[%ld];", typeStr(e, f), cIdent(e, &f->name), f->maxOccurs);
-        else if (f->kind == XSD_STRING) emitLine(e, "%s %s[%ld][%ld];", typeStr(e, f), cIdent(e, &f->name), f->maxOccurs, size);
-        else emitLine(e, "%s %s[%ld];", typeStr(e, f), cIdent(e, &f->name), f->maxOccurs);
+        if (pointerString)
+            emitLine(e, "%s* %s[%ld];", typeStr(e, f), cIdent(e, &f->name), f->maxOccurs);
+        else if (f->kind == XSD_STRING)
+            emitLine(e, "%s %s[%ld][%ld];", typeStr(e, f), cIdent(e, &f->name), f->maxOccurs, size);
+        else
+            emitLine(e, "%s %s[%ld];", typeStr(e, f), cIdent(e, &f->name), f->maxOccurs);
         emitLine(e, "size_t %sCount;", cIdent(e, &f->name));
     } else if (isOptionalScalar(f)) {
         if (f->kind == XSD_ENUM || f->kind == XSD_COMPLEX) {
@@ -127,9 +132,10 @@ static void emitMember(Emit* e, const BindType* t, const BindField* f)
             emitLine(e, "%s %s;", kindTable[f->kind].optName, cIdent(e, &f->name));
         }
     } else if (pointerString) {
-        emitLine(e, "char* %s;%s", cIdent(e, &f->name), f->minOccurs == 0 ? "  /* NULL = not present */" : "");
+        emitLine(e, "char* %s;%s", cIdent(e, &f->name), f->minOccurs == 0 ? " /* NULL = not present */" : "");
     } else if (f->kind == XSD_STRING) {
-        emitLine(e, "char %s[%ld];%s", cIdent(e, &f->name), size, f->minOccurs == 0 ? "  /* empty = not present */" : "");
+        emitLine(e, "char %s[%ld];%s", cIdent(e, &f->name), size,
+            f->minOccurs == 0 ? " /* empty = not present */" : "");
     } else {
         emitLine(e, "%s %s;", typeStr(e, f), cIdent(e, &f->name));
     }
@@ -137,8 +143,8 @@ static void emitMember(Emit* e, const BindType* t, const BindField* f)
 
 /** What the structs use: which kinds, which optional wrappers, which optional enums */
 typedef struct {
-    unsigned int usedMask;   /* kinds used by any member, as a set of bits (1u << kind) */
-    unsigned int optMask;    /* kinds used as an optional wrapper */
+    unsigned int usedMask; /* kinds used by any member, as a set of bits (1u << kind) */
+    unsigned int optMask; /* kinds used as an optional wrapper */
 } Usage;
 
 /** The k-th member of a type that is written as a struct member or union member: the text value,
@@ -147,10 +153,12 @@ static const BindField* memberAt(const BindType* t, Index k, int* inChoice)
 {
     *inChoice = 0;
     if (t->hasValue) {
-        if (k == 0) return &t->value;
+        if (k == 0)
+            return &t->value;
         k--;
     }
-    if (k < t->fieldCount) return &t->fields[k];
+    if (k < t->fieldCount)
+        return &t->fields[k];
     *inChoice = 1;
     return &t->alts[k - t->fieldCount];
 }
@@ -162,17 +170,20 @@ static Index memberCount(const BindType* t)
 
 static Usage collectUsage(const BindModel* model)
 {
-    Usage u = {0, 0};
+    Usage u = { 0, 0 };
 
     for (Index i = 0; i < model->typeCount; i++) {
         const BindType* t = &model->types[i];
         for (Index j = 0; j < memberCount(t); j++) {
             int inChoice;
             const BindField* f = memberAt(t, j, &inChoice);
-            if (f->kind == XSD_NONE) continue;
-            if (f->kind < XSD_BUILTIN_COUNT) u.usedMask |= 1u << f->kind;
+            if (f->kind == XSD_NONE)
+                continue;
+            if (f->kind < XSD_BUILTIN_COUNT)
+                u.usedMask |= 1u << f->kind;
             /* an alternative of a choice is either selected or not, so it is never wrapped */
-            if (!inChoice && isOptionalScalar(f) && f->kind < XSD_BUILTIN_COUNT) u.optMask |= 1u << f->kind;
+            if (!inChoice && isOptionalScalar(f) && f->kind < XSD_BUILTIN_COUNT)
+                u.optMask |= 1u << f->kind;
         }
     }
     return u;
@@ -186,7 +197,8 @@ static int enumUsedAsOptional(const BindModel* model, const BindEnum* en)
         for (Index j = 0; j < memberCount(t); j++) {
             int inChoice;
             const BindField* f = memberAt(t, j, &inChoice);
-            if (!inChoice && f->kind == XSD_ENUM && f->enumType == en && isOptionalScalar(f)) return 1;
+            if (!inChoice && f->kind == XSD_ENUM && f->enumType == en && isOptionalScalar(f))
+                return 1;
         }
     }
     return 0;
@@ -200,7 +212,8 @@ static int typeUsedAsOptional(const BindModel* model, const BindType* ct)
         for (Index j = 0; j < memberCount(t); j++) {
             int inChoice;
             const BindField* f = memberAt(t, j, &inChoice);
-            if (!inChoice && f->kind == XSD_COMPLEX && f->complexType == ct && isOptionalScalar(f)) return 1;
+            if (!inChoice && f->kind == XSD_COMPLEX && f->complexType == ct && isOptionalScalar(f))
+                return 1;
         }
     }
     return 0;
@@ -220,8 +233,9 @@ static void emitOptionalOf(Emit* e, const String* name)
 static void emitComplexType(Emit* e, const BindModel* model, const BindType* t)
 {
     if (!t->supported) {
-        fprintf(stderr, "WARNING: %.*s: skipping complexType (only a sequence or a choice, plus attributes, supported)\n",
-                (int)t->name.length, t->name.str);
+        fprintf(stderr,
+            "WARNING: %.*s: skipping complexType (only a sequence or a choice, plus attributes, supported)\n",
+            (int)t->name.length, t->name.str);
         emitLine(e, "/* TODO unsupported complexType '%s' */", cRaw(e, &t->name));
         emitBlank(e);
         return;
@@ -233,7 +247,7 @@ static void emitComplexType(Emit* e, const BindModel* model, const BindType* t)
         emitLine(e, "%s_none%s", cPart(e, &t->name), t->altCount > 0 ? "," : "");
         for (Index j = 0; j < t->altCount; j++) {
             emitLine(e, "%s_%s%s", cPart(e, &t->name), cPart(e, &t->alts[j].name),
-                     (j + 1 < t->altCount) ? "," : "");
+                (j + 1 < t->altCount) ? "," : "");
         }
         emitClose(e, "} %sChoice;", cPart(e, &t->name));
         emitBlank(e);
@@ -242,30 +256,32 @@ static void emitComplexType(Emit* e, const BindModel* model, const BindType* t)
     emitOpen(e, "typedef struct {");
     if (t->hasValue) {
         BindField value = t->value;
-        static char valueName[] = "value";   /* the text content of a simpleContent type */
+        static char valueName[] = "value"; /* the text content of a simpleContent type */
         value.name.str = valueName;
         value.name.length = sizeof(valueName) - 1;
         emitMember(e, t, &value);
     }
     if (t->hasChoice) {
         emitLine(e, "%sChoice choiceType;%s", cPart(e, &t->name),
-                 t->choiceMin == 0 ? "  /* none = choice not present */" : "");
+            t->choiceMin == 0 ? " /* none = choice not present */" : "");
         emitOpen(e, "union {");
         for (Index j = 0; j < t->altCount; j++) {
             BindField alt = t->alts[j];
             if (alt.kind != XSD_NONE && alt.maxOccurs != 1) {
-                alt.kind = XSD_NONE;   /* a repeated alternative is not supported yet */
+                alt.kind = XSD_NONE; /* a repeated alternative is not supported yet */
             }
-            alt.minOccurs = 1;         /* a union member is either selected or not */
+            alt.minOccurs = 1; /* a union member is either selected or not */
             emitMember(e, t, &alt);
         }
         emitClose(e, "} choice;");
     }
-    for (Index j = 0; j < t->fieldCount; j++) emitMember(e, t, &t->fields[j]);
+    for (Index j = 0; j < t->fieldCount; j++)
+        emitMember(e, t, &t->fields[j]);
     emitClose(e, "} %s;", cIdent(e, &t->name));
     emitBlank(e);
 
-    if (typeUsedAsOptional(model, t)) emitOptionalOf(e, &t->name);
+    if (typeUsedAsOptional(model, t))
+        emitOptionalOf(e, &t->name);
 }
 
 /** Emits a type after the types its members use, so each is declared before it is used.
@@ -274,15 +290,17 @@ static void emitTypeInOrder(Emit* e, const BindModel* model, const BindType* t, 
 {
     unsigned char* st = &state[t - model->types];
 
-    if (*st != 0) return;
+    if (*st != 0)
+        return;
     *st = 1;
     for (Index j = 0; j < memberCount(t); j++) {
         int inChoice;
         const BindField* f = memberAt(t, j, &inChoice);
-        if (f->kind != XSD_COMPLEX || !f->complexType->supported) continue;
+        if (f->kind != XSD_COMPLEX || !f->complexType->supported)
+            continue;
         if (state[f->complexType - model->types] == 1) {
             fprintf(stderr, "WARNING: %.*s.%.*s: recursive type, not supported in C yet\n",
-                    (int)t->name.length, t->name.str, (int)f->name.length, f->name.str);
+                (int)t->name.length, t->name.str, (int)f->name.length, f->name.str);
             continue;
         }
         emitTypeInOrder(e, model, f->complexType, state);
@@ -296,10 +314,13 @@ errorCode emitComplexTypes(Emit* e, const BindModel* model)
 {
     unsigned char* state;
 
-    if (model->typeCount == 0) return EXIP_OK;
+    if (model->typeCount == 0)
+        return EXIP_OK;
     state = (unsigned char*)calloc(model->typeCount, 1);
-    if (state == NULL) return EXIP_MEMORY_ALLOCATION_ERROR;
-    for (Index i = 0; i < model->typeCount; i++) emitTypeInOrder(e, model, &model->types[i], state);
+    if (state == NULL)
+        return EXIP_MEMORY_ALLOCATION_ERROR;
+    for (Index i = 0; i < model->typeCount; i++)
+        emitTypeInOrder(e, model, &model->types[i], state);
     free(state);
     return EXIP_OK;
 }
@@ -307,15 +328,16 @@ errorCode emitComplexTypes(Emit* e, const BindModel* model)
 /** Emits the DateTime type when any struct uses xs:dateTime, so it precedes the wrappers and structs */
 void emitDateTimeType(Emit* e, const BindModel* model)
 {
-    if (!(collectUsage(model).usedMask & (1u << XSD_DATETIME))) return;
+    if (!(collectUsage(model).usedMask & (1u << XSD_DATETIME)))
+        return;
 
     emitLine(e, "/* xs:dateTime: a C struct tm plus fractional seconds and time zone */");
     emitOpen(e, "typedef struct {");
-    emitLine(e, "struct tm dateTime;      /* year since 1900, month 0-11, day, hour, min, sec */");
-    emitLine(e, "uint32_t fSecs;          /* fractional seconds value */");
-    emitLine(e, "int8_t fSecsOffset;      /* fSecs is scaled by 10^-fSecsOffset (3 = ms, 6 = us, 9 = ns) */");
-    emitLine(e, "int16_t TimeZone;        /* TZHours * 64 + TZMinutes */");
-    emitLine(e, "uint8_t presenceMask;    /* TZONE_PRESENCE and/or FRACT_PRESENCE */");
+    emitLine(e, "struct tm dateTime; /* year since 1900, month 0-11, day, hour, min, sec */");
+    emitLine(e, "uint32_t fSecs; /* fractional seconds value */");
+    emitLine(e, "int8_t fSecsOffset; /* fSecs is scaled by 10^-fSecsOffset (3 = ms, 6 = us, 9 = ns) */");
+    emitLine(e, "int16_t TimeZone; /* TZHours * 64 + TZMinutes */");
+    emitLine(e, "uint8_t presenceMask; /* TZONE_PRESENCE and/or FRACT_PRESENCE */");
     emitClose(e, "} DateTime;");
     emitBlank(e);
     emitLine(e, "#ifndef TZONE_PRESENCE");
@@ -330,7 +352,8 @@ void emitDateTimeType(Emit* e, const BindModel* model)
 /** Emits the Binary type when any struct uses xs:base64Binary, so it precedes the structs */
 void emitBinaryType(Emit* e, const BindModel* model)
 {
-    if (!(collectUsage(model).usedMask & (1u << XSD_BASE64_BINARY))) return;
+    if (!(collectUsage(model).usedMask & (1u << XSD_BASE64_BINARY)))
+        return;
 
     emitLine(e, "/* xs:base64Binary: the decoded bytes (value is NULL when not present) */");
     emitOpen(e, "typedef struct {");
@@ -345,7 +368,8 @@ void emitOptionalWrappers(Emit* e, const BindModel* model)
 {
     Usage u = collectUsage(model);
 
-    if (u.optMask == 0) return;
+    if (u.optMask == 0)
+        return;
 
     emitLine(e, "/* Wrappers for optional values (strings and binary use an empty value or NULL instead) */");
     for (int k = 0; k < XSD_BUILTIN_COUNT; k++) {
@@ -372,6 +396,7 @@ void emitEnumTypes(Emit* e, const BindModel* model)
         emitClose(e, "} %s;", cIdent(e, &en->name));
         emitBlank(e);
 
-        if (enumUsedAsOptional(model, en)) emitOptionalOf(e, &en->name);
+        if (enumUsedAsOptional(model, en))
+            emitOptionalOf(e, &en->name);
     }
 }

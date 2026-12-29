@@ -15,8 +15,8 @@
 #ifndef STRINGMANIPULATE_H_
 #define STRINGMANIPULATE_H_
 
-#include "procTypes.h"
 #include "errorHandle.h"
+#include "procTypes.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -236,7 +236,6 @@ errorCode decimalToString(Decimal d, String* outStr);
 errorCode dateTimeToString(EXIPDateTime dt, String* outStr);
 
 #endif /* EXIP_IMPLICIT_DATA_TYPE_CONVERSION */
-
 
 #if EXIP_DEBUG == ON
 
