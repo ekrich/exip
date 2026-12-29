@@ -64,7 +64,8 @@ static errorCode sample_dateTimeData(EXIPDateTime dt_val, void* app_data);
 static errorCode sample_binaryData(const char* binary_val, Index nbytes, void* app_data);
 static errorCode sample_qnameData(const QName qname, void* app_data);
 
-errorCode decode(EXIPSchema* schemaPtr, unsigned char outFlag, FILE* infile, bool outOfBandOpts, EXIOptions* opts, size_t (*inputStream)(void* buf, size_t size, void* stream))
+errorCode decode(EXIPSchema* schemaPtr, unsigned char outFlag, FILE* infile, bool outOfBandOpts, EXIOptions* opts,
+    size_t (*inputStream)(void* buf, size_t size, void* stream))
 {
     Parser testParser;
     char buf[INPUT_BUFFER_SIZE];

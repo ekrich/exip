@@ -1368,7 +1368,8 @@ static const struct WhitespaceExpectedValue WS_SCHEMA_EXPECTED[] = {
 #define WS_SCHEMA_COUNT 11
 
 // Helper to find expected value for an element
-static const char* findExpectedValue(const char* elementName, const struct WhitespaceExpectedValue* expectedValues, int count)
+static const char* findExpectedValue(const char* elementName, const struct WhitespaceExpectedValue* expectedValues,
+    int count)
 {
     int i;
     for (i = 0; i < count; i++) {
@@ -1408,7 +1409,8 @@ static void parseAndValidateWhitespace(Parser* testParser, struct appData* parsi
             char elementName[64];
             const char* expected;
 
-            snprintf(elementName, sizeof(elementName), "%.*s", (int)parsingData->localName.length, parsingData->localName.str);
+            snprintf(elementName, sizeof(elementName), "%.*s", (int)parsingData->localName.length,
+                parsingData->localName.str);
             expected = findExpectedValue(elementName, expectedValues, count);
 
             if (expected != NULL) {
@@ -1503,7 +1505,8 @@ START_TEST(test_lkab_demo_suit)
     fail_unless(strcmp(devD.location, "Grate Support Shaft") == 0, "location not correct");
     fail_unless(strcmp(devD.name, "Pressure switch") == 0, "name not correct");
     fail_unless(strcmp(devD.type, "Air pressure switch") == 0, "type not correct");
-    fail_unless(strcmp(devD.processValue.description, "This is an Air pressure switch ON/OFF value") == 0, "description not correct");
+    fail_unless(strcmp(devD.processValue.description, "This is an Air pressure switch ON/OFF value") == 0,
+        "description not correct");
     fail_unless(strcmp(devD.processValue.name, "Air pressure switch ON/OFF") == 0, "name not correct");
 }
 END_TEST

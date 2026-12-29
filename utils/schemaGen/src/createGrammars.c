@@ -32,7 +32,9 @@ errorCode toText(EXIPSchema* schemaPtr, FILE* outfile)
         for (qnameId.lnId = 0; qnameId.lnId < schemaPtr->uriTable.uri[qnameId.uriId].lnTable.count; qnameId.lnId++) {
             tmpGrammar = GET_ELEM_GRAMMAR_QNAMEID(schemaPtr, qnameId);
             if (tmpGrammar != NULL) {
-                if (EXIP_OK != recursiveTextGrammarOutput(qnameId, GET_LN_URI_QNAME(schemaPtr->uriTable, qnameId).elemGrammar, tmpGrammar, schemaPtr, outfile)) {
+                if (EXIP_OK
+                    != recursiveTextGrammarOutput(qnameId, GET_LN_URI_QNAME(schemaPtr->uriTable, qnameId).elemGrammar,
+                        tmpGrammar, schemaPtr, outfile)) {
                     printf("\n ERROR: OUT_TEXT output format!");
                     return EXIP_UNEXPECTED_ERROR;
                 }
@@ -45,7 +47,9 @@ errorCode toText(EXIPSchema* schemaPtr, FILE* outfile)
         for (qnameId.lnId = 0; qnameId.lnId < schemaPtr->uriTable.uri[qnameId.uriId].lnTable.count; qnameId.lnId++) {
             tmpGrammar = GET_TYPE_GRAMMAR_QNAMEID(schemaPtr, qnameId);
             if (tmpGrammar != NULL) {
-                if (EXIP_OK != textGrammarOutput(qnameId, GET_LN_URI_QNAME(schemaPtr->uriTable, qnameId).typeGrammar, tmpGrammar, schemaPtr, outfile)) {
+                if (EXIP_OK
+                    != textGrammarOutput(qnameId, GET_LN_URI_QNAME(schemaPtr->uriTable, qnameId).typeGrammar,
+                        tmpGrammar, schemaPtr, outfile)) {
                     printf("\n ERROR: OUT_TEXT output format!");
                     return EXIP_UNEXPECTED_ERROR;
                 }
@@ -66,11 +70,17 @@ errorCode toStaticSrc(EXIPSchema* schemaPtr, char* prefix, FILE* outfile, Deviat
     EXIGrammar* tmpGrammar;
 
     time(&now);
-    fprintf(outfile, "/** AUTO-GENERATED: %.24s\n * Copyright (c) 2010 - 2011, Rumen Kyusakov, EISLAB, LTU\n * Copyright (c) 2026, ekrich.org */\n\n", ctime(&now));
+    fprintf(outfile,
+        "/** AUTO-GENERATED: %.24s\n * Copyright (c) 2010 - 2011, Rumen Kyusakov, EISLAB, LTU\n * Copyright (c) 2026,"
+        " ekrich.org */\n\n",
+        ctime(&now));
 
     fprintf(outfile, "/** Compilation parameters:\n");
     if (dvis.grammar != 0 || dvis.ln != 0 || dvis.url != 0 || dvis.pfx != 0) {
-        fprintf(outfile, " * Compiled for possible deviations from the schema:\n * URLs: %d\n * Local names: %d\n * Prefixes: %d\n * Built-in grammars: %d */\n\n", dvis.url, dvis.ln, dvis.pfx, dvis.grammar);
+        fprintf(outfile,
+            " * Compiled for possible deviations from the schema:\n * URLs: %d\n * Local names: %d\n * Prefixes: %d\n"
+            " * Built-in grammars: %d */\n\n",
+            dvis.url, dvis.ln, dvis.pfx, dvis.grammar);
     } else
         fprintf(outfile, " * Compiled for no deviations from the schema! (lower memory usage) */\n\n");
 
@@ -85,7 +95,8 @@ errorCode toStaticSrc(EXIPSchema* schemaPtr, char* prefix, FILE* outfile, Deviat
     }
 
     /* The array of schema-informed EXI grammars in the EXIPSchema object */
-    fprintf(outfile, "static CONST EXIGrammar %sgrammarTable[%u] = {\n", prefix, (unsigned int)schemaPtr->grammarTable.count + dvis.grammar);
+    fprintf(outfile, "static CONST EXIGrammar %sgrammarTable[%u] = {\n", prefix,
+        (unsigned int)schemaPtr->grammarTable.count + dvis.grammar);
     for (grIter = 0; grIter < schemaPtr->grammarTable.count; grIter++) {
         tmpGrammar = &schemaPtr->grammarTable.grammar[grIter];
         fprintf(outfile, "    { %srule_%u, %u, %u },\n",
@@ -116,18 +127,18 @@ errorCode toStaticSrc(EXIPSchema* schemaPtr, char* prefix, FILE* outfile, Deviat
     staticDocGrammarOutput(&schemaPtr->docGrammar, prefix, outfile);
 
     /* Build the simple types structure */
-    fprintf(outfile, "static CONST SimpleType %ssimpleTypes[%u] = {\n", prefix, (unsigned int)schemaPtr->simpleTypeTable.count);
+    fprintf(outfile, "static CONST SimpleType %ssimpleTypes[%u] = {\n", prefix,
+        (unsigned int)schemaPtr->simpleTypeTable.count);
 
     if (schemaPtr->simpleTypeTable.sType != NULL) {
         stIdMax = schemaPtr->simpleTypeTable.count;
         for (stId = 0; stId < stIdMax; stId++) {
             fprintf(outfile,
-                "    { .content = %d, .length = %d, .max = 0x%016" PRIx64 ", .min = 0x%016" PRIx64 ", .whiteSpace = %d }%s",
-                schemaPtr->simpleTypeTable.sType[stId].content,
-                schemaPtr->simpleTypeTable.sType[stId].length,
+                "    { .content = %d, .length = %d, .max = 0x%016" PRIx64 ", .min = 0x%016" PRIx64
+                ", .whiteSpace = %d }%s",
+                schemaPtr->simpleTypeTable.sType[stId].content, schemaPtr->simpleTypeTable.sType[stId].length,
                 (uint64_t)schemaPtr->simpleTypeTable.sType[stId].max,
-                (uint64_t)schemaPtr->simpleTypeTable.sType[stId].min,
-                schemaPtr->simpleTypeTable.sType[stId].whiteSpace,
+                (uint64_t)schemaPtr->simpleTypeTable.sType[stId].min, schemaPtr->simpleTypeTable.sType[stId].whiteSpace,
                 stId == (stIdMax - 1) ? "\n};\n\n" : ",\n");
         }
     }

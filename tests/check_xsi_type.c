@@ -91,7 +91,8 @@ START_TEST(test_default_options)
     tmp_err_code += serialize.stringData(&testStrm, chVal);
     fail_unless(tmp_err_code == EXIP_OK, "serialize.stringData returns an error code %d", tmp_err_code);
 
-    tmp_err_code += asciiToString("This is an example of serializing EXI streams using EXIP low level API", &chVal, &testStrm.memList, false);
+    tmp_err_code += asciiToString("This is an example of serializing EXI streams using EXIP low level API", &chVal,
+        &testStrm.memList, false);
     tmp_err_code += serialize.stringData(&testStrm, chVal);
     fail_unless(tmp_err_code == EXIP_OK, "serialize.stringData returns an error code %d", tmp_err_code);
 

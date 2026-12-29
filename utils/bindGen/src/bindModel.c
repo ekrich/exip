@@ -35,7 +35,16 @@ static const char* const xsdNames[XSD_BUILTIN_COUNT] = {
 
 /** Values used when the schema does not specify them (XSD defaults) */
 static const BindField fieldDefaults = {
-    .name = { NULL, 0 }, .isAttribute = 0, .minOccurs = 1, .maxOccurs = 1, .kind = XSD_NONE, .maxLength = -1, .enumType = NULL, .complexType = NULL, .ignoredFacets = 0, .typeName = { NULL, 0 }
+    .name = { NULL, 0 },
+    .isAttribute = 0,
+    .minOccurs = 1,
+    .maxOccurs = 1,
+    .kind = XSD_NONE,
+    .maxLength = -1,
+    .enumType = NULL,
+    .complexType = NULL,
+    .ignoredFacets = 0,
+    .typeName = { NULL, 0 },
 };
 
 static XsdKind kindFromXsd(const String* xsdType)
@@ -140,7 +149,9 @@ static int typeSource(const TreeTableEntry* e, const TreeTableEntry** ct)
         *ct = e;
         return 1;
     }
-    if (e->element == ELEMENT_ELEMENT && e->attributePointers[ATTRIBUTE_NAME].str != NULL && e->child.entry != NULL && e->child.entry->element == ELEMENT_COMPLEX_TYPE && e->child.entry->attributePointers[ATTRIBUTE_NAME].str == NULL) {
+    if (e->element == ELEMENT_ELEMENT && e->attributePointers[ATTRIBUTE_NAME].str != NULL && e->child.entry != NULL
+        && e->child.entry->element == ELEMENT_COMPLEX_TYPE
+        && e->child.entry->attributePointers[ATTRIBUTE_NAME].str == NULL) {
         *ct = e->child.entry;
         return 1;
     }
@@ -168,7 +179,9 @@ static const BindType* findType(const BindModel* model, const TreeTableEntry* ct
 /** Returns non-zero for a facet the model does not carry yet */
 static int isIgnoredFacet(ElemEnum e)
 {
-    return e == ELEMENT_MIN_LENGTH || e == ELEMENT_MIN_INCLUSIVE || e == ELEMENT_MAX_INCLUSIVE || e == ELEMENT_MIN_EXCLUSIVE || e == ELEMENT_MAX_EXCLUSIVE || e == ELEMENT_TOTAL_DIGITS || e == ELEMENT_FRACTION_DIGITS || e == ELEMENT_WHITE_SPACE || e == ELEMENT_PATTERN;
+    return e == ELEMENT_MIN_LENGTH || e == ELEMENT_MIN_INCLUSIVE || e == ELEMENT_MAX_INCLUSIVE
+        || e == ELEMENT_MIN_EXCLUSIVE || e == ELEMENT_MAX_EXCLUSIVE || e == ELEMENT_TOTAL_DIGITS
+        || e == ELEMENT_FRACTION_DIGITS || e == ELEMENT_WHITE_SPACE || e == ELEMENT_PATTERN;
 }
 
 /** Resolves a simpleType entry to a kind, an enumeration or a string length facet */
@@ -213,7 +226,8 @@ static void buildField(const BindModel* model, const TreeTableEntry* e, BindFiel
         return;
 
     /* a ref= member takes its name and type from the global declaration it points to */
-    if (e->attributePointers[ATTRIBUTE_NAME].str == NULL && e->child.entry != NULL && e->child.entry->element == e->element) {
+    if (e->attributePointers[ATTRIBUTE_NAME].str == NULL && e->child.entry != NULL
+        && e->child.entry->element == e->element) {
         decl = e->child.entry;
     }
     f->name = decl->attributePointers[ATTRIBUTE_NAME];

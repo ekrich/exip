@@ -22,7 +22,8 @@
 errorCode encodeNBitUnsignedInteger(EXIStream* strm, unsigned char n, unsigned long int_val)
 {
     DEBUG_MSG(INFO, DEBUG_STREAM_IO, (">> %lu [0x%lX] (%u bits)", int_val, int_val, n));
-    if (WITH_COMPRESSION(strm->header.opts.enumOpt) == false && GET_ALIGNMENT(strm->header.opts.enumOpt) == BIT_PACKED) {
+    if (WITH_COMPRESSION(strm->header.opts.enumOpt) == false
+        && GET_ALIGNMENT(strm->header.opts.enumOpt) == BIT_PACKED) {
         return writeNBits(strm, n, int_val);
     } else {
         unsigned int byte_number = n / 8 + (n % 8 != 0);

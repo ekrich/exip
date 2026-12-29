@@ -158,7 +158,8 @@ void staticDocGrammarOutput(EXIGrammar* docGr, char* prefix, FILE* out)
 
     /* Build the document grammar, DocContent productions */
 
-    fprintf(out, "static CONST Production %s[%u] = {\n", varNameContent, (unsigned int)docGr->rule[GR_DOC_CONTENT].pCount);
+    fprintf(out, "static CONST Production %s[%u] = {\n", varNameContent,
+        (unsigned int)docGr->rule[GR_DOC_CONTENT].pCount);
 
     for (prodIter = 0; prodIter < docGr->rule[GR_DOC_CONTENT].pCount; prodIter++) {
         setProdStrings(&indexStrings, &docGr->rule[GR_DOC_CONTENT].production[prodIter]);
@@ -190,11 +191,13 @@ void staticPrefixOutput(PfxTable* pfxTbl, char* prefix, Index uriId, Deviations 
 {
     Index pfxIter;
     if (pfxTbl->count > 0) {
-        fprintf(out, "static CONST String %sPfxEntry_%u[%u] = {\n", prefix, (unsigned int)uriId, (unsigned int)pfxTbl->count + dvis.pfx);
+        fprintf(out, "static CONST String %sPfxEntry_%u[%u] = {\n", prefix, (unsigned int)uriId,
+            (unsigned int)pfxTbl->count + dvis.pfx);
 
         for (pfxIter = 0; pfxIter < pfxTbl->count; pfxIter++) {
             if (pfxTbl->pfx[pfxIter].length > 0)
-                fprintf(out, "    { %sPFX_%u_%u, %u }%s", prefix, (unsigned int)uriId, (unsigned int)pfxIter, (unsigned int)pfxTbl->pfx[pfxIter].length,
+                fprintf(out, "    { %sPFX_%u_%u, %u }%s", prefix, (unsigned int)uriId, (unsigned int)pfxIter,
+                    (unsigned int)pfxTbl->pfx[pfxIter].length,
                     pfxIter == pfxTbl->count + dvis.pfx - 1 ? "\n};\n\n" : ",\n");
             else
                 fprintf(out, "    { NULL, 0 }%s", pfxIter == pfxTbl->count + dvis.pfx - 1 ? "\n};\n\n" : ",\n");
@@ -213,7 +216,8 @@ void staticLnEntriesOutput(LnTable* lnTbl, char* prefix, Index uriId, Deviations
     char typeGrammar[20];
 
     if (lnTbl->count + dvis.ln > 0) {
-        fprintf(out, "static CONST LnEntry %sLnEntry_%u[%u] = {\n", prefix, (unsigned int)uriId, (unsigned int)lnTbl->count + dvis.ln);
+        fprintf(out, "static CONST LnEntry %sLnEntry_%u[%u] = {\n", prefix, (unsigned int)uriId,
+            (unsigned int)lnTbl->count + dvis.ln);
 
         for (lnIter = 0; lnIter < lnTbl->count; lnIter++) {
             if (lnTbl->ln[lnIter].elemGrammar == INDEX_MAX)
@@ -228,7 +232,8 @@ void staticLnEntriesOutput(LnTable* lnTbl, char* prefix, Index uriId, Deviations
 
             fprintf(out, "    {\n#if VALUE_CROSSTABLE_USE\n        NULL,\n#endif\n");
             if (lnTbl->ln[lnIter].lnStr.length > 0)
-                fprintf(out, "        { %sLN_%u_%u, %u },\n        %s, %s", prefix, (unsigned int)uriId, (unsigned int)lnIter, (unsigned int)lnTbl->ln[lnIter].lnStr.length, elemGrammar, typeGrammar);
+                fprintf(out, "        { %sLN_%u_%u, %u },\n        %s, %s", prefix, (unsigned int)uriId,
+                    (unsigned int)lnIter, (unsigned int)lnTbl->ln[lnIter].lnStr.length, elemGrammar, typeGrammar);
             else
                 fprintf(out, "        { NULL, 0 },\n        %s, %s", elemGrammar, typeGrammar);
             fprintf(out, "%s", lnIter == (lnTbl->count - 1) + dvis.ln ? " }\n};\n\n" : " },\n");
@@ -275,7 +280,8 @@ void staticUriTableOutput(UriTable* uriTbl, char* prefix, Deviations dvis, FILE*
         }
 
         if (uriTbl->uri[uriIter].uriStr.length > 0)
-            fprintf(out, "        { %sURI_%u, %u }%s", prefix, (unsigned int)uriIter, (unsigned int)uriTbl->uri[uriIter].uriStr.length,
+            fprintf(out, "        { %sURI_%u, %u }%s", prefix, (unsigned int)uriIter,
+                (unsigned int)uriTbl->uri[uriIter].uriStr.length,
                 uriIter == (uriTbl->count - 1) + dvis.url ? " }\n};\n\n" : " },\n");
         else
             fprintf(out, "        { NULL, 0 }%s", uriIter == (uriTbl->count - 1) + dvis.url ? " }\n};\n\n" : " },\n");
@@ -307,11 +313,13 @@ void staticEnumTableOutput(EXIPSchema* schema, char* prefix, FILE* out)
                 sprintf(varName, "%sENUM_%u_%u", prefix, (unsigned int)i, (unsigned int)j);
                 staticStringDefOutput(tmpStr, varName, out);
             }
-            fprintf(out, "\nstatic CONST String %senumValues_%u[%u] = {\n", prefix, (unsigned int)i, (unsigned int)tmpDef->count);
+            fprintf(out, "\nstatic CONST String %senumValues_%u[%u] = {\n", prefix, (unsigned int)i,
+                (unsigned int)tmpDef->count);
             for (j = 0; j < tmpDef->count; j++) {
                 tmpStr = &((String*)tmpDef->values)[j];
                 if (tmpStr->str != NULL)
-                    fprintf(out, "    { %sENUM_%u_%u, %u }", prefix, (unsigned int)i, (unsigned int)j, (unsigned int)tmpStr->length);
+                    fprintf(out, "    { %sENUM_%u_%u, %u }", prefix, (unsigned int)i, (unsigned int)j,
+                        (unsigned int)tmpStr->length);
                 else
                     fprintf(out, "    { NULL, 0 }");
 
@@ -350,7 +358,8 @@ void staticEnumTableOutput(EXIPSchema* schema, char* prefix, FILE* out)
             assert(false);
             break;
         case VALUE_TYPE_NON_NEGATIVE_INT:
-            fprintf(out, "static CONST UnsignedInteger %senumValues_%u[%u] = {\n", prefix, (unsigned int)i, (unsigned int)tmpDef->count);
+            fprintf(out, "static CONST UnsignedInteger %senumValues_%u[%u] = {\n", prefix, (unsigned int)i,
+                (unsigned int)tmpDef->count);
             for (j = 0; j < tmpDef->count; j++) {
                 fprintf(out, "    0x%016lX", (long unsigned)((UnsignedInteger*)tmpDef->values)[j]);
 
@@ -366,7 +375,8 @@ void staticEnumTableOutput(EXIPSchema* schema, char* prefix, FILE* out)
     fprintf(out, "static CONST EnumDefinition %senumTable[%u] = {\n", prefix, (unsigned int)schema->enumTable.count);
     for (i = 0; i < schema->enumTable.count; i++) {
         tmpDef = &schema->enumTable.enumDef[i];
-        fprintf(out, "    { %u, %senumValues_%u, %u }", (unsigned int)tmpDef->typeId, prefix, (unsigned int)i, (unsigned int)tmpDef->count);
+        fprintf(out, "    { %u, %senumValues_%u, %u }", (unsigned int)tmpDef->typeId, prefix, (unsigned int)i,
+            (unsigned int)tmpDef->count);
 
         if (i < schema->enumTable.count - 1)
             fprintf(out, ",\n");

@@ -114,8 +114,10 @@ void freeAllMem(EXIStream* strm)
         } else {
             // Possible additions of string table entries must be removed
             for (i = 0; i < strm->schema->uriTable.dynArray.chunkEntries; i++) {
-                strm->schema->uriTable.uri[i].pfxTable.count = strm->schema->uriTable.uri[i].pfxTable.dynArray.chunkEntries;
-                strm->schema->uriTable.uri[i].lnTable.count = strm->schema->uriTable.uri[i].lnTable.dynArray.chunkEntries;
+                strm->schema->uriTable.uri[i].pfxTable.count
+                    = strm->schema->uriTable.uri[i].pfxTable.dynArray.chunkEntries;
+                strm->schema->uriTable.uri[i].lnTable.count
+                    = strm->schema->uriTable.uri[i].lnTable.dynArray.chunkEntries;
             }
 
             for (i = strm->schema->uriTable.dynArray.chunkEntries; i < strm->schema->uriTable.count; i++) {

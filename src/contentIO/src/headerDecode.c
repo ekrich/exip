@@ -103,7 +103,8 @@ errorCode decodeHeader(EXIStream* strm, bool outOfBandOpts)
         DEBUG_MSG(INFO, DEBUG_CONTENT_IO, (">No EXI options field in the header\n"));
         strm->header.has_options = false;
         if (outOfBandOpts == false) {
-            DEBUG_MSG(ERROR, DEBUG_CONTENT_IO, (">No EXI options in the header and no out-of-band options specified. \n"));
+            DEBUG_MSG(ERROR, DEBUG_CONTENT_IO,
+                (">No EXI options in the header and no out-of-band options specified. \n"));
             return EXIP_HEADER_OPTIONS_MISMATCH;
         }
     }
@@ -272,7 +273,8 @@ static errorCode ops_startElement(QName qname, void* app_data)
             return EXIP_HANDLER_STOP;
         }
 
-        // Handle here the user defined meta-data that follows! http://www.w3.org/TR/2011/REC-exi-20110310/#key-userMetaData
+        // Handle here the user defined meta-data that follows!
+        // http://www.w3.org/TR/2011/REC-exi-20110310/#key-userMetaData
     }
 
     return EXIP_OK;
@@ -294,8 +296,9 @@ static errorCode ops_attribute(QName qname, void* app_data)
             DEBUG_MSG(ERROR, DEBUG_CONTENT_IO, (">Corrupt EXI Options\n"));
             return EXIP_HANDLER_STOP;
         } else {
-            if (o_appD->o_strm->context.currAttr.uriId == XML_SCHEMA_INSTANCE_ID && o_appD->o_strm->context.currAttr.lnId == XML_SCHEMA_INSTANCE_NIL_ID) // xsi:nil
-            {
+            // xsi:nil
+            if (o_appD->o_strm->context.currAttr.uriId == XML_SCHEMA_INSTANCE_ID
+                && o_appD->o_strm->context.currAttr.lnId == XML_SCHEMA_INSTANCE_NIL_ID) {
                 o_appD->parsed_ops->schemaIDMode = SCHEMA_ID_NIL;
             } else {
                 DEBUG_MSG(ERROR, DEBUG_CONTENT_IO, (">Corrupt EXI Options\n"));
@@ -303,7 +306,8 @@ static errorCode ops_attribute(QName qname, void* app_data)
             }
         }
     } else {
-        // Handle here the user defined meta-data that follows! http://www.w3.org/TR/2011/REC-exi-20110310/#key-userMetaData
+        // Handle here the user defined meta-data that follows!
+        // http://www.w3.org/TR/2011/REC-exi-20110310/#key-userMetaData
     }
 
     return EXIP_OK;
@@ -331,7 +335,8 @@ static errorCode ops_stringData(const String value, void* app_data)
             }
         }
     } else {
-        // Handle here the user defined meta-data that follows! http://www.w3.org/TR/2011/REC-exi-20110310/#key-userMetaData
+        // Handle here the user defined meta-data that follows!
+        // http://www.w3.org/TR/2011/REC-exi-20110310/#key-userMetaData
     }
 
     return EXIP_OK;
@@ -364,7 +369,8 @@ static errorCode ops_boolData(bool bool_val, void* app_data)
         if (bool_val == false)
             o_appD->parsed_ops->schemaIDMode = SCHEMA_ID_EMPTY;
     } else {
-        // Handle here the user defined meta-data that follows! http://www.w3.org/TR/2011/REC-exi-20110310/#key-userMetaData
+        // Handle here the user defined meta-data that follows!
+        // http://www.w3.org/TR/2011/REC-exi-20110310/#key-userMetaData
     }
 
     return EXIP_OK;

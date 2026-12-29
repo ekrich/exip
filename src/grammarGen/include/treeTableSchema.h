@@ -20,7 +20,8 @@
 /**
  * The process for generating an EXIPSchema object is the following:
  * First the XML schema file(s) is/are converted to a TreeTable structure(s) - treeTableBuild.c
- * Then the TreeTable structures are rationalize and linked - links base types to derived types, elements to types etc. - treeTableManipulate.c
+ * Then the TreeTable structures are rationalize and linked - links base types to
+ * derived types, elements to types etc. - treeTableManipulate.c
  * Finally the TreeTable structures are converted to EXIPSchema object - treeTableToGrammars.c
  */
 
@@ -257,10 +258,12 @@ struct TreeTableEntry {
 
     /**
      * Loops occur in the XSD due to <xs:element ref="element-containing-recursive-declaration" ...>
-     * in a complex type. When the code in treeTableToGrammars.c handleElementEl() starts processing such element it has to perform two things:
+     * in a complex type. When the code in treeTableToGrammars.c handleElementEl()
+     * starts processing such element it has to perform two things:
      * 1) create a grammar production SE(qname)
      * 2) link the grammar that describes this element to that production.
-     * When such grammar does not exists it tries to build it. But in order to build it it ends up at the same <xs:element ref="element-containing-recursive-declaration" ...>
+     * When such grammar does not exists it tries to build it. But in order to build it it ends up
+     * at the same <xs:element ref="element-containing-recursive-declaration" ...>
      * due to the recursive declaration.
      * The idea to solve it: break the second try to process the complex type that contains
      * <xs:element ref="element-containing-recursive-declaration" ...>
@@ -404,13 +407,15 @@ void destroyTreeTable(TreeTable* treeT);
  * Internal function - not part of public API.
  *
  * @param[in] buffer input buffer holding the schema representation
- * @param[in] schemaFormat SCHEMA_FORMAT_XSD_EXI (only format currently supported), SCHEMA_FORMAT_XSD, or SCHEMA_FORMAT_DTD
+ * @param[in] schemaFormat SCHEMA_FORMAT_XSD_EXI (only format currently
+ * supported), SCHEMA_FORMAT_XSD, or SCHEMA_FORMAT_DTD
  * @param[in] opt EXI options for decoding the schema buffer (can be NULL)
  * @param[out] treeT TreeTable to populate (must be initialized via initTreeTable())
  * @param[in, out] schema set up with initSchema() first; must not be NULL, also for code generation
  * @return Error handling code
  */
-errorCode generateTreeTable(BinaryBuffer buffer, SchemaFormat schemaFormat, EXIOptions* opt, TreeTable* treeT, EXIPSchema* schema);
+errorCode generateTreeTable(BinaryBuffer buffer, SchemaFormat schemaFormat, EXIOptions* opt, TreeTable* treeT,
+    EXIPSchema* schema);
 
 /**
  * @brief Initialize and generate TreeTables from multiple schema buffers
@@ -432,10 +437,12 @@ errorCode generateTreeTable(BinaryBuffer buffer, SchemaFormat schemaFormat, EXIO
  * options defined in the EXI header of the XSD stream then this parameter must be NULL.
  * @param[out] treeT pointer to pre-allocated TreeTable array (size must be bufCount)
  * @param[in, out] schema partly built schema information (only the string tables) used for processing EXI streams.
- * Must be set up with initSchema() first and must not be NULL: parsing fills the string tables, also for code generation.
+ * Must be set up with initSchema() first and must not be NULL: parsing
+ * fills the string tables, also for code generation.
  * @return Error handling code
  */
-errorCode generateTreeTables(BinaryBuffer* buffers, unsigned int bufCount, SchemaFormat schemaFormat, EXIOptions* opt, TreeTable* treeT, EXIPSchema* schema);
+errorCode generateTreeTables(BinaryBuffer* buffers, unsigned int bufCount, SchemaFormat schemaFormat, EXIOptions* opt,
+    TreeTable* treeT, EXIPSchema* schema);
 
 /**
  * @brief Given a set of TreeTable instances, check that the &lt;include&gt; and &lt;import&gt; dependencies are loaded
@@ -510,7 +517,8 @@ void destroyLinkedTreeTables(TreeTable* treeT, unsigned int count, SubstituteTab
  * substitutionGroups to their members
  * @return Error handling code
  */
-errorCode convertTreeTablesToExipSchema(TreeTable* treeT, unsigned int count, EXIPSchema* schema, SubstituteTable* subsTbl);
+errorCode convertTreeTablesToExipSchema(TreeTable* treeT, unsigned int count, EXIPSchema* schema,
+    SubstituteTable* subsTbl);
 
 /**
  * @brief Given a type value encoded as QName string in the form "prefix:localname"
@@ -527,7 +535,8 @@ errorCode convertTreeTablesToExipSchema(TreeTable* treeT, unsigned int count, EX
 errorCode getTypeQName(EXIPSchema* schema, TreeTable* treeT, const String typeLiteral, QNameID* qname);
 
 /**
- * @brief Given a namespace="..." attribute containing a list of namespaces as a sting, returns an array of these namespaces
+ * @brief Given a namespace="..." attribute containing a list of
+ * namespaces as a sting, returns an array of these namespaces
  *
  * This function also resolves the special values "##targetNamespace" and "##local"
  *

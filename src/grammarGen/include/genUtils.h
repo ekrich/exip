@@ -117,10 +117,12 @@ errorCode createElementTermGrammar(ProtoGrammar* elemGrammar, QNameIDGrIndx* qna
  * @param[out] wildcardGrammar the resulted proto-grammar
  * @return Error handling code
  */
-errorCode createWildcardTermGrammar(String* wildcardArray, Index wildcardArraySize, UriTable* uriT, ProtoGrammar* wildcardGrammar);
+errorCode createWildcardTermGrammar(String* wildcardArray, Index wildcardArraySize, UriTable* uriT,
+    ProtoGrammar* wildcardGrammar);
 
 /**
- * @brief Creates Sequence Model Group Proto-Grammar from Particle term that is XML Schema Model Group with {compositor} equal to "sequence"
+ * @brief Creates Sequence Model Group Proto-Grammar from Particle term that is
+ * XML Schema Model Group with {compositor} equal to "sequence"
  *
  * @param[in] grArray array of proto ParticleTerm grammars included in the sequence Model Group
  * @param[in] arrSize the size of the array of proto ParticleTerm grammars
@@ -130,7 +132,8 @@ errorCode createWildcardTermGrammar(String* wildcardArray, Index wildcardArraySi
 errorCode createSequenceModelGroupsGrammar(ProtoGrammar** grArray, unsigned int arrSize, ProtoGrammar* sequenceGrammar);
 
 /**
- * @brief Creates Choice Model Group Proto-Grammar from Particle term that is XML Schema Model Group with {compositor} equal to "choice"
+ * @brief Creates Choice Model Group Proto-Grammar from Particle term that is
+ * XML Schema Model Group with {compositor} equal to "choice"
  *
  * @param[in, out] pgArray array of ParticleTerm grammars included in the Choice Model Group
  * @param[out] modGrpGrammar the resulted proto-grammar
@@ -139,14 +142,16 @@ errorCode createSequenceModelGroupsGrammar(ProtoGrammar** grArray, unsigned int 
 errorCode createChoiceModelGroupsGrammar(ProtoGrammarArray* pgArray, ProtoGrammar* modGrpGrammar);
 
 /**
- * @brief Creates All Model Group Proto-Grammar from Particle term that is XML Schema Model Group with {compositor} equal to "all"
+ * @brief Creates All Model Group Proto-Grammar from Particle term that is
+ * XML Schema Model Group with {compositor} equal to "all"
  *
  * @param[in] pTermArray an array of ParticleTerm grammars included in the All Model Group
  * @param[in] pTermArraySize the size of the ParticleTerm grammar array
  * @param[out] modGrpGrammar the resulted proto-grammar
  * @return Error handling code
  */
-errorCode createAllModelGroupsGrammar(ProtoGrammar* pTermArray, unsigned int pTermArraySize, ProtoGrammar* modGrpGrammar);
+errorCode createAllModelGroupsGrammar(ProtoGrammar* pTermArray, unsigned int pTermArraySize,
+    ProtoGrammar* modGrpGrammar);
 
 /**
  * @brief Compare lexicographically two qnames: first by qname local-name, then by qname uri

@@ -37,7 +37,8 @@ errorCode addProtoRule(ProtoGrammar* pg, Index prodDim, ProtoRuleEntry** ruleEnt
     return createDynArray(&((*ruleEntry)->dynArray), sizeof(Production), prodDim);
 }
 
-errorCode addProduction(ProtoRuleEntry* ruleEntry, EventType eventType, Index typeId, QNameID qnameID, SmallIndex nonTermID)
+errorCode addProduction(ProtoRuleEntry* ruleEntry, EventType eventType, Index typeId, QNameID qnameID,
+    SmallIndex nonTermID)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     Production* newProd;
@@ -73,7 +74,8 @@ errorCode convertProtoGrammar(AllocList* memlist, ProtoGrammar* pg, EXIGrammar* 
         attrCount = 0;
         hasEE = false;
 
-        exiGrammar->rule[ruleIter].production = (Production*)memManagedAllocate(memlist, sizeof(Production) * pg->rule[ruleIter].count);
+        exiGrammar->rule[ruleIter].production
+            = (Production*)memManagedAllocate(memlist, sizeof(Production) * pg->rule[ruleIter].count);
         if (exiGrammar->rule[ruleIter].production == NULL)
             return EXIP_MEMORY_ALLOCATION_ERROR;
 
@@ -110,7 +112,8 @@ errorCode cloneProtoGrammar(ProtoGrammar* src, ProtoGrammar* dest)
         TRY(addProtoRule(dest, src->rule[i].count, &pRuleEntry));
 
         for (j = 0; j < src->rule[i].count; j++) {
-            TRY(addProduction(pRuleEntry, GET_PROD_EXI_EVENT(src->rule[i].prod[j].content), src->rule[i].prod[j].typeId, src->rule[i].prod[j].qnameId, GET_PROD_NON_TERM(src->rule[i].prod[j].content)));
+            TRY(addProduction(pRuleEntry, GET_PROD_EXI_EVENT(src->rule[i].prod[j].content), src->rule[i].prod[j].typeId,
+                src->rule[i].prod[j].qnameId, GET_PROD_NON_TERM(src->rule[i].prod[j].content)));
         }
     }
 
@@ -150,7 +153,8 @@ errorCode printProtoGrammarRule(SmallIndex nonTermID, ProtoRuleEntry* rule)
             DEBUG_MSG(INFO, EXIP_DEBUG, ("ED                    "));
             break;
         case EVENT_SE_QNAME:
-            DEBUG_MSG(INFO, EXIP_DEBUG, ("SE (qname: %u:%u)     ", (unsigned int)tmpProd->qnameId.uriId, (unsigned int)tmpProd->qnameId.lnId));
+            DEBUG_MSG(INFO, EXIP_DEBUG,
+                ("SE (qname: %u:%u)     ", (unsigned int)tmpProd->qnameId.uriId, (unsigned int)tmpProd->qnameId.lnId));
             break;
         case EVENT_SE_URI:
             DEBUG_MSG(INFO, EXIP_DEBUG, ("SE (uri)              "));
@@ -162,7 +166,9 @@ errorCode printProtoGrammarRule(SmallIndex nonTermID, ProtoRuleEntry* rule)
             DEBUG_MSG(INFO, EXIP_DEBUG, ("EE                    "));
             break;
         case EVENT_AT_QNAME:
-            DEBUG_MSG(INFO, EXIP_DEBUG, ("AT (qname %u:%u) [%d] ", (unsigned int)tmpProd->qnameId.uriId, (unsigned int)tmpProd->qnameId.lnId, (unsigned int)tmpProd->typeId));
+            DEBUG_MSG(INFO, EXIP_DEBUG,
+                ("AT (qname %u:%u) [%d] ", (unsigned int)tmpProd->qnameId.uriId, (unsigned int)tmpProd->qnameId.lnId,
+                    (unsigned int)tmpProd->typeId));
             break;
         case EVENT_AT_URI:
             DEBUG_MSG(INFO, EXIP_DEBUG, ("AT (uri)              "));

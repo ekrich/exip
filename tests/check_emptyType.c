@@ -94,7 +94,8 @@ static errorCode sample_attribute(QName qname, void* app_data)
         appD->eventCount++;
         break;
     case 3:
-        if (!stringEqualToAscii(*qname.uri, "http://www.w3.org/2001/XMLSchema-instance") || !stringEqualToAscii(*qname.localName, "nil")) {
+        if (!stringEqualToAscii(*qname.uri, "http://www.w3.org/2001/XMLSchema-instance")
+            || !stringEqualToAscii(*qname.localName, "nil")) {
             printf("\nInvalid doc: xsi:nill!");
             return EXIP_HANDLER_STOP;
         }

@@ -7,7 +7,8 @@
 
 /**
  * @file treeTableToGrammars.c
- * @brief Implementation of functions for converting a TreeTable structure containing the schema definitions to EXIPGrammar object
+ * @brief Implementation of functions for converting a TreeTable structure
+ * containing the schema definitions to EXIPGrammar object
  * @date Mar 13, 2012
  * @author Rumen Kyusakov
  * @author Robert Cragie
@@ -79,7 +80,8 @@ struct subsGroupElTbl {
  * The type grammar is then used for processing of the corresponding
  * SE(QName) productions.
  */
-static errorCode handleElementEl(BuildContext* ctx, QualifiedTreeTableEntry* treeTEntry, bool isGlobal, QNameIDGrIndx* qNmGrIndex);
+static errorCode handleElementEl(BuildContext* ctx, QualifiedTreeTableEntry* treeTEntry, bool isGlobal,
+    QNameIDGrIndx* qNmGrIndex);
 
 /**
  * Builds a simple type grammar if it is not already built.
@@ -107,7 +109,8 @@ static errorCode handleComplexTypeEl(BuildContext* ctx, QualifiedTreeTableEntry*
  *    local elements within model groups (sequences, choices, groups etc.)
  * -# attribute uses
  */
-static errorCode getContentTypeProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* contEntry, ProtoGrammar** content);
+static errorCode getContentTypeProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* contEntry,
+    ProtoGrammar** content);
 
 /**
  * Builds all the attribute uses of a complex type definition or extension.
@@ -116,14 +119,16 @@ static errorCode getContentTypeProtoGrammar(BuildContext* ctx, QualifiedTreeTabl
  *    local elements within model groups (sequences, choices, groups etc.)
  * -# attribute uses
  */
-static errorCode getAttributeUseProtoGrammars(BuildContext* ctx, QualifiedTreeTableEntry* attrEntry, ProtoGrammarArray* attrUseArray, String** attrWildcardNS, struct localAttrNames* aNamesTbl);
+static errorCode getAttributeUseProtoGrammars(BuildContext* ctx, QualifiedTreeTableEntry* attrEntry,
+    ProtoGrammarArray* attrUseArray, String** attrWildcardNS, struct localAttrNames* aNamesTbl);
 
 /**
  * For local scope elements, this function builds the Particle Grammar of the element definition
  * that is then used for creating the grammars for
  * model groups (sequences, choices, groups etc.)
  */
-static errorCode getElementTermProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* elementEntry, QNameIDGrIndx qGrIndex, ProtoGrammar** elTerm);
+static errorCode getElementTermProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* elementEntry,
+    QNameIDGrIndx qGrIndex, ProtoGrammar** elTerm);
 
 /**
  * Given an attribute use entry this function builds the corresponding
@@ -131,31 +136,36 @@ static errorCode getElementTermProtoGrammar(BuildContext* ctx, QualifiedTreeTabl
  * @param[in] isRequired The global attributed does not have a property use (required | optional). When a local attr.
  * references a global one it passes the use property value. Only used when isGlobal == true
  */
-static errorCode getAttributeProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* attrEntry, bool isGlobal, bool isRequired, ProtoGrammar** attr);
+static errorCode getAttributeProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* attrEntry, bool isGlobal,
+    bool isRequired, ProtoGrammar** attr);
 
 /**
  * Given a Simple Type entry this function builds the corresponding
  * simple type proto grammar.
  */
-static errorCode getSimpleTypeProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* simpleEntry, ProtoGrammar** simplType);
+static errorCode getSimpleTypeProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* simpleEntry,
+    ProtoGrammar** simplType);
 
 /**
  * Given a Simple Content entry this function builds the corresponding
  * simple Content proto grammar.
  */
-static errorCode getSimpleContentProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* sContEntry, ProtoGrammar** sCont);
+static errorCode getSimpleContentProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* sContEntry,
+    ProtoGrammar** sCont);
 
 /**
  * Given a Complex Type entry this function builds the corresponding
  * Complex Type proto grammar.
  */
-static errorCode getComplexTypeProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* complEntry, ProtoGrammar** complType);
+static errorCode getComplexTypeProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* complEntry,
+    ProtoGrammar** complType);
 
 /**
  * Given a Complex Content entry this function builds the corresponding
  * Complex Content proto grammar.
  */
-static errorCode getComplexContentProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* cConEntry, ProtoGrammar** cCont);
+static errorCode getComplexContentProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* cConEntry,
+    ProtoGrammar** cCont);
 
 /**
  * Given a Sequence entry this function builds the corresponding
@@ -191,25 +201,29 @@ static errorCode getGroupProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry
  * Given a ComplexContent Extension entry this function builds the corresponding
  * Extension proto grammar.
  */
-static errorCode getExtensionComplexProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* extEntry, ProtoGrammar** ext);
+static errorCode getExtensionComplexProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* extEntry,
+    ProtoGrammar** ext);
 
 /**
  * Given a SimpleContent Extension entry this function builds the corresponding
  * Extension proto grammar.
  */
-static errorCode getExtensionSimpleProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* extEntry, ProtoGrammar** ext);
+static errorCode getExtensionSimpleProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* extEntry,
+    ProtoGrammar** ext);
 
 /**
  * Given a SimpleContent Restriction entry this function builds the corresponding
  * Restriction proto grammar.
  */
-static errorCode getRestrictionSimpleProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* resEntry, ProtoGrammar** restr);
+static errorCode getRestrictionSimpleProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* resEntry,
+    ProtoGrammar** restr);
 
 /**
  * Given a ComplexContent Restriction entry this function builds the corresponding
  * Restriction proto grammar.
  */
-static errorCode getRestrictionComplexProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* resEntry, ProtoGrammar** restr);
+static errorCode getRestrictionComplexProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* resEntry,
+    ProtoGrammar** restr);
 
 /**
  * Given a List entry this function builds the corresponding
@@ -252,7 +266,8 @@ static errorCode parseOccuranceAttribute(const String occurance, int* outInt);
  * corresponding typeId. The simple type must be a global type.
  * For build-in types the typeEntry can be NULL
  * */
-static errorCode getTypeId(BuildContext* ctx, const QNameID typeQnameId, QualifiedTreeTableEntry* typeEntry, Index* typeId);
+static errorCode getTypeId(BuildContext* ctx, const QNameID typeQnameId, QualifiedTreeTableEntry* typeEntry,
+    Index* typeId);
 
 /** Given a simple type TreeTable entry determine the
  * corresponding typeId. It does not create a simple type grammar.
@@ -268,7 +283,8 @@ static errorCode getAnonymousTypeId(BuildContext* ctx, QualifiedTreeTableEntry* 
  * the SchemaGrammarTable of the EXIPSchema object.
  * The index to the grammar is returned in grIndex parameter
  */
-static errorCode storeGrammar(BuildContext* ctx, QNameID qnameID, ProtoGrammar* pGrammar, bool isNillable, Index* grIndex);
+static errorCode storeGrammar(BuildContext* ctx, QNameID qnameID, ProtoGrammar* pGrammar, bool isNillable,
+    Index* grIndex);
 
 static void sortGlobalElemQnameTable(GlobalElemQNameTable* gElTbl);
 
@@ -281,11 +297,13 @@ static char isAttrAlreadyPresent(String aName, struct localAttrNames* lAttrTbl);
 
 /** Add the whole chain of {substitution group affiliation} of an element.
  * If substitution group does not exist, it adds only the element itself and exits */
-static errorCode recursiveSubsitutionGroupAdd(BuildContext* ctx, QNameIDGrIndx headQGrIndex, struct subsGroupElTbl* subsElGrTbl);
+static errorCode recursiveSubsitutionGroupAdd(BuildContext* ctx, QNameIDGrIndx headQGrIndex,
+    struct subsGroupElTbl* subsElGrTbl);
 
 static void sortSubsitutionGroup(struct subsGroupElTbl* subsElGrTbl);
 
-errorCode convertTreeTablesToExipSchema(TreeTable* treeT, unsigned int count, EXIPSchema* schema, SubstituteTable* subsTbl)
+errorCode convertTreeTablesToExipSchema(TreeTable* treeT, unsigned int count, EXIPSchema* schema,
+    SubstituteTable* subsTbl)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     unsigned int i = 0;
@@ -402,7 +420,8 @@ static int compareAttrUse(const void* attrPG1, const void* attrPG2)
     ProtoGrammar** a1 = (ProtoGrammar**)attrPG1;
     ProtoGrammar** a2 = (ProtoGrammar**)attrPG2;
 
-    return compareQNameID(&((*a1)->rule[0].prod[0].qnameId), &((*a2)->rule[0].prod[0].qnameId), &globalSchemaPtr->uriTable);
+    return compareQNameID(&((*a1)->rule[0].prod[0].qnameId), &((*a2)->rule[0].prod[0].qnameId),
+        &globalSchemaPtr->uriTable);
 }
 
 static void sortAttributeUseGrammars(ProtoGrammarArray* attrUseArray)
@@ -410,7 +429,8 @@ static void sortAttributeUseGrammars(ProtoGrammarArray* attrUseArray)
     qsort(attrUseArray->pg, attrUseArray->count, sizeof(ProtoGrammar*), compareAttrUse);
 }
 
-static errorCode getElementTermProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* elementEntry, QNameIDGrIndx qGrIndex, ProtoGrammar** elTerm)
+static errorCode getElementTermProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* elementEntry,
+    QNameIDGrIndx qGrIndex, ProtoGrammar** elTerm)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     ProtoGrammar elTermGrammar;
@@ -450,7 +470,8 @@ static errorCode getElementTermProtoGrammar(BuildContext* ctx, QualifiedTreeTabl
     return EXIP_OK;
 }
 
-static errorCode handleElementEl(BuildContext* ctx, QualifiedTreeTableEntry* treeTEntry, bool isGlobal, QNameIDGrIndx* qNmGrIndex)
+static errorCode handleElementEl(BuildContext* ctx, QualifiedTreeTableEntry* treeTEntry, bool isGlobal,
+    QNameIDGrIndx* qNmGrIndex)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     String type;
@@ -478,13 +499,15 @@ static errorCode handleElementEl(BuildContext* ctx, QualifiedTreeTableEntry* tre
         /**
          * If the element in global or has form "qualified" then the element namespace is the target namespace
          */
-        if (isGlobal || treeTEntry->treeT->globalDefs.elemFormDefault == QUALIFIED || stringEqualToAscii(treeTEntry->entry->attributePointers[ATTRIBUTE_FORM], "qualified"))
+        if (isGlobal || treeTEntry->treeT->globalDefs.elemFormDefault == QUALIFIED
+            || stringEqualToAscii(treeTEntry->entry->attributePointers[ATTRIBUTE_FORM], "qualified"))
             elQNameID.uriId = treeTEntry->treeT->globalDefs.targetNsId;
         else
             elQNameID.uriId = 0;
 
         /** The element qname must be already in the string tables */
-        if (!lookupLn(&ctx->schema->uriTable.uri[elQNameID.uriId].lnTable, treeTEntry->entry->attributePointers[ATTRIBUTE_NAME], &elQNameID.lnId))
+        if (!lookupLn(&ctx->schema->uriTable.uri[elQNameID.uriId].lnTable,
+                treeTEntry->entry->attributePointers[ATTRIBUTE_NAME], &elQNameID.lnId))
             return EXIP_UNEXPECTED_ERROR;
     }
 
@@ -498,7 +521,8 @@ static errorCode handleElementEl(BuildContext* ctx, QualifiedTreeTableEntry* tre
         }
     }
 
-    if (!isStringEmpty(&treeTEntry->entry->attributePointers[ATTRIBUTE_NILLABLE]) && stringEqualToAscii(treeTEntry->entry->attributePointers[ATTRIBUTE_NILLABLE], "true")) {
+    if (!isStringEmpty(&treeTEntry->entry->attributePointers[ATTRIBUTE_NILLABLE])
+        && stringEqualToAscii(treeTEntry->entry->attributePointers[ATTRIBUTE_NILLABLE], "true")) {
         isNillable = true;
     }
 
@@ -515,7 +539,8 @@ static errorCode handleElementEl(BuildContext* ctx, QualifiedTreeTableEntry* tre
          * attribute or an anonymous type definition. If both are missing then it is
          * an empty element declaration (<xs:element name="unconstrained"/>) that has ·xs:anyType· by default */
         if (treeTEntry->entry->child.entry == NULL) {
-            qNmGrIndex->grIndex = GET_LN_URI_IDS(ctx->schema->uriTable, XML_SCHEMA_NAMESPACE_ID, SIMPLE_TYPE_ANY_TYPE).typeGrammar;
+            qNmGrIndex->grIndex
+                = GET_LN_URI_IDS(ctx->schema->uriTable, XML_SCHEMA_NAMESPACE_ID, SIMPLE_TYPE_ANY_TYPE).typeGrammar;
             GET_LN_URI_QNAME(ctx->schema->uriTable, elQNameID).elemGrammar = qNmGrIndex->grIndex;
             return EXIP_OK;
         } else if (treeTEntry->entry->child.entry->element == ELEMENT_SIMPLE_TYPE) {
@@ -529,7 +554,8 @@ static errorCode handleElementEl(BuildContext* ctx, QualifiedTreeTableEntry* tre
         } else
             return EXIP_UNEXPECTED_ERROR;
 
-        if (treeTEntry->entry->child.entry->loopDetection != 0 && treeTEntry->entry->child.entry->loopDetection != INDEX_MAX) {
+        if (treeTEntry->entry->child.entry->loopDetection != 0
+            && treeTEntry->entry->child.entry->loopDetection != INDEX_MAX) {
             // This should be the case only for entry->child.entry->element == ELEMENT_COMPLEX_TYPE
             qNmGrIndex->grIndex = treeTEntry->entry->child.entry->loopDetection;
 
@@ -548,7 +574,8 @@ static errorCode handleElementEl(BuildContext* ctx, QualifiedTreeTableEntry* tre
                     bool prodFound = false;
                     for (r = 0; r < GET_CONTENT_INDEX(exiGr.props); r++) {
                         for (p = 0; p < RULE_GET_AT_COUNT(exiGr.rule[r].meta); p++) {
-                            if (GET_PROD_NON_TERM(exiGr.rule[r].production[exiGr.rule[r].pCount - 1 - p].content) == GET_CONTENT_INDEX(exiGr.props)) {
+                            if (GET_PROD_NON_TERM(exiGr.rule[r].production[exiGr.rule[r].pCount - 1 - p].content)
+                                == GET_CONTENT_INDEX(exiGr.props)) {
                                 SET_HAS_CONTENT2(exiGr.props);
                                 prodFound = true;
                                 break;
@@ -597,7 +624,8 @@ static errorCode handleElementEl(BuildContext* ctx, QualifiedTreeTableEntry* tre
             } else
                 return EXIP_UNEXPECTED_ERROR;
 
-            if (treeTEntry->entry->child.entry->loopDetection != 0 && treeTEntry->entry->child.entry->loopDetection != INDEX_MAX) {
+            if (treeTEntry->entry->child.entry->loopDetection != 0
+                && treeTEntry->entry->child.entry->loopDetection != INDEX_MAX) {
                 // This should be the case only for entry->child.entry->element == ELEMENT_COMPLEX_TYPE
                 qNmGrIndex->grIndex = treeTEntry->entry->child.entry->loopDetection;
 
@@ -616,7 +644,8 @@ static errorCode handleElementEl(BuildContext* ctx, QualifiedTreeTableEntry* tre
                         bool prodFound = false;
                         for (r = 0; r < GET_CONTENT_INDEX(exiGr.props); r++) {
                             for (p = 0; p < RULE_GET_AT_COUNT(exiGr.rule[r].meta); p++) {
-                                if (GET_PROD_NON_TERM(exiGr.rule[r].production[exiGr.rule[r].pCount - 1 - p].content) == GET_CONTENT_INDEX(exiGr.props)) {
+                                if (GET_PROD_NON_TERM(exiGr.rule[r].production[exiGr.rule[r].pCount - 1 - p].content)
+                                    == GET_CONTENT_INDEX(exiGr.props)) {
                                     SET_HAS_CONTENT2(exiGr.props);
                                     prodFound = true;
                                     break;
@@ -646,7 +675,8 @@ static errorCode handleElementEl(BuildContext* ctx, QualifiedTreeTableEntry* tre
          * LnEntry in the string tables. Otherwise simply assigned the returned grammar index to
          * the index of its type grammar */
         if (isGlobal == true)
-            GET_LN_URI_QNAME(ctx->schema->uriTable, elQNameID).elemGrammar = GET_LN_URI_QNAME(ctx->schema->uriTable, typeQNameID).typeGrammar;
+            GET_LN_URI_QNAME(ctx->schema->uriTable, elQNameID).elemGrammar
+                = GET_LN_URI_QNAME(ctx->schema->uriTable, typeQNameID).typeGrammar;
 
         qNmGrIndex->grIndex = GET_LN_URI_QNAME(ctx->schema->uriTable, typeQNameID).typeGrammar;
     }
@@ -666,7 +696,8 @@ static errorCode handleElementEl(BuildContext* ctx, QualifiedTreeTableEntry* tre
     return EXIP_OK;
 }
 
-static errorCode getAttributeProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* attrEntry, bool isGlobal, bool isRequired, ProtoGrammar** attr)
+static errorCode getAttributeProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* attrEntry, bool isGlobal,
+    bool isRequired, ProtoGrammar** attr)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     bool required = false;
@@ -675,7 +706,8 @@ static errorCode getAttributeProtoGrammar(BuildContext* ctx, QualifiedTreeTableE
 
     if (isGlobal) {
         required = isRequired;
-    } else if (!isStringEmpty(&(attrEntry->entry->attributePointers[ATTRIBUTE_USE])) && stringEqualToAscii(attrEntry->entry->attributePointers[ATTRIBUTE_USE], "required")) {
+    } else if (!isStringEmpty(&(attrEntry->entry->attributePointers[ATTRIBUTE_USE]))
+        && stringEqualToAscii(attrEntry->entry->attributePointers[ATTRIBUTE_USE], "required")) {
         required = true;
     }
 
@@ -684,17 +716,20 @@ static errorCode getAttributeProtoGrammar(BuildContext* ctx, QualifiedTreeTableE
         // The attribute does not have a name.
         // Then it should be local and have a ref="..." attribute.
         // It must not have a type attribute as well.
-        if (isGlobal || isStringEmpty(&attrEntry->entry->attributePointers[ATTRIBUTE_REF]) || !isStringEmpty(&attrEntry->entry->attributePointers[ATTRIBUTE_TYPE]))
+        if (isGlobal || isStringEmpty(&attrEntry->entry->attributePointers[ATTRIBUTE_REF])
+            || !isStringEmpty(&attrEntry->entry->attributePointers[ATTRIBUTE_TYPE]))
             return EXIP_UNEXPECTED_ERROR;
     } else {
         /* If the attribute form "qualified" then the element attribute is the target namespace */
-        if (isGlobal || attrEntry->treeT->globalDefs.attrFormDefault == QUALIFIED || stringEqualToAscii(attrEntry->entry->attributePointers[ATTRIBUTE_FORM], "qualified"))
+        if (isGlobal || attrEntry->treeT->globalDefs.attrFormDefault == QUALIFIED
+            || stringEqualToAscii(attrEntry->entry->attributePointers[ATTRIBUTE_FORM], "qualified"))
             atQnameID.uriId = attrEntry->treeT->globalDefs.targetNsId;
         else
             atQnameID.uriId = 0; // URI	0	"" [empty string]
 
         /* The attribute qname must be already in the string tables */
-        if (!lookupLn(&ctx->schema->uriTable.uri[atQnameID.uriId].lnTable, attrEntry->entry->attributePointers[ATTRIBUTE_NAME], &atQnameID.lnId))
+        if (!lookupLn(&ctx->schema->uriTable.uri[atQnameID.uriId].lnTable,
+                attrEntry->entry->attributePointers[ATTRIBUTE_NAME], &atQnameID.lnId))
             return EXIP_UNEXPECTED_ERROR;
     }
 
@@ -702,7 +737,8 @@ static errorCode getAttributeProtoGrammar(BuildContext* ctx, QualifiedTreeTableE
         // The attribute has defined type
         QNameID stQNameID;
         // global type for the attribute
-        TRY(getTypeQName(ctx->schema, attrEntry->treeT, attrEntry->entry->attributePointers[ATTRIBUTE_TYPE], &stQNameID));
+        TRY(getTypeQName(ctx->schema, attrEntry->treeT, attrEntry->entry->attributePointers[ATTRIBUTE_TYPE],
+            &stQNameID));
         TRY(getTypeId(ctx, stQNameID, &attrEntry->entry->child, &typeId));
     } else {
         if (attrEntry->entry->child.entry == NULL) {
@@ -728,7 +764,8 @@ static errorCode getAttributeProtoGrammar(BuildContext* ctx, QualifiedTreeTableE
     return EXIP_OK;
 }
 
-static errorCode getSimpleTypeProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* simpleEntry, ProtoGrammar** simplType)
+static errorCode getSimpleTypeProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* simpleEntry,
+    ProtoGrammar** simplType)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
@@ -768,7 +805,8 @@ static errorCode handleSimpleTypeEl(BuildContext* ctx, QualifiedTreeTableEntry* 
         stQNameID.uriId = stEntry->treeT->globalDefs.targetNsId;
 
         /** The type qname must be in the string tables */
-        if (!lookupLn(&ctx->schema->uriTable.uri[stQNameID.uriId].lnTable, stEntry->entry->attributePointers[ATTRIBUTE_NAME], &stQNameID.lnId))
+        if (!lookupLn(&ctx->schema->uriTable.uri[stQNameID.uriId].lnTable,
+                stEntry->entry->attributePointers[ATTRIBUTE_NAME], &stQNameID.lnId))
             return EXIP_UNEXPECTED_ERROR;
 
         if (GET_LN_URI_QNAME(ctx->schema->uriTable, stQNameID).typeGrammar == INDEX_MAX) {
@@ -781,7 +819,8 @@ static errorCode handleSimpleTypeEl(BuildContext* ctx, QualifiedTreeTableEntry* 
             GET_LN_URI_QNAME(ctx->schema->uriTable, stQNameID).typeGrammar = grIndex;
         }
 
-        // When Strict is True: If Tk either has named sub-types or is a simple type definition of which {variety} is union...
+        // When Strict is True: If Tk either has named sub-types or is a
+        // simple type definition of which {variety} is union...
         if (stEntry->entry->child.entry->element == ELEMENT_RESTRICTION) {
             QNameID baseTypeQnameId;
 
@@ -790,13 +829,18 @@ static errorCode handleSimpleTypeEl(BuildContext* ctx, QualifiedTreeTableEntry* 
                    type is not an attribute of <xs:restriction>. Rather it is given as a
                    "itemType" attribte of the <xs:list> element which is subelement of <xs:simpleType> */
 
-                if (stEntry->entry->child.entry->child.entry != NULL && stEntry->entry->child.entry->child.entry->child.entry != NULL && stEntry->entry->child.entry->child.entry->child.entry->element == ELEMENT_LIST) // simpleType->restriction->simpleType->list exists
-                {
-                    TRY(getTypeQName(ctx->schema, stEntry->entry->child.entry->child.entry->child.treeT, stEntry->entry->child.entry->child.entry->child.entry->attributePointers[ATTRIBUTE_ITEM_TYPE], &baseTypeQnameId));
+                // simpleType->restriction->simpleType->list exists
+                if (stEntry->entry->child.entry->child.entry != NULL
+                    && stEntry->entry->child.entry->child.entry->child.entry != NULL
+                    && stEntry->entry->child.entry->child.entry->child.entry->element == ELEMENT_LIST) {
+                    TRY(getTypeQName(ctx->schema, stEntry->entry->child.entry->child.entry->child.treeT,
+                        stEntry->entry->child.entry->child.entry->child.entry->attributePointers[ATTRIBUTE_ITEM_TYPE],
+                        &baseTypeQnameId));
                 } else
                     return EXIP_UNEXPECTED_ERROR;
             } else
-                TRY(getTypeQName(ctx->schema, stEntry->entry->child.treeT, stEntry->entry->child.entry->attributePointers[ATTRIBUTE_BASE], &baseTypeQnameId));
+                TRY(getTypeQName(ctx->schema, stEntry->entry->child.treeT,
+                    stEntry->entry->child.entry->attributePointers[ATTRIBUTE_BASE], &baseTypeQnameId));
 
             SET_NAMED_SUB_TYPE_OR_UNION((GET_TYPE_GRAMMAR_QNAMEID(ctx->schema, baseTypeQnameId))->props);
         } else if (stEntry->entry->child.entry->element == ELEMENT_UNION) {
@@ -810,7 +854,8 @@ static errorCode handleSimpleTypeEl(BuildContext* ctx, QualifiedTreeTableEntry* 
     return EXIP_OK;
 }
 
-static errorCode getSimpleContentProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* sContEntry, ProtoGrammar** sCont)
+static errorCode getSimpleContentProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* sContEntry,
+    ProtoGrammar** sCont)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
@@ -827,7 +872,8 @@ static errorCode getSimpleContentProtoGrammar(BuildContext* ctx, QualifiedTreeTa
 }
 
 /* entry should be a complex_type or extension element */
-static errorCode getContentTypeProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* contEntry, ProtoGrammar** content)
+static errorCode getContentTypeProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* contEntry,
+    ProtoGrammar** content)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
@@ -836,9 +882,11 @@ static errorCode getContentTypeProtoGrammar(BuildContext* ctx, QualifiedTreeTabl
     if (contEntry->entry->child.entry == NULL) {
         // empty complex_type or extension element
         tmp_err_code = EXIP_OK;
-    } else if (contEntry->entry->element == ELEMENT_COMPLEX_TYPE && contEntry->entry->child.entry->element == ELEMENT_SIMPLE_CONTENT) {
+    } else if (contEntry->entry->element == ELEMENT_COMPLEX_TYPE
+        && contEntry->entry->child.entry->element == ELEMENT_SIMPLE_CONTENT) {
         tmp_err_code = getSimpleContentProtoGrammar(ctx, &contEntry->entry->child, content);
-    } else if (contEntry->entry->element == ELEMENT_COMPLEX_TYPE && contEntry->entry->child.entry->element == ELEMENT_COMPLEX_CONTENT) {
+    } else if (contEntry->entry->element == ELEMENT_COMPLEX_TYPE
+        && contEntry->entry->child.entry->element == ELEMENT_COMPLEX_CONTENT) {
         tmp_err_code = getComplexContentProtoGrammar(ctx, &contEntry->entry->child, content);
     } else if (contEntry->entry->child.entry->element == ELEMENT_SEQUENCE) {
         tmp_err_code = getSequenceProtoGrammar(ctx, &contEntry->entry->child, content);
@@ -848,7 +896,9 @@ static errorCode getContentTypeProtoGrammar(BuildContext* ctx, QualifiedTreeTabl
         tmp_err_code = getAllProtoGrammar(ctx, &contEntry->entry->child, content);
     } else if (contEntry->entry->child.entry->element == ELEMENT_CHOICE) {
         tmp_err_code = getChoiceProtoGrammar(ctx, &contEntry->entry->child, content);
-    } else if (contEntry->entry->child.entry->element == ELEMENT_ATTRIBUTE || contEntry->entry->child.entry->element == ELEMENT_ATTRIBUTE_GROUP || contEntry->entry->child.entry->element == ELEMENT_ANY_ATTRIBUTE) {
+    } else if (contEntry->entry->child.entry->element == ELEMENT_ATTRIBUTE
+        || contEntry->entry->child.entry->element == ELEMENT_ATTRIBUTE_GROUP
+        || contEntry->entry->child.entry->element == ELEMENT_ANY_ATTRIBUTE) {
         // Ignored -> attributes are handles by getAttributeUseProtoGrammars()
         tmp_err_code = EXIP_OK;
     } else
@@ -858,7 +908,8 @@ static errorCode getContentTypeProtoGrammar(BuildContext* ctx, QualifiedTreeTabl
 }
 
 /* entry should be a complex_type or extension or restriction or attributeGroup element */
-static errorCode getAttributeUseProtoGrammars(BuildContext* ctx, QualifiedTreeTableEntry* attrEntry, ProtoGrammarArray* attrUseArray, String** attrWildcardNS, struct localAttrNames* aNamesTbl)
+static errorCode getAttributeUseProtoGrammars(BuildContext* ctx, QualifiedTreeTableEntry* attrEntry,
+    ProtoGrammarArray* attrUseArray, String** attrWildcardNS, struct localAttrNames* aNamesTbl)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     QualifiedTreeTableEntry attrUse;
@@ -866,16 +917,30 @@ static errorCode getAttributeUseProtoGrammars(BuildContext* ctx, QualifiedTreeTa
     attrUse.entry = NULL;
 
     if (attrEntry->entry->child.entry != NULL) {
-        if (attrEntry->entry->child.entry->element == ELEMENT_ATTRIBUTE || attrEntry->entry->child.entry->element == ELEMENT_ATTRIBUTE_GROUP || attrEntry->entry->child.entry->element == ELEMENT_ANY_ATTRIBUTE) {
+        if (attrEntry->entry->child.entry->element == ELEMENT_ATTRIBUTE
+            || attrEntry->entry->child.entry->element == ELEMENT_ATTRIBUTE_GROUP
+            || attrEntry->entry->child.entry->element == ELEMENT_ANY_ATTRIBUTE) {
             attrUse = attrEntry->entry->child;
-        } else if (attrEntry->entry->child.entry->next != NULL && (attrEntry->entry->child.entry->next->element == ELEMENT_ATTRIBUTE || attrEntry->entry->child.entry->next->element == ELEMENT_ATTRIBUTE_GROUP || attrEntry->entry->child.entry->next->element == ELEMENT_ANY_ATTRIBUTE)) {
+        } else if (attrEntry->entry->child.entry->next != NULL
+            && (attrEntry->entry->child.entry->next->element == ELEMENT_ATTRIBUTE
+                || attrEntry->entry->child.entry->next->element == ELEMENT_ATTRIBUTE_GROUP
+                || attrEntry->entry->child.entry->next->element == ELEMENT_ANY_ATTRIBUTE)) {
             attrUse.treeT = attrEntry->entry->child.treeT;
             attrUse.entry = attrEntry->entry->child.entry->next;
-        } else if (attrEntry->entry->child.entry->element == ELEMENT_SIMPLE_CONTENT && attrEntry->entry->child.entry->child.entry != NULL && attrEntry->entry->child.entry->child.entry->element == ELEMENT_EXTENSION) {
+        } else if (attrEntry->entry->child.entry->element == ELEMENT_SIMPLE_CONTENT
+            && attrEntry->entry->child.entry->child.entry != NULL
+            && attrEntry->entry->child.entry->child.entry->element == ELEMENT_EXTENSION) {
             if (attrEntry->entry->child.entry->child.entry->child.entry != NULL) {
-                if (attrEntry->entry->child.entry->child.entry->child.entry->element == ELEMENT_ATTRIBUTE || attrEntry->entry->child.entry->child.entry->child.entry->element == ELEMENT_ATTRIBUTE_GROUP || attrEntry->entry->child.entry->child.entry->child.entry->element == ELEMENT_ANY_ATTRIBUTE) {
+                if (attrEntry->entry->child.entry->child.entry->child.entry->element == ELEMENT_ATTRIBUTE
+                    || attrEntry->entry->child.entry->child.entry->child.entry->element == ELEMENT_ATTRIBUTE_GROUP
+                    || attrEntry->entry->child.entry->child.entry->child.entry->element == ELEMENT_ANY_ATTRIBUTE) {
                     attrUse = attrEntry->entry->child.entry->child.entry->child;
-                } else if (attrEntry->entry->child.entry->child.entry->child.entry->next != NULL && (attrEntry->entry->child.entry->child.entry->child.entry->next->element == ELEMENT_ATTRIBUTE || attrEntry->entry->child.entry->child.entry->child.entry->next->element == ELEMENT_ATTRIBUTE_GROUP || attrEntry->entry->child.entry->child.entry->child.entry->next->element == ELEMENT_ANY_ATTRIBUTE)) {
+                } else if (attrEntry->entry->child.entry->child.entry->child.entry->next != NULL
+                    && (attrEntry->entry->child.entry->child.entry->child.entry->next->element == ELEMENT_ATTRIBUTE
+                        || attrEntry->entry->child.entry->child.entry->child.entry->next->element
+                            == ELEMENT_ATTRIBUTE_GROUP
+                        || attrEntry->entry->child.entry->child.entry->child.entry->next->element
+                            == ELEMENT_ANY_ATTRIBUTE)) {
                     attrUse.treeT = attrEntry->entry->child.entry->child.entry->child.treeT;
                     attrUse.entry = attrEntry->entry->child.entry->child.entry->child.entry->next;
                 }
@@ -903,7 +968,8 @@ static errorCode getAttributeUseProtoGrammars(BuildContext* ctx, QualifiedTreeTa
                     }
                 } else if (attrUse.entry->element == ELEMENT_ATTRIBUTE_GROUP) {
                     if (attrUse.entry->child.entry != NULL) {
-                        TRY(getAttributeUseProtoGrammars(ctx, &attrUse.entry->child, attrUseArray, attrWildcardNS, aNamesTbl));
+                        TRY(getAttributeUseProtoGrammars(ctx, &attrUse.entry->child, attrUseArray, attrWildcardNS,
+                            aNamesTbl));
                     } else
                         return EXIP_UNEXPECTED_ERROR;
                 } else if (attrUse.entry->element == ELEMENT_ANY_ATTRIBUTE) {
@@ -916,17 +982,21 @@ static errorCode getAttributeUseProtoGrammars(BuildContext* ctx, QualifiedTreeTa
         }
 
         if (attrEntry->entry->element == ELEMENT_COMPLEX_TYPE) {
-            if ((attrEntry->entry->child.entry->element == ELEMENT_COMPLEX_CONTENT) && (attrEntry->entry->child.entry->child.entry != NULL)) {
+            if ((attrEntry->entry->child.entry->element == ELEMENT_COMPLEX_CONTENT)
+                && (attrEntry->entry->child.entry->child.entry != NULL)) {
                 // Follow the extensions and restrictions.
                 // entry->child.entry->child.entry->element is either ELEMENT_EXTENSION or ELEMENT_RESTRICTION
-                TRY(getAttributeUseProtoGrammars(ctx, &attrEntry->entry->child.entry->child, attrUseArray, attrWildcardNS, aNamesTbl));
+                TRY(getAttributeUseProtoGrammars(ctx, &attrEntry->entry->child.entry->child, attrUseArray,
+                    attrWildcardNS, aNamesTbl));
             }
         }
     }
 
     if (attrEntry->entry->element == ELEMENT_EXTENSION || attrEntry->entry->element == ELEMENT_RESTRICTION) {
-        if (attrEntry->entry->supertype.entry != NULL && attrEntry->entry->supertype.entry->element == ELEMENT_COMPLEX_TYPE) {
-            TRY(getAttributeUseProtoGrammars(ctx, &attrEntry->entry->supertype, attrUseArray, attrWildcardNS, aNamesTbl));
+        if (attrEntry->entry->supertype.entry != NULL
+            && attrEntry->entry->supertype.entry->element == ELEMENT_COMPLEX_TYPE) {
+            TRY(getAttributeUseProtoGrammars(ctx, &attrEntry->entry->supertype, attrUseArray, attrWildcardNS,
+                aNamesTbl));
         }
     }
 
@@ -944,7 +1014,8 @@ static errorCode getAttributeUseProtoGrammars(BuildContext* ctx, QualifiedTreeTa
     return EXIP_OK;
 }
 
-static errorCode getComplexTypeProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* complEntry, ProtoGrammar** complType)
+static errorCode getComplexTypeProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* complEntry,
+    ProtoGrammar** complType)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     ProtoGrammarArray attrUseArray;
@@ -1007,7 +1078,8 @@ static errorCode getComplexTypeProtoGrammar(BuildContext* ctx, QualifiedTreeTabl
         TRY(addDynEntry(&attrUseArray.dynArray, &pAttrWildGrammar, &dummyEntryId));
 
         if (nsTable.count == 0 || // default is "##any"
-            (nsTable.count == 1 && (stringEqualToAscii(nsTable.base[0], "##any") || stringEqualToAscii(nsTable.base[0], "##other")))) {
+            (nsTable.count == 1
+                && (stringEqualToAscii(nsTable.base[0], "##any") || stringEqualToAscii(nsTable.base[0], "##other")))) {
             for (i = 0; i < attrUseArray.count; i++) {
                 qnameID.uriId = URI_MAX;
                 qnameID.lnId = LN_MAX;
@@ -1070,7 +1142,8 @@ static errorCode handleComplexTypeEl(BuildContext* ctx, QualifiedTreeTableEntry*
         ctQNameID.uriId = ctEntry->treeT->globalDefs.targetNsId;
 
         /** The type qname must be in the string tables */
-        if (!lookupLn(&ctx->schema->uriTable.uri[ctQNameID.uriId].lnTable, ctEntry->entry->attributePointers[ATTRIBUTE_NAME], &ctQNameID.lnId))
+        if (!lookupLn(&ctx->schema->uriTable.uri[ctQNameID.uriId].lnTable,
+                ctEntry->entry->attributePointers[ATTRIBUTE_NAME], &ctQNameID.lnId))
             return EXIP_UNEXPECTED_ERROR;
 
         if (GET_LN_URI_QNAME(ctx->schema->uriTable, ctQNameID).typeGrammar == INDEX_MAX) {
@@ -1098,7 +1171,8 @@ static errorCode handleComplexTypeEl(BuildContext* ctx, QualifiedTreeTableEntry*
                         bool prodFound = false;
                         for (r = 0; r < GET_CONTENT_INDEX(exiGr.props); r++) {
                             for (p = 0; p < RULE_GET_AT_COUNT(exiGr.rule[r].meta); p++) {
-                                if (GET_PROD_NON_TERM(exiGr.rule[r].production[exiGr.rule[r].pCount - 1 - p].content) == GET_CONTENT_INDEX(exiGr.props)) {
+                                if (GET_PROD_NON_TERM(exiGr.rule[r].production[exiGr.rule[r].pCount - 1 - p].content)
+                                    == GET_CONTENT_INDEX(exiGr.props)) {
                                     SET_HAS_CONTENT2(exiGr.props);
                                     prodFound = true;
                                     break;
@@ -1122,13 +1196,17 @@ static errorCode handleComplexTypeEl(BuildContext* ctx, QualifiedTreeTableEntry*
             GET_LN_URI_QNAME(ctx->schema->uriTable, ctQNameID).typeGrammar = grIndex;
         }
 
-        // When Strict is True: If Tk either has named sub-types or is a simple type definition of which {variety} is union...
+        // When Strict is True: If Tk either has named sub-types or is a
+        // simple type definition of which {variety} is union...
         if (ctEntry->entry->child.entry != NULL && ctEntry->entry->child.entry->child.entry != NULL) {
-            if (ctEntry->entry->child.entry->element == ELEMENT_SIMPLE_CONTENT || ctEntry->entry->child.entry->element == ELEMENT_COMPLEX_CONTENT) {
-                if (ctEntry->entry->child.entry->child.entry->element == ELEMENT_RESTRICTION || ctEntry->entry->child.entry->child.entry->element == ELEMENT_EXTENSION) {
+            if (ctEntry->entry->child.entry->element == ELEMENT_SIMPLE_CONTENT
+                || ctEntry->entry->child.entry->element == ELEMENT_COMPLEX_CONTENT) {
+                if (ctEntry->entry->child.entry->child.entry->element == ELEMENT_RESTRICTION
+                    || ctEntry->entry->child.entry->child.entry->element == ELEMENT_EXTENSION) {
                     QNameID baseTypeQnameId;
 
-                    TRY(getTypeQName(ctx->schema, ctEntry->entry->child.entry->child.treeT, ctEntry->entry->child.entry->child.entry->attributePointers[ATTRIBUTE_BASE], &baseTypeQnameId));
+                    TRY(getTypeQName(ctx->schema, ctEntry->entry->child.entry->child.treeT,
+                        ctEntry->entry->child.entry->child.entry->attributePointers[ATTRIBUTE_BASE], &baseTypeQnameId));
 
                     SET_NAMED_SUB_TYPE_OR_UNION((GET_TYPE_GRAMMAR_QNAMEID(ctx->schema, baseTypeQnameId))->props);
                 }
@@ -1143,7 +1221,8 @@ static errorCode handleComplexTypeEl(BuildContext* ctx, QualifiedTreeTableEntry*
     return EXIP_OK;
 }
 
-static errorCode getComplexContentProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* cConEntry, ProtoGrammar** cCont)
+static errorCode getComplexContentProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* cConEntry,
+    ProtoGrammar** cCont)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
@@ -1375,7 +1454,8 @@ static errorCode getGroupProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry
     return EXIP_OK;
 }
 
-static errorCode getExtensionSimpleProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* extEntry, ProtoGrammar** ext)
+static errorCode getExtensionSimpleProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* extEntry,
+    ProtoGrammar** ext)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     QNameID baseTypeId;
@@ -1402,7 +1482,8 @@ static errorCode getExtensionSimpleProtoGrammar(BuildContext* ctx, QualifiedTree
     return EXIP_OK;
 }
 
-static errorCode getExtensionComplexProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* extEntry, ProtoGrammar** ext)
+static errorCode getExtensionComplexProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* extEntry,
+    ProtoGrammar** ext)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     QNameID baseTypeId;
@@ -1453,7 +1534,8 @@ static errorCode getExtensionComplexProtoGrammar(BuildContext* ctx, QualifiedTre
     return EXIP_OK;
 }
 
-static errorCode getRestrictionSimpleProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* resEntry, ProtoGrammar** restr)
+static errorCode getRestrictionSimpleProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* resEntry,
+    ProtoGrammar** restr)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     ProtoGrammar* simpleRestrictedGrammar;
@@ -1472,7 +1554,8 @@ static errorCode getRestrictionSimpleProtoGrammar(BuildContext* ctx, QualifiedTr
         } else
             return EXIP_UNEXPECTED_ERROR;
     } else {
-        TRY(getTypeQName(ctx->schema, resEntry->treeT, resEntry->entry->attributePointers[ATTRIBUTE_BASE], &baseTypeID));
+        TRY(getTypeQName(ctx->schema, resEntry->treeT, resEntry->entry->attributePointers[ATTRIBUTE_BASE],
+            &baseTypeID));
         TRY(getTypeId(ctx, baseTypeID, &resEntry->entry->supertype, &typeId));
     }
 
@@ -1524,7 +1607,8 @@ static errorCode getRestrictionSimpleProtoGrammar(BuildContext* ctx, QualifiedTr
             SET_TYPE_FACET(newSimpleType.content, TYPE_FACET_PATTERN);
             // TODO: needs to be implemented. It is also needed for the XML Schema grammars
             // COMMENT #SCHEMA#: ignore for now
-            DEBUG_MSG(INFO, DEBUG_GRAMMAR_GEN, ("\n>Type facet pattern is not implemented: at %s, line %d.", __FILE__, __LINE__));
+            DEBUG_MSG(INFO, DEBUG_GRAMMAR_GEN,
+                ("\n>Type facet pattern is not implemented: at %s, line %d.", __FILE__, __LINE__));
             //			return EXIP_NOT_IMPLEMENTED_YET;
         } else if (tmpEntry->element == ELEMENT_WHITE_SPACE) {
             SET_TYPE_FACET(newSimpleType.content, TYPE_FACET_WHITE_SPACE);
@@ -1543,9 +1627,11 @@ static errorCode getRestrictionSimpleProtoGrammar(BuildContext* ctx, QualifiedTr
             // Parse the whitespace value
             if (tempStr.length == strlen(STR_PRESERVE) && strncmp(tempStr.str, STR_PRESERVE, tempStr.length) == 0) {
                 newWhitespace = WHITESPACE_PRESERVE;
-            } else if (tempStr.length == strlen(STR_REPLACE) && strncmp(tempStr.str, STR_REPLACE, tempStr.length) == 0) {
+            } else if (tempStr.length == strlen(STR_REPLACE)
+                && strncmp(tempStr.str, STR_REPLACE, tempStr.length) == 0) {
                 newWhitespace = WHITESPACE_REPLACE;
-            } else if (tempStr.length == strlen(STR_COLLAPSE) && strncmp(tempStr.str, STR_COLLAPSE, tempStr.length) == 0) {
+            } else if (tempStr.length == strlen(STR_COLLAPSE)
+                && strncmp(tempStr.str, STR_COLLAPSE, tempStr.length) == 0) {
                 newWhitespace = WHITESPACE_COLLAPSE;
             } else {
                 DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("\n>Invalid whiteSpace facet value in schema"));
@@ -1555,7 +1641,8 @@ static errorCode getRestrictionSimpleProtoGrammar(BuildContext* ctx, QualifiedTr
             // Validate restriction: preserve(0) → replace(1) → collapse(2)
             // whiteSpace can only be restricted further, not relaxed
             if (newWhitespace < baseWhitespace) {
-                DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("\n>whiteSpace facet cannot be relaxed (base=%d, new=%d)", baseWhitespace, newWhitespace));
+                DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN,
+                    ("\n>whiteSpace facet cannot be relaxed (base=%d, new=%d)", baseWhitespace, newWhitespace));
                 return EXIP_UNEXPECTED_ERROR;
             }
 
@@ -1571,7 +1658,8 @@ static errorCode getRestrictionSimpleProtoGrammar(BuildContext* ctx, QualifiedTr
     // check if the EXI type has changed after the restrictions
     // Possible transitions are from VALUE_TYPE_INTEGER to VALUE_TYPE_NON_NEGATIVE_INT or VALUE_TYPE_SMALL_INTEGER
     // OR from VALUE_TYPE_NON_NEGATIVE_INT to VALUE_TYPE_SMALL_INTEGER
-    if (GET_EXI_TYPE(newSimpleType.content) == VALUE_TYPE_INTEGER || GET_EXI_TYPE(newSimpleType.content) == VALUE_TYPE_NON_NEGATIVE_INT) {
+    if (GET_EXI_TYPE(newSimpleType.content) == VALUE_TYPE_INTEGER
+        || GET_EXI_TYPE(newSimpleType.content) == VALUE_TYPE_NON_NEGATIVE_INT) {
         if (HAS_TYPE_FACET(newSimpleType.content, TYPE_FACET_MIN_INCLUSIVE)) {
             if (newSimpleType.min >= 0)
                 SET_EXI_TYPE(newSimpleType.content, VALUE_TYPE_NON_NEGATIVE_INT);
@@ -1656,7 +1744,8 @@ static errorCode getRestrictionSimpleProtoGrammar(BuildContext* ctx, QualifiedTr
                 case VALUE_TYPE_STRING: {
                     String tmpStr;
 
-                    TRY(cloneStringManaged(&enumEntry->attributePointers[ATTRIBUTE_VALUE], &tmpStr, &ctx->schema->memList));
+                    TRY(cloneStringManaged(&enumEntry->attributePointers[ATTRIBUTE_VALUE], &tmpStr,
+                        &ctx->schema->memList));
 
                     ((String*)eDef.values)[enumIter].length = tmpStr.length;
                     ((String*)eDef.values)[enumIter].str = tmpStr.str;
@@ -1712,7 +1801,8 @@ static errorCode getRestrictionSimpleProtoGrammar(BuildContext* ctx, QualifiedTr
     return EXIP_OK;
 }
 
-static errorCode getRestrictionComplexProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* resEntry, ProtoGrammar** restr)
+static errorCode getRestrictionComplexProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry* resEntry,
+    ProtoGrammar** restr)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     QNameID baseTypeId;
@@ -1727,7 +1817,8 @@ static errorCode getRestrictionComplexProtoGrammar(BuildContext* ctx, QualifiedT
     // Restriction from a complex type only
 
     if ((baseTypeId.uriId == XML_SCHEMA_NAMESPACE_ID && baseTypeId.lnId == SIMPLE_TYPE_ANY_TYPE) || // "xs:anyType"
-        (resEntry->entry->supertype.entry != NULL && resEntry->entry->supertype.entry->element == ELEMENT_COMPLEX_TYPE)) {
+        (resEntry->entry->supertype.entry != NULL
+            && resEntry->entry->supertype.entry->element == ELEMENT_COMPLEX_TYPE)) {
         TRY(getContentTypeProtoGrammar(ctx, resEntry, restr));
     } else {
         /* When <complexContent> is used, the base type must
@@ -1738,14 +1829,15 @@ static errorCode getRestrictionComplexProtoGrammar(BuildContext* ctx, QualifiedT
     return EXIP_OK;
 }
 
-static errorCode getTypeId(BuildContext* ctx, const QNameID typeQnameId, QualifiedTreeTableEntry* typeEntry, Index* typeId)
+static errorCode getTypeId(BuildContext* ctx, const QNameID typeQnameId, QualifiedTreeTableEntry* typeEntry,
+    Index* typeId)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
     assert(typeEntry != NULL);
 
-    if (typeQnameId.uriId == XML_SCHEMA_NAMESPACE_ID && typeQnameId.lnId < SIMPLE_TYPE_COUNT) // == http://www.w3.org/2001/XMLSchema i.e. build-in type
-    {
+    // == http://www.w3.org/2001/XMLSchema i.e. build-in type
+    if (typeQnameId.uriId == XML_SCHEMA_NAMESPACE_ID && typeQnameId.lnId < SIMPLE_TYPE_COUNT) {
         *typeId = typeQnameId.lnId;
     } else {
         if (GET_LN_URI_QNAME(ctx->schema->uriTable, typeQnameId).typeGrammar == INDEX_MAX) {
@@ -1822,7 +1914,8 @@ static errorCode getListProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry*
         if (listEntry->entry->child.entry != NULL)
             return EXIP_UNEXPECTED_ERROR;
 
-        TRY(getTypeQName(ctx->schema, listEntry->treeT, listEntry->entry->attributePointers[ATTRIBUTE_ITEM_TYPE], &itemTypeQnameId));
+        TRY(getTypeQName(ctx->schema, listEntry->treeT, listEntry->entry->attributePointers[ATTRIBUTE_ITEM_TYPE],
+            &itemTypeQnameId));
         TRY(getTypeId(ctx, itemTypeQnameId, &listEntry->entry->supertype, &itemTypeId));
     } else {
         TRY(getAnonymousTypeId(ctx, &listEntry->entry->child, &itemTypeId));
@@ -1836,7 +1929,8 @@ static errorCode getListProtoGrammar(BuildContext* ctx, QualifiedTreeTableEntry*
     return EXIP_OK;
 }
 
-static errorCode storeGrammar(BuildContext* ctx, QNameID qnameID, ProtoGrammar* pGrammar, bool isNillable, Index* grIndex)
+static errorCode storeGrammar(BuildContext* ctx, QNameID qnameID, ProtoGrammar* pGrammar, bool isNillable,
+    Index* grIndex)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     EXIGrammar exiGr;
@@ -1865,7 +1959,8 @@ static errorCode storeGrammar(BuildContext* ctx, QNameID qnameID, ProtoGrammar* 
             bool prodFound = false;
             for (r = 0; r < GET_CONTENT_INDEX(exiGr.props); r++) {
                 for (p = 0; p < RULE_GET_AT_COUNT(exiGr.rule[r].meta); p++) {
-                    if (GET_PROD_NON_TERM(exiGr.rule[r].production[exiGr.rule[r].pCount - 1 - p].content) == GET_CONTENT_INDEX(exiGr.props)) {
+                    if (GET_PROD_NON_TERM(exiGr.rule[r].production[exiGr.rule[r].pCount - 1 - p].content)
+                        == GET_CONTENT_INDEX(exiGr.props)) {
                         SET_HAS_CONTENT2(exiGr.props);
                         prodFound = true;
                         break;
@@ -1970,7 +2065,8 @@ static int compareProductions(const void* prod1, const void* prod2)
     }
 }
 
-static errorCode recursiveSubsitutionGroupAdd(BuildContext* ctx, QNameIDGrIndx headQGrIndex, struct subsGroupElTbl* subsElGrTbl)
+static errorCode recursiveSubsitutionGroupAdd(BuildContext* ctx, QNameIDGrIndx headQGrIndex,
+    struct subsGroupElTbl* subsElGrTbl)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     Index s, i;
@@ -1980,12 +2076,14 @@ static errorCode recursiveSubsitutionGroupAdd(BuildContext* ctx, QNameIDGrIndx h
     assert(subsElGrTbl != NULL);
     assert(subsElGrTbl->sGroupSet != NULL);
 
-    /* Add the element itself to the set of element declaration avlb. through the chain of {substitution group affiliation} */
+    /* Add the element itself to the set of element declaration avlb.
+     * through the chain of {substitution group affiliation} */
     TRY(addDynEntry(&subsElGrTbl->dynArray, (void*)&headQGrIndex, &s));
 
     /* I> check if the substitution head exists in subsTbl*/
     for (s = 0; s < ctx->subsTbl->count; s++) {
-        if (ctx->subsTbl->head[s].headId.uriId == headQGrIndex.qnameId.uriId && ctx->subsTbl->head[s].headId.lnId == headQGrIndex.qnameId.lnId) {
+        if (ctx->subsTbl->head[s].headId.uriId == headQGrIndex.qnameId.uriId
+            && ctx->subsTbl->head[s].headId.lnId == headQGrIndex.qnameId.lnId) {
             isHeadFound = true;
             break;
         }
@@ -1993,7 +2091,8 @@ static errorCode recursiveSubsitutionGroupAdd(BuildContext* ctx, QNameIDGrIndx h
     if (isHeadFound) {
         for (i = 0; i < ctx->subsTbl->head[s].count; i++) {
             TRY(handleElementEl(ctx, &ctx->subsTbl->head[s].substitutes[i], false, &subsEl));
-            /* First add the substitute itself then check if the substitute is head and if head itself add its substitute too*/
+            /* First add the substitute itself then check if the substitute is
+             * head and if head itself add its substitute too*/
             TRY(recursiveSubsitutionGroupAdd(ctx, subsEl, subsElGrTbl));
         }
     }

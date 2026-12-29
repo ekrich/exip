@@ -38,7 +38,8 @@ static void sortUriTable(UriTable* uriTable);
 static void updateOwnTreeTablePointers(TreeTable* treeT);
 static void updateEntryTreeTablePointers(TreeTableEntry* entry, TreeTable* treeT);
 
-errorCode generateTreeTables(BinaryBuffer* buffers, unsigned int bufCount, SchemaFormat schemaFormat, EXIOptions* opt, TreeTable* treeT, EXIPSchema* schema)
+errorCode generateTreeTables(BinaryBuffer* buffers, unsigned int bufCount, SchemaFormat schemaFormat, EXIOptions* opt,
+    TreeTable* treeT, EXIPSchema* schema)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     unsigned int i;
@@ -117,8 +118,9 @@ errorCode resolveSchemaReferences(EXIPSchema* schema, TreeTable* treeT, unsigned
  * that has non empty target namespace and the referenced/included XML schema have an empty target
  * namespace, although this is allowed by the XML Schema spec.
  */
-static errorCode generateLinkedTreeTables(const BinaryBuffer* buffers, const unsigned int bufCount, const SchemaFormat schemaFormat, const EXIOptions* opt,
-    TreeTable** treeT, unsigned int* treeTCount, SubstituteTable* subsTbl, EXIPSchema* schema)
+static errorCode generateLinkedTreeTables(const BinaryBuffer* buffers, const unsigned int bufCount,
+    const SchemaFormat schemaFormat, const EXIOptions* opt, TreeTable** treeT, unsigned int* treeTCount,
+    SubstituteTable* subsTbl, EXIPSchema* schema)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
@@ -191,7 +193,8 @@ static errorCode generateLinkedTreeTables(const BinaryBuffer* buffers, const uns
     return tmp_err_code;
 }
 
-errorCode generateSchemaInformedGrammars(BinaryBuffer* buffers, unsigned int bufCount, SchemaFormat schemaFormat, EXIOptions* opt, EXIPSchema* schema)
+errorCode generateSchemaInformedGrammars(BinaryBuffer* buffers, unsigned int bufCount, SchemaFormat schemaFormat,
+    EXIOptions* opt, EXIPSchema* schema)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     TreeTable* treeT = NULL;
@@ -305,7 +308,8 @@ static void sortUriTable(UriTable* uriTable)
         }
 
         if (uriTable->uri[i].lnTable.ln != NULL)
-            qsort(&uriTable->uri[i].lnTable.ln[initialEntries], uriTable->uri[i].lnTable.count - initialEntries, sizeof(LnEntry), compareLn);
+            qsort(&uriTable->uri[i].lnTable.ln[initialEntries], uriTable->uri[i].lnTable.count - initialEntries,
+                sizeof(LnEntry), compareLn);
     }
 
     // Then sort the uri tables
@@ -315,5 +319,6 @@ static void sortUriTable(UriTable* uriTable)
     //	URI	1	"http://www.w3.org/XML/1998/namespace"
     //	URI	2	"http://www.w3.org/2001/XMLSchema-instance"
     //	URI	3	"http://www.w3.org/2001/XMLSchema"
-    qsort(&uriTable->uri[SCHEMA_FIXED_URI_COUNT], uriTable->count - SCHEMA_FIXED_URI_COUNT, sizeof(UriEntry), compareUri);
+    qsort(&uriTable->uri[SCHEMA_FIXED_URI_COUNT], uriTable->count - SCHEMA_FIXED_URI_COUNT, sizeof(UriEntry),
+        compareUri);
 }

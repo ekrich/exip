@@ -59,11 +59,18 @@ errorCode checkOptionValues(EXIOptions* opts)
     if (GET_ALIGNMENT(opts->enumOpt) != BIT_PACKED && WITH_COMPRESSION(opts->enumOpt)) {
         DEBUG_MSG(ERROR, DEBUG_COMMON, ("\n>EXI Options mismatch: both \"alignment\" and \"compression\" set"));
         return EXIP_HEADER_OPTIONS_MISMATCH;
-    } else if (WITH_STRICT(opts->enumOpt) && (IS_PRESERVED(opts->preserve, PRESERVE_DTD) || IS_PRESERVED(opts->preserve, PRESERVE_PREFIXES) || IS_PRESERVED(opts->preserve, PRESERVE_COMMENTS) || IS_PRESERVED(opts->preserve, PRESERVE_PIS) || WITH_SELF_CONTAINED(opts->enumOpt))) {
-        DEBUG_MSG(ERROR, DEBUG_COMMON, ("\n>EXI Options mismatch: both \"strict\" and one or more of \"dtd\", \"prefixes\", \"comments\", \"pis\" or \"selfContained\" are set"));
+    } else if (WITH_STRICT(opts->enumOpt)
+        && (IS_PRESERVED(opts->preserve, PRESERVE_DTD) || IS_PRESERVED(opts->preserve, PRESERVE_PREFIXES)
+            || IS_PRESERVED(opts->preserve, PRESERVE_COMMENTS) || IS_PRESERVED(opts->preserve, PRESERVE_PIS)
+            || WITH_SELF_CONTAINED(opts->enumOpt))) {
+        DEBUG_MSG(ERROR, DEBUG_COMMON,
+            ("\n>EXI Options mismatch: both \"strict\" and one or more of \"dtd\", \"prefixes\", \"comments\", \"pis\" "
+             "or \"selfContained\" are set"));
         return EXIP_HEADER_OPTIONS_MISMATCH;
-    } else if (WITH_SELF_CONTAINED(opts->enumOpt) && (WITH_COMPRESSION(opts->enumOpt) || GET_ALIGNMENT(opts->enumOpt) == PRE_COMPRESSION)) {
-        DEBUG_MSG(ERROR, DEBUG_COMMON, ("\n>EXI Options mismatch: both \"selfContained\" and (\"compression\" or \"pre-compression\") are set"));
+    } else if (WITH_SELF_CONTAINED(opts->enumOpt)
+        && (WITH_COMPRESSION(opts->enumOpt) || GET_ALIGNMENT(opts->enumOpt) == PRE_COMPRESSION)) {
+        DEBUG_MSG(ERROR, DEBUG_COMMON,
+            ("\n>EXI Options mismatch: both \"selfContained\" and (\"compression\" or \"pre-compression\") are set"));
         return EXIP_HEADER_OPTIONS_MISMATCH;
     }
 

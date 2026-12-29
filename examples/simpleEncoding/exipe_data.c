@@ -45,7 +45,8 @@ static String SOME_BINARY_DATA_BASE64 = { "Am0vpSDyYZzuDw==", 16 };
 
 #define TRY_CATCH_ENCODE(func) TRY_CATCH(func, serialize.closeEXIStream(&testStrm))
 
-errorCode encode(MultipleXSDsTest* testData, EXIPSchema* schemaPtr, FILE* outfile, size_t (*outputStream)(void* buf, size_t size, void* stream))
+errorCode encode(MultipleXSDsTest* testData, EXIPSchema* schemaPtr, FILE* outfile,
+    size_t (*outputStream)(void* buf, size_t size, void* stream))
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     EXIStream testStrm;
@@ -228,7 +229,8 @@ errorCode encode(MultipleXSDsTest* testData, EXIPSchema* schemaPtr, FILE* outfil
         // schema mode
         // NOTE: Cast needed - EXIP API uses 'const char*' but binary data should be 'uint8_t*'
         // See UNIMPLEMENTED_FEATURES.md - Binary data API signature
-        TRY_CATCH_ENCODE(serialize.binaryData(&testStrm, (const char*)testData->extendedTypeTest.value.binaryTest.value, testData->extendedTypeTest.value.binaryTest.len));
+        TRY_CATCH_ENCODE(serialize.binaryData(&testStrm, (const char*)testData->extendedTypeTest.value.binaryTest.value,
+            testData->extendedTypeTest.value.binaryTest.len));
     } else {
         // schema-less mode
         // TODO: Need binary-to-base64 encoder for schemaless mode

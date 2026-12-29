@@ -48,21 +48,27 @@ errorCode initSchema(EXIPSchema* schema, InitSchemaType initializationType)
     schema->enumTable.enumDef = NULL;
 
     /* Create and initialize initial string table entries */
-    TRY_CATCH(createDynArray(&schema->uriTable.dynArray, sizeof(UriEntry), DEFAULT_URI_ENTRIES_NUMBER), freeAllocList(&schema->memList));
-    TRY_CATCH(createUriTableEntries(&schema->uriTable, initializationType != INIT_SCHEMA_SCHEMA_LESS_MODE), freeAllocList(&schema->memList));
+    TRY_CATCH(createDynArray(&schema->uriTable.dynArray, sizeof(UriEntry), DEFAULT_URI_ENTRIES_NUMBER),
+        freeAllocList(&schema->memList));
+    TRY_CATCH(createUriTableEntries(&schema->uriTable, initializationType != INIT_SCHEMA_SCHEMA_LESS_MODE),
+        freeAllocList(&schema->memList));
 
     if (initializationType == INIT_SCHEMA_SCHEMA_ENABLED) {
         /* Create and initialize enumDef table */
-        TRY_CATCH(createDynArray(&schema->enumTable.dynArray, sizeof(EnumDefinition), DEFAULT_ENUM_TABLE), freeAllocList(&schema->memList));
+        TRY_CATCH(createDynArray(&schema->enumTable.dynArray, sizeof(EnumDefinition), DEFAULT_ENUM_TABLE),
+            freeAllocList(&schema->memList));
     }
 
     /* Create the schema grammar table */
-    TRY_CATCH(createDynArray(&schema->grammarTable.dynArray, sizeof(EXIGrammar), DEFAULT_GRAMMAR_TABLE), freeAllocList(&schema->memList));
+    TRY_CATCH(createDynArray(&schema->grammarTable.dynArray, sizeof(EXIGrammar), DEFAULT_GRAMMAR_TABLE),
+        freeAllocList(&schema->memList));
 
     if (initializationType != INIT_SCHEMA_SCHEMA_LESS_MODE) {
         /* Create and initialize simple type table */
-        TRY_CATCH(createDynArray(&schema->simpleTypeTable.dynArray, sizeof(SimpleType), DEFAULT_SIMPLE_GRAMMAR_TABLE), freeAllocList(&schema->memList));
-        TRY_CATCH(createBuiltInTypesDefinitions(&schema->simpleTypeTable, &schema->memList), freeAllocList(&schema->memList));
+        TRY_CATCH(createDynArray(&schema->simpleTypeTable.dynArray, sizeof(SimpleType), DEFAULT_SIMPLE_GRAMMAR_TABLE),
+            freeAllocList(&schema->memList));
+        TRY_CATCH(createBuiltInTypesDefinitions(&schema->simpleTypeTable, &schema->memList),
+            freeAllocList(&schema->memList));
 
         // Must be done after createBuiltInTypesDefinitions()
         TRY_CATCH(generateBuiltInTypesGrammars(schema), freeAllocList(&schema->memList));

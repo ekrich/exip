@@ -27,14 +27,20 @@
  * Returns NULL if the grammar does not exists in the SchemaGrammarTable
  * (i.e. the index of the grammar in the string table is INDEX_MAX)
  */
-#define GET_ELEM_GRAMMAR_QNAMEID(schema, qnameID) GET_LN_URI_QNAME((schema)->uriTable, qnameID).elemGrammar == INDEX_MAX ? NULL : &((schema)->grammarTable.grammar[GET_LN_URI_QNAME((schema)->uriTable, qnameID).elemGrammar])
+#define GET_ELEM_GRAMMAR_QNAMEID(schema, qnameID)                          \
+    GET_LN_URI_QNAME((schema)->uriTable, qnameID).elemGrammar == INDEX_MAX \
+        ? NULL                                                             \
+        : &((schema)->grammarTable.grammar[GET_LN_URI_QNAME((schema)->uriTable, qnameID).elemGrammar])
 
 /**
  * Get global type EXIGrammar from the SchemaGrammarTable by given QNameID.
  * Returns NULL if the grammar does not exists in the SchemaGrammarTable
  * (i.e. the index of the grammar in the string table is INDEX_MAX)
  */
-#define GET_TYPE_GRAMMAR_QNAMEID(schema, qnameID) GET_LN_URI_QNAME((schema)->uriTable, qnameID).typeGrammar == INDEX_MAX ? NULL : &((schema)->grammarTable.grammar[GET_LN_URI_QNAME((schema)->uriTable, qnameID).typeGrammar])
+#define GET_TYPE_GRAMMAR_QNAMEID(schema, qnameID)                          \
+    GET_LN_URI_QNAME((schema)->uriTable, qnameID).typeGrammar == INDEX_MAX \
+        ? NULL                                                             \
+        : &((schema)->grammarTable.grammar[GET_LN_URI_QNAME((schema)->uriTable, qnameID).typeGrammar])
 
 /**
  * @brief Push a grammar on top of the Grammar Stack
@@ -102,11 +108,13 @@ errorCode createBuiltInElementGrammar(EXIGrammar* elementGrammar, EXIStream* str
  * otherwise true
  * @return Error handling code
  */
-errorCode insertZeroProduction(DynGrammarRule* rule, EventType evnt, SmallIndex nonTermID, QNameID* qname, bool hasSecondLevelProd);
+errorCode insertZeroProduction(DynGrammarRule* rule, EventType evnt, SmallIndex nonTermID, QNameID* qname,
+    bool hasSecondLevelProd);
 #endif
 
 /**
- * @brief For a given grammar and a rule from it, returns the number of bits needed to encode a production from that rule
+ * @brief For a given grammar and a rule from it, returns the number
+ * of bits needed to encode a production from that rule
  * @param[in] strm EXI stream
  * @param[in] prodCount number of productions in the current grammar rule
  * @param[in] currentRuleIndx the index of the concrete grammar rule

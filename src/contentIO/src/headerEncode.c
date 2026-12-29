@@ -80,8 +80,10 @@ errorCode encodeHeader(EXIStream* strm)
         options_strm.schema = (EXIPSchema*)&ops_schema;
 
         TRY_CATCH(createValueTable(&options_strm.valueTable), closeOptionsStream(&options_strm));
-        TRY_CATCH(pushGrammar(&options_strm.gStack, emptyQnameID, (EXIGrammar*)&ops_schema.docGrammar), closeOptionsStream(&options_strm));
-        TRY_CATCH(serializeOptionsStream(&options_strm, &strm->header.opts, &strm->schema->uriTable), closeOptionsStream(&options_strm));
+        TRY_CATCH(pushGrammar(&options_strm.gStack, emptyQnameID, (EXIGrammar*)&ops_schema.docGrammar),
+            closeOptionsStream(&options_strm));
+        TRY_CATCH(serializeOptionsStream(&options_strm, &strm->header.opts, &strm->schema->uriTable),
+            closeOptionsStream(&options_strm));
 
         strm->buffer.bufContent = options_strm.buffer.bufContent;
         strm->context.bitPointer = options_strm.context.bitPointer;
@@ -122,7 +124,8 @@ static errorCode serializeOptionsStream(EXIStream* options_strm, EXIOptions* opt
     TRY(serializeEvent(options_strm, tmpEvCode, NULL)); // serialize.startElement <header>
 
     // uncommon options
-    if (GET_ALIGNMENT(opts->enumOpt) != BIT_PACKED || WITH_SELF_CONTAINED(opts->enumOpt) || opts->valueMaxLength != INDEX_MAX || opts->valuePartitionCapacity != INDEX_MAX || opts->drMap != NULL) {
+    if (GET_ALIGNMENT(opts->enumOpt) != BIT_PACKED || WITH_SELF_CONTAINED(opts->enumOpt)
+        || opts->valueMaxLength != INDEX_MAX || opts->valuePartitionCapacity != INDEX_MAX || opts->drMap != NULL) {
         hasUncommon = true;
         hasLesscommon = true;
     } else if (opts->preserve != 0 || opts->blockSize != 1000000) {
@@ -203,7 +206,8 @@ static errorCode serializeOptionsStream(EXIStream* options_strm, EXIOptions* opt
                 tmpEvCode.length = 1;
                 tmpEvCode.part[0] = 4 - ruleContext;
                 tmpEvCode.bits[0] = 3 - (tmpEvCode.part[0] < 3) - (tmpEvCode.part[0] == 0);
-                TRY(serializeEvent(options_strm, tmpEvCode, NULL)); // serialize.startElement <datatypeRepresentationMap>
+                // serialize.startElement <datatypeRepresentationMap>
+                TRY(serializeEvent(options_strm, tmpEvCode, NULL));
                 ruleContext = 5;
                 // TODO: not ready yet!
                 return EXIP_NOT_IMPLEMENTED_YET;

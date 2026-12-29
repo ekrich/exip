@@ -23,7 +23,8 @@ errorCode writeNextBit(EXIStream* strm, bool bit_val)
         Index numBytesWritten = 0;
         if (strm->buffer.ioStrm.readWriteToStream == NULL)
             return EXIP_BUFFER_END_REACHED;
-        numBytesWritten = strm->buffer.ioStrm.readWriteToStream(strm->buffer.buf, strm->buffer.bufLen, strm->buffer.ioStrm.stream);
+        numBytesWritten
+            = strm->buffer.ioStrm.readWriteToStream(strm->buffer.buf, strm->buffer.bufLen, strm->buffer.ioStrm.stream);
         if (numBytesWritten < strm->buffer.bufLen)
             return EXIP_BUFFER_END_REACHED;
         strm->context.bitPointer = 0;
@@ -31,9 +32,11 @@ errorCode writeNextBit(EXIStream* strm, bool bit_val)
     }
 
     if (bit_val == false)
-        strm->buffer.buf[strm->context.bufferIndx] = strm->buffer.buf[strm->context.bufferIndx] & (~(1 << REVERSE_BIT_POSITION(strm->context.bitPointer)));
+        strm->buffer.buf[strm->context.bufferIndx]
+            = strm->buffer.buf[strm->context.bufferIndx] & (~(1 << REVERSE_BIT_POSITION(strm->context.bitPointer)));
     else
-        strm->buffer.buf[strm->context.bufferIndx] = strm->buffer.buf[strm->context.bufferIndx] | (1 << REVERSE_BIT_POSITION(strm->context.bitPointer));
+        strm->buffer.buf[strm->context.bufferIndx]
+            = strm->buffer.buf[strm->context.bufferIndx] | (1 << REVERSE_BIT_POSITION(strm->context.bitPointer));
 
     moveBitPointer(strm, 1);
     DEBUG_MSG(INFO, DEBUG_STREAM_IO, ("  @%u:%u", (unsigned int)strm->context.bufferIndx, strm->context.bitPointer));
@@ -57,7 +60,8 @@ errorCode writeNBits(EXIStream* strm, unsigned char nbits, unsigned long bits_va
     }
 
     while (numBitsWrite < nbits) {
-        if ((unsigned int)(nbits - numBitsWrite) <= (unsigned int)(8 - strm->context.bitPointer)) // The rest of the unwritten bits can be put in the current byte from the stream
+        // The rest of the unwritten bits can be put in the current byte from the stream
+        if ((unsigned int)(nbits - numBitsWrite) <= (unsigned int)(8 - strm->context.bitPointer))
             bits_in_byte = nbits - numBitsWrite;
         else // The rest of the unwritten bits are more than the bits in the current byte from the stream
             bits_in_byte = 8 - strm->context.bitPointer;

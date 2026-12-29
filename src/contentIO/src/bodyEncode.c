@@ -41,14 +41,16 @@ errorCode encodeStringData(EXIStream* strm, String strng, QNameID qnameID, Index
     }
 
     /* ENUMERATION CHECK */
-    if (typeId != INDEX_MAX && HAS_TYPE_FACET(strm->schema->simpleTypeTable.sType[typeId].content, TYPE_FACET_ENUMERATION)) {
+    if (typeId != INDEX_MAX
+        && HAS_TYPE_FACET(strm->schema->simpleTypeTable.sType[typeId].content, TYPE_FACET_ENUMERATION)) {
         // There is enumeration defined
         EnumDefinition eDefSearch;
         EnumDefinition* eDefFound;
         SmallIndex i;
 
         eDefSearch.typeId = typeId;
-        eDefFound = bsearch(&eDefSearch, strm->schema->enumTable.enumDef, strm->schema->enumTable.count, sizeof(EnumDefinition), compareEnumDefs);
+        eDefFound = bsearch(&eDefSearch, strm->schema->enumTable.enumDef, strm->schema->enumTable.count,
+            sizeof(EnumDefinition), compareEnumDefs);
         if (eDefFound == NULL)
             return EXIP_UNEXPECTED_ERROR;
 
@@ -65,8 +67,8 @@ errorCode encodeStringData(EXIStream* strm, String strng, QNameID qnameID, Index
         VxTable* vxTable = GET_LN_URI_QNAME(strm->schema->uriTable, qnameID).vxTable;
         Index vxEntryId = 0;
         flag_StringLiteralsPartition = lookupVx(&strm->valueTable, vxTable, strng, &vxEntryId);
-        if (flag_StringLiteralsPartition && vxTable->vx[vxEntryId].globalId != INDEX_MAX) //  "local" value partition table hit; when INDEX_MAX -> compact identifier permanently unassigned
-        {
+        // "local" value partition table hit; when INDEX_MAX -> compact identifier permanently unassigned
+        if (flag_StringLiteralsPartition && vxTable->vx[vxEntryId].globalId != INDEX_MAX) {
             unsigned char vxBits;
 
             TRY(encodeUnsignedInteger(strm, 0));
@@ -91,7 +93,8 @@ errorCode encodeStringData(EXIStream* strm, String strng, QNameID qnameID, Index
             TRY(encodeUnsignedInteger(strm, (UnsignedInteger)(strng.length + 2)));
             TRY(encodeStringOnly(strm, &strng));
 
-            if (strng.length > 0 && strng.length <= strm->header.opts.valueMaxLength && strm->header.opts.valuePartitionCapacity > 0) {
+            if (strng.length > 0 && strng.length <= strm->header.opts.valueMaxLength
+                && strm->header.opts.valuePartitionCapacity > 0) {
                 // The value should be added in the value partitions of the string tables
                 String clonedValue;
 
@@ -104,7 +107,8 @@ errorCode encodeStringData(EXIStream* strm, String strng, QNameID qnameID, Index
     return EXIP_OK;
 }
 
-errorCode encodeProduction(EXIStream* strm, EventTypeClass eventClass, bool isSchemaType, QName* qname, EXITypeClass chTypeClass, Production* prodHit)
+errorCode encodeProduction(EXIStream* strm, EventTypeClass eventClass, bool isSchemaType, QName* qname,
+    EXITypeClass chTypeClass, Production* prodHit)
 {
     GrammarRule* currentRule;
     EventCode ec;
@@ -145,7 +149,8 @@ errorCode encodeProduction(EXIStream* strm, EventTypeClass eventClass, bool isSc
             }
 
             if (eventClass == EVENT_EE_CLASS) {
-                if (RULE_CONTAIN_EE(currentRule->meta) || currNonTermID >= GET_CONTENT_INDEX(strm->gStack->grammar->props)) {
+                if (RULE_CONTAIN_EE(currentRule->meta)
+                    || currNonTermID >= GET_CONTENT_INDEX(strm->gStack->grammar->props)) {
                     bitCount = getBitsFirstPartCode(strm, prodCount, currNonTermID);
                     ec.length = 1;
                     ec.part[0] = prodCount - 1;
@@ -176,7 +181,11 @@ errorCode encodeProduction(EXIStream* strm, EventTypeClass eventClass, bool isSc
             if (GET_EVENT_CLASS(GET_PROD_EXI_EVENT(tmpProd->content)) == eventClass) {
                 if (eventClass == EVENT_AT_CLASS || eventClass == EVENT_SE_CLASS) {
                     assert(qname);
-                    if (tmpProd->qnameId.uriId == URI_MAX || (stringEqual(strm->schema->uriTable.uri[tmpProd->qnameId.uriId].uriStr, *(qname->uri)) && (tmpProd->qnameId.lnId == LN_MAX || stringEqual(GET_LN_URI_QNAME(strm->schema->uriTable, tmpProd->qnameId).lnStr, *(qname->localName))))) {
+                    if (tmpProd->qnameId.uriId == URI_MAX
+                        || (stringEqual(strm->schema->uriTable.uri[tmpProd->qnameId.uriId].uriStr, *(qname->uri))
+                            && (tmpProd->qnameId.lnId == LN_MAX
+                                || stringEqual(GET_LN_URI_QNAME(strm->schema->uriTable, tmpProd->qnameId).lnStr,
+                                    *(qname->localName))))) {
                         matchFound = true;
                         break;
                     }
@@ -232,9 +241,18 @@ static errorCode stateMachineProdEncode(EXIStream* strm, EventTypeClass eventCla
         errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
         QNameID voidQnameID = { SMALL_INDEX_MAX, INDEX_MAX };
         if (strm->gStack->currNonTermID == GR_START_TAG_CONTENT) {
-            ec.bits[1] = getBitsNumber(3 + (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PREFIXES) + WITH_SELF_CONTAINED(strm->header.opts.enumOpt) + IS_PRESERVED(strm->header.opts.preserve, PRESERVE_DTD) + (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS) + IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS) != 0)));
+            ec.bits[1] = getBitsNumber(3
+                + (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PREFIXES)
+                    + WITH_SELF_CONTAINED(strm->header.opts.enumOpt)
+                    + IS_PRESERVED(strm->header.opts.preserve, PRESERVE_DTD)
+                    + (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS)
+                            + IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS)
+                        != 0)));
         } else if (strm->gStack->currNonTermID == GR_ELEMENT_CONTENT) {
-            ec.bits[1] = getBitsNumber(1 + IS_PRESERVED(strm->header.opts.preserve, PRESERVE_DTD) + (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS) + IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS) != 0));
+            ec.bits[1] = getBitsNumber(1 + IS_PRESERVED(strm->header.opts.preserve, PRESERVE_DTD)
+                + (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS)
+                        + IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS)
+                    != 0));
         } else
             return EXIP_INCONSISTENT_PROC_STATE;
 
@@ -249,7 +267,8 @@ static errorCode stateMachineProdEncode(EXIStream* strm, EventTypeClass eventCla
 
             // #1# COMMENT and #2# COMMENT
             // NOTE: In general, first you need to check if EE does not already exists, just then insert it
-            // However, the encodeProduction(); will always use first level EE if exists so no such check is needed here.
+            // However, the encodeProduction(); will always use first level
+            // EE if exists so no such check is needed here.
             TRY(insertZeroProduction((DynGrammarRule*)currentRule, EVENT_EE, GR_VOID_NON_TERMINAL, &voidQnameID, 1));
             break;
         case EVENT_AT_CLASS:
@@ -263,7 +282,8 @@ static errorCode stateMachineProdEncode(EXIStream* strm, EventTypeClass eventCla
             if (!lookupUri(&strm->schema->uriTable, *qname->uri, &qnameID.uriId)) {
                 qnameID.uriId = strm->schema->uriTable.count;
                 qnameID.lnId = 0;
-            } else if (!lookupLn(&strm->schema->uriTable.uri[qnameID.uriId].lnTable, *qname->localName, &qnameID.lnId)) {
+            } else if (!lookupLn(&strm->schema->uriTable.uri[qnameID.uriId].lnTable, *qname->localName,
+                           &qnameID.lnId)) {
                 qnameID.lnId = strm->schema->uriTable.uri[qnameID.uriId].lnTable.count;
             }
 
@@ -273,13 +293,16 @@ static errorCode stateMachineProdEncode(EXIStream* strm, EventTypeClass eventCla
             if (qnameID.uriId == XML_SCHEMA_INSTANCE_ID && qnameID.lnId == XML_SCHEMA_INSTANCE_TYPE_ID) {
                 if (!RULE_CONTAIN_XSI_TYPE(((DynGrammarRule*)currentRule)->meta)) {
                     RULE_SET_CONTAIN_XSI_TYPE(((DynGrammarRule*)currentRule)->meta);
-                    TRY(insertZeroProduction((DynGrammarRule*)currentRule, EVENT_AT_QNAME, GR_START_TAG_CONTENT, &qnameID, 1));
+                    TRY(insertZeroProduction((DynGrammarRule*)currentRule, EVENT_AT_QNAME, GR_START_TAG_CONTENT,
+                        &qnameID, 1));
                 }
             } else
-                TRY(insertZeroProduction((DynGrammarRule*)currentRule, EVENT_AT_QNAME, GR_START_TAG_CONTENT, &qnameID, 1));
+                TRY(insertZeroProduction((DynGrammarRule*)currentRule, EVENT_AT_QNAME, GR_START_TAG_CONTENT, &qnameID,
+                    1));
             break;
         case EVENT_NS_CLASS:
-            if (strm->gStack->currNonTermID != GR_START_TAG_CONTENT || !IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PREFIXES))
+            if (strm->gStack->currNonTermID != GR_START_TAG_CONTENT
+                || !IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PREFIXES))
                 return EXIP_INCONSISTENT_PROC_STATE;
 
             SET_PROD_EXI_EVENT(prodHit->content, EVENT_NS);
@@ -292,7 +315,8 @@ static errorCode stateMachineProdEncode(EXIStream* strm, EventTypeClass eventCla
         case EVENT_SE_CLASS:
             SET_PROD_EXI_EVENT(prodHit->content, EVENT_SE_ALL);
             if (strm->gStack->currNonTermID == GR_START_TAG_CONTENT)
-                ec.part[1] = 2 + IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PREFIXES) + WITH_SELF_CONTAINED(strm->header.opts.enumOpt);
+                ec.part[1] = 2 + IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PREFIXES)
+                    + WITH_SELF_CONTAINED(strm->header.opts.enumOpt);
             else
                 ec.part[1] = 0;
             strm->gStack->currNonTermID = GR_ELEMENT_CONTENT;
@@ -300,7 +324,8 @@ static errorCode stateMachineProdEncode(EXIStream* strm, EventTypeClass eventCla
             if (!lookupUri(&strm->schema->uriTable, *qname->uri, &qnameID.uriId)) {
                 qnameID.uriId = strm->schema->uriTable.count;
                 qnameID.lnId = 0;
-            } else if (!lookupLn(&strm->schema->uriTable.uri[qnameID.uriId].lnTable, *qname->localName, &qnameID.lnId)) {
+            } else if (!lookupLn(&strm->schema->uriTable.uri[qnameID.uriId].lnTable, *qname->localName,
+                           &qnameID.lnId)) {
                 qnameID.lnId = strm->schema->uriTable.uri[qnameID.uriId].lnTable.count;
             }
 
@@ -309,14 +334,16 @@ static errorCode stateMachineProdEncode(EXIStream* strm, EventTypeClass eventCla
         case EVENT_CH_CLASS:
             SET_PROD_EXI_EVENT(prodHit->content, EVENT_CH);
             if (strm->gStack->currNonTermID == GR_START_TAG_CONTENT)
-                ec.part[1] = 3 + IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PREFIXES) + WITH_SELF_CONTAINED(strm->header.opts.enumOpt);
+                ec.part[1] = 3 + IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PREFIXES)
+                    + WITH_SELF_CONTAINED(strm->header.opts.enumOpt);
             else
                 ec.part[1] = 1;
             strm->gStack->currNonTermID = GR_ELEMENT_CONTENT;
 
             // #1# COMMENT and #2# COMMENT
             // NOTE: In general, first you need to check if CH does not already exists, just then insert it
-            // However, the encodeProduction(); will always use first level CH if exists so no such check is needed here.
+            // However, the encodeProduction(); will always use first level
+            // CH if exists so no such check is needed here.
             TRY(insertZeroProduction((DynGrammarRule*)currentRule, EVENT_CH, GR_ELEMENT_CONTENT, &voidQnameID, 1));
             break;
         case EVENT_ER_CLASS:
@@ -367,7 +394,8 @@ static errorCode stateMachineProdEncode(EXIStream* strm, EventTypeClass eventCla
         // Schema-informed element/type grammar
         if (WITH_STRICT(strm->header.opts.enumOpt)) {
             // Strict mode
-            if (strm->gStack->currNonTermID != GR_START_TAG_CONTENT || eventClass != EVENT_AT_CLASS || !stringEqual(*qname->uri, XML_SCHEMA_INSTANCE))
+            if (strm->gStack->currNonTermID != GR_START_TAG_CONTENT || eventClass != EVENT_AT_CLASS
+                || !stringEqual(*qname->uri, XML_SCHEMA_INSTANCE))
                 return EXIP_INCONSISTENT_PROC_STATE;
             if (stringEqualToAscii(*qname->localName, "type")) {
                 if (!HAS_NAMED_SUB_TYPE_OR_UNION(strm->gStack->grammar->props))
@@ -415,7 +443,8 @@ static errorCode stateMachineProdEncode(EXIStream* strm, EventTypeClass eventCla
             if (strm->gStack->currNonTermID == GR_CONTENT_2) {
                 if (GET_CONTENT_INDEX(strm->gStack->grammar->props) != GR_START_TAG_CONTENT)
                     isContent2Grammar = true;
-            } else if (GET_CONTENT_INDEX(strm->gStack->grammar->props) == GR_START_TAG_CONTENT && strm->gStack->currNonTermID == GR_START_TAG_CONTENT) {
+            } else if (GET_CONTENT_INDEX(strm->gStack->grammar->props) == GR_START_TAG_CONTENT
+                && strm->gStack->currNonTermID == GR_START_TAG_CONTENT) {
                 isContent2Grammar = true;
             }
             prod2Count = 2; // SE(*), CH(untyped) always available
@@ -439,7 +468,8 @@ static errorCode stateMachineProdEncode(EXIStream* strm, EventTypeClass eventCla
             if (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_DTD))
                 prod2Count += 1; // ER
 
-            if (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS) || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS))
+            if (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS)
+                || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS))
                 prod2Count += 1; // CM or PI
 
             switch (eventClass) {
@@ -458,7 +488,8 @@ static errorCode stateMachineProdEncode(EXIStream* strm, EventTypeClass eventCla
                 if (!lookupUri(&strm->schema->uriTable, *qname->uri, &qnameID.uriId)) {
                     qnameID.uriId = strm->schema->uriTable.count;
                     qnameID.lnId = 0;
-                } else if (!lookupLn(&strm->schema->uriTable.uri[qnameID.uriId].lnTable, *qname->localName, &qnameID.lnId)) {
+                } else if (!lookupLn(&strm->schema->uriTable.uri[qnameID.uriId].lnTable, *qname->localName,
+                               &qnameID.lnId)) {
                     qnameID.lnId = strm->schema->uriTable.uri[qnameID.uriId].lnTable.count;
                 }
 
@@ -489,7 +520,8 @@ static errorCode stateMachineProdEncode(EXIStream* strm, EventTypeClass eventCla
                     return EXIP_NOT_IMPLEMENTED_YET;
                 break;
             case EVENT_NS_CLASS:
-                if (strm->gStack->currNonTermID != GR_START_TAG_CONTENT || !IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PREFIXES))
+                if (strm->gStack->currNonTermID != GR_START_TAG_CONTENT
+                    || !IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PREFIXES))
                     return EXIP_INCONSISTENT_PROC_STATE;
 
                 SET_PROD_EXI_EVENT(prodHit->content, EVENT_NS);
@@ -503,7 +535,8 @@ static errorCode stateMachineProdEncode(EXIStream* strm, EventTypeClass eventCla
                 break;
             case EVENT_SE_CLASS:
                 // SE(*) content|same_rule
-                if (isContent2Grammar || strm->gStack->currNonTermID < GET_CONTENT_INDEX(strm->gStack->grammar->props)) {
+                if (isContent2Grammar
+                    || strm->gStack->currNonTermID < GET_CONTENT_INDEX(strm->gStack->grammar->props)) {
                     // currNonTermID should point to the content grammar rule
                     if (GET_CONTENT_INDEX(strm->gStack->grammar->props) == GR_START_TAG_CONTENT)
                         strm->gStack->currNonTermID = GR_CONTENT_2;
@@ -512,12 +545,15 @@ static errorCode stateMachineProdEncode(EXIStream* strm, EventTypeClass eventCla
                 }
                 SET_PROD_EXI_EVENT(prodHit->content, EVENT_SE_ALL);
                 ec.length = 2;
-                ec.part[1] = prod2Count - 2 - (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_DTD) == true) - (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS) || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS));
+                ec.part[1] = prod2Count - 2 - (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_DTD) == true)
+                    - (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS)
+                        || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS));
                 ec.bits[1] = getBitsNumber(prod2Count - 1);
                 break;
             case EVENT_CH_CLASS:
                 // CH [untyped value] content|same_rule
-                if (isContent2Grammar || strm->gStack->currNonTermID < GET_CONTENT_INDEX(strm->gStack->grammar->props)) {
+                if (isContent2Grammar
+                    || strm->gStack->currNonTermID < GET_CONTENT_INDEX(strm->gStack->grammar->props)) {
                     // currNonTermID should point to the content grammar rule
                     if (GET_CONTENT_INDEX(strm->gStack->grammar->props) == GR_START_TAG_CONTENT)
                         strm->gStack->currNonTermID = GR_CONTENT_2;
@@ -526,7 +562,9 @@ static errorCode stateMachineProdEncode(EXIStream* strm, EventTypeClass eventCla
                 }
                 SET_PROD_EXI_EVENT(prodHit->content, EVENT_CH);
                 ec.length = 2;
-                ec.part[1] = prod2Count - 1 - (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_DTD) == true) - (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS) || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS));
+                ec.part[1] = prod2Count - 1 - (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_DTD) == true)
+                    - (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS)
+                        || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS));
                 ec.bits[1] = getBitsNumber(prod2Count - 1);
                 break;
             case EVENT_ER_CLASS:
@@ -590,7 +628,8 @@ errorCode encodeLn(EXIStream* strm, String* ln, QNameID* qnameID)
 
     if (lookupLn(&strm->schema->uriTable.uri[qnameID->uriId].lnTable, *ln, &qnameID->lnId)) // local-name table hit
     {
-        unsigned char lnBits = getBitsNumber((unsigned int)(strm->schema->uriTable.uri[qnameID->uriId].lnTable.count - 1));
+        unsigned char lnBits
+            = getBitsNumber((unsigned int)(strm->schema->uriTable.uri[qnameID->uriId].lnTable.count - 1));
         TRY(encodeUnsignedInteger(strm, 0));
         TRY(encodeNBitUnsignedInteger(strm, lnBits, (unsigned int)(qnameID->lnId)));
     } else // local-name table miss
@@ -601,7 +640,8 @@ errorCode encodeLn(EXIStream* strm, String* ln, QNameID* qnameID)
 
         if (strm->schema->uriTable.uri[qnameID->uriId].lnTable.ln == NULL) {
             // Create local name table for this URI entry
-            TRY(createDynArray(&strm->schema->uriTable.uri[qnameID->uriId].lnTable.dynArray, sizeof(LnEntry), DEFAULT_LN_ENTRIES_NUMBER));
+            TRY(createDynArray(&strm->schema->uriTable.uri[qnameID->uriId].lnTable.dynArray, sizeof(LnEntry),
+                DEFAULT_LN_ENTRIES_NUMBER));
         }
 
         TRY(cloneStringManaged(ln, &copiedLN, &strm->memList));
@@ -678,11 +718,13 @@ errorCode encodeIntData(EXIStream* strm, Integer int_val, QNameID qnameID, Index
         unsigned int encoded_val;
         unsigned char numberOfBits;
 
-        if (int_val > strm->schema->simpleTypeTable.sType[typeId].max || int_val < strm->schema->simpleTypeTable.sType[typeId].min)
+        if (int_val > strm->schema->simpleTypeTable.sType[typeId].max
+            || int_val < strm->schema->simpleTypeTable.sType[typeId].min)
             return EXIP_INVALID_EXI_INPUT;
 
         encoded_val = (unsigned int)(int_val - strm->schema->simpleTypeTable.sType[typeId].min);
-        numberOfBits = getBitsNumber(strm->schema->simpleTypeTable.sType[typeId].max - strm->schema->simpleTypeTable.sType[typeId].min);
+        numberOfBits = getBitsNumber(
+            strm->schema->simpleTypeTable.sType[typeId].max - strm->schema->simpleTypeTable.sType[typeId].min);
 
         return encodeNBitUnsignedInteger(strm, numberOfBits, encoded_val);
     } else if (exiType == VALUE_TYPE_NON_NEGATIVE_INT) {

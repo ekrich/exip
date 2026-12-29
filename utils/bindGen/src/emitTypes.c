@@ -134,7 +134,8 @@ static void emitMember(Emit* e, const BindType* t, const BindField* f)
     } else if (pointerString) {
         emitLine(e, "char* %s;%s", cIdent(e, &f->name), f->minOccurs == 0 ? " /* NULL = not present */" : "");
     } else if (f->kind == XSD_STRING) {
-        emitLine(e, "char %s[%ld];%s", cIdent(e, &f->name), size, f->minOccurs == 0 ? " /* empty = not present */" : "");
+        emitLine(e, "char %s[%ld];%s", cIdent(e, &f->name), size,
+            f->minOccurs == 0 ? " /* empty = not present */" : "");
     } else {
         emitLine(e, "%s %s;", typeStr(e, f), cIdent(e, &f->name));
     }
@@ -232,7 +233,8 @@ static void emitOptionalOf(Emit* e, const String* name)
 static void emitComplexType(Emit* e, const BindModel* model, const BindType* t)
 {
     if (!t->supported) {
-        fprintf(stderr, "WARNING: %.*s: skipping complexType (only a sequence or a choice, plus attributes, supported)\n",
+        fprintf(stderr,
+            "WARNING: %.*s: skipping complexType (only a sequence or a choice, plus attributes, supported)\n",
             (int)t->name.length, t->name.str);
         emitLine(e, "/* TODO unsupported complexType '%s' */", cRaw(e, &t->name));
         emitBlank(e);

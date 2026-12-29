@@ -27,7 +27,8 @@ errorCode decodeNBitUnsignedInteger(EXIStream* strm, unsigned char n, unsigned l
         return EXIP_OK;
     }
 
-    if (WITH_COMPRESSION(strm->header.opts.enumOpt) == false && GET_ALIGNMENT(strm->header.opts.enumOpt) == BIT_PACKED) {
+    if (WITH_COMPRESSION(strm->header.opts.enumOpt) == false
+        && GET_ALIGNMENT(strm->header.opts.enumOpt) == BIT_PACKED) {
         return readBits(strm, n, int_val);
     } else {
         unsigned int byte_number = ((unsigned int)n) / 8 + (n % 8 != 0);
@@ -122,7 +123,8 @@ errorCode decodeBinary(EXIStream* strm, char** binary_val, Index* nbytes)
     DEBUG_MSG(INFO, DEBUG_STREAM_IO, (">> (binary)"));
     TRY(decodeUnsignedInteger(strm, &length));
     *nbytes = (Index)length;
-    (*binary_val) = (char*)EXIP_MALLOC(length); // This memory should be manually freed after the content handler is invoked
+    // This memory should be manually freed after the content handler is invoked
+    (*binary_val) = (char*)EXIP_MALLOC(length);
     if ((*binary_val) == NULL)
         return EXIP_MEMORY_ALLOCATION_ERROR;
 

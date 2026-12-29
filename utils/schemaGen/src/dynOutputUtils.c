@@ -39,7 +39,9 @@ errorCode dynExipSchemaOutput(EXIPSchema* schema, char* prefix, unsigned char ma
 	// TODO: needs to be fixed
 
 	fprintf(out, "errorCode get_%sSchema(EXIPSchema* schema);\n\n", prefix);
-	fprintf(out, "errorCode get_%sSchema(EXIPSchema* schema)\n{\n\t errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;\n\t\n\t", prefix);
+	fprintf(out,
+			"errorCode get_%sSchema(EXIPSchema* schema)\n{\n\t errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;\n\t"
+			"\n\t", prefix);
 	fprintf(out, "if(schema == NULL)\n\t return EXIP_NULL_POINTER_REF;\n\t");
 
 	fprintf(out, "tmp_err_code = initAllocList(&schema->memList);\n\t");
@@ -49,14 +51,16 @@ errorCode dynExipSchemaOutput(EXIPSchema* schema, char* prefix, unsigned char ma
 	{
 		if(schema->uriTable.uri[uriIter].pfxTable != NULL)
 		{
-			fprintf(out, "PfxTable* pfxTable_%d = memManagedAllocate(&schema->memList, sizeof(PfxTable));\n\t", uriIter);
+			fprintf(out, "PfxTable* pfxTable_%d = memManagedAllocate(&schema->memList, sizeof(PfxTable));\n\t",
+					uriIter);
 			fprintf(out, "if(pTable_%d == NULL)\n\t return EXIP_MEMORY_ALLOCATION_ERROR;\n\t", uriIter);
 			fprintf(out, "pTable_%d->rowCount = %d;\n\t", uriIter, schema->uriTable.uri[uriIter].pfxTable->count);
 
 			for(pfxIter = 0; pfxIter < schema->uriTable.uri[uriIter].pfxTable->count; pfxIter++)
 			{
 				fprintf(out, "tmp_err_code += asciiToString(\"");
-				fwrite(schema->uriTable.uri[uriIter].pfxTable->pfxStr[pfxIter].str, sizeof(CharType), schema->uriTable.uri[uriIter].pfxTable->pfxStr[pfxIter].length, out);
+				fwrite(schema->uriTable.uri[uriIter].pfxTable->pfxStr[pfxIter].str, sizeof(CharType),
+						schema->uriTable.uri[uriIter].pfxTable->pfxStr[pfxIter].length, out);
 				fprintf(out, "\", &pTable_%d->string_val[%d], &schema->memList, true);\n\t", uriIter, pfxIter);
 			}
 			for(; pfxIter < MAXIMUM_NUMBER_OF_PREFIXES_PER_URI; pfxIter++)
@@ -77,7 +81,8 @@ errorCode dynExipSchemaOutput(EXIPSchema* schema, char* prefix, unsigned char ma
 			{
 				if(mask_specified == true)
 				{
-					if(EXIP_OK != addUndeclaredProductions(&schema->memList, mask_strict, mask_sc, mask_preserve, tmpGrammar, &schema->simpleTypeTable))
+					if(EXIP_OK != addUndeclaredProductions(&schema->memList, mask_strict, mask_sc, mask_preserve,
+							tmpGrammar, &schema->simpleTypeTable))
 					{
 						printf("\n ERROR: OUT_SRC_DYN output format!");
 						exit(1);
@@ -90,23 +95,42 @@ errorCode dynExipSchemaOutput(EXIPSchema* schema, char* prefix, unsigned char ma
 					{
 						if(tmpGrammar->rule[ruleIter].part[partIter].count > 0)
 						{
-							fprintf(out, "Production* prod_%d_%d_%d_part%d = memManagedAllocate(&schema->memList, %d * sizeof(Production));\n\t", uriIter, lnIter, ruleIter, partIter, tmpGrammar->rule[ruleIter].part[partIter].count);
-							fprintf(out, "if(prod_%d_%d_%d_part%d == NULL)\n\t return EXIP_MEMORY_ALLOCATION_ERROR;\n\t", uriIter, lnIter, ruleIter, partIter);
+							fprintf(out,
+									"Production* prod_%d_%d_%d_part%d = memManagedAllocate(&schema->memList, %d *"
+									" sizeof(Production));\n\t", uriIter, lnIter, ruleIter, partIter,
+									tmpGrammar->rule[ruleIter].part[partIter].count);
+							fprintf(out,
+									"if(prod_%d_%d_%d_part%d == NULL)\n\t return EXIP_MEMORY_ALLOCATION_ERROR;\n\t",
+									uriIter, lnIter, ruleIter, partIter);
 
 							for(prodIter = 0; prodIter < tmpGrammar->rule[ruleIter].part[partIter].count; prodIter++)
 							{
-								fprintf(out, "prod_%d_%d_%d_part%d[%d].evnt.eventType = %d;\n\t", uriIter, lnIter, ruleIter, partIter, prodIter, tmpGrammar->rule[ruleIter].part[partIter].prod[prodIter].evnt.eventType);
-								fprintf(out, "prod_%d_%d_%d_part%d[%d].evnt.valueType.exiType = %d;\n\t", uriIter, lnIter, ruleIter, partIter, prodIter, tmpGrammar->rule[ruleIter].part[partIter].prod[prodIter].evnt.valueType.exiType);
-								fprintf(out, "prod_%d_%d_%d_part%d[%d].evnt.valueType.simpleTypeId = %d;\n\t", uriIter, lnIter, ruleIter, partIter, prodIter, tmpGrammar->rule[ruleIter].part[partIter].prod[prodIter].evnt.valueType.simpleTypeId);
-								fprintf(out, "prod_%d_%d_%d_part%d[%d].nonTermID = %d;\n\t", uriIter, lnIter, ruleIter, partIter, prodIter, tmpGrammar->rule[ruleIter].part[partIter].prod[prodIter].nonTermID);
-								fprintf(out, "prod_%d_%d_%d_part%d[%d].qname.uriId = %d;\n\t", uriIter, lnIter, ruleIter, partIter, prodIter, tmpGrammar->rule[ruleIter].part[partIter].prod[prodIter].qname.uriId);
-								fprintf(out, "prod_%d_%d_%d_part%d[%d].qname.lnId = %d;\n\t", uriIter, lnIter, ruleIter, partIter, prodIter, tmpGrammar->rule[ruleIter].part[partIter].prod[prodIter].qname.lnId);
+								fprintf(out, "prod_%d_%d_%d_part%d[%d].evnt.eventType = %d;\n\t", uriIter, lnIter,
+										ruleIter, partIter, prodIter,
+										tmpGrammar->rule[ruleIter].part[partIter].prod[prodIter].evnt.eventType);
+								fprintf(out, "prod_%d_%d_%d_part%d[%d].evnt.valueType.exiType = %d;\n\t", uriIter,
+										lnIter, ruleIter, partIter, prodIter,
+										tmpGrammar->rule[ruleIter].part[partIter].prod[prodIter].evnt.valueType.exiType);
+								fprintf(out, "prod_%d_%d_%d_part%d[%d].evnt.valueType.simpleTypeId = %d;\n\t", uriIter,
+										lnIter, ruleIter, partIter, prodIter,
+										tmpGrammar->rule[ruleIter].part[partIter].prod[prodIter].evnt.valueType.simpleTypeId);
+								fprintf(out, "prod_%d_%d_%d_part%d[%d].nonTermID = %d;\n\t", uriIter, lnIter, ruleIter,
+										partIter, prodIter,
+										tmpGrammar->rule[ruleIter].part[partIter].prod[prodIter].nonTermID);
+								fprintf(out, "prod_%d_%d_%d_part%d[%d].qname.uriId = %d;\n\t", uriIter, lnIter,
+										ruleIter, partIter, prodIter,
+										tmpGrammar->rule[ruleIter].part[partIter].prod[prodIter].qname.uriId);
+								fprintf(out, "prod_%d_%d_%d_part%d[%d].qname.lnId = %d;\n\t", uriIter, lnIter,
+										ruleIter, partIter, prodIter,
+										tmpGrammar->rule[ruleIter].part[partIter].prod[prodIter].qname.lnId);
 
 							}
 						}
 					}
 				}
-				fprintf(out, "GrammarRule* rule_%d_%d = memManagedAllocate(&schema->memList, %d * sizeof(GrammarRule));\n\t", uriIter, lnIter, tmpGrammar->count);
+				fprintf(out,
+						"GrammarRule* rule_%d_%d = memManagedAllocate(&schema->memList, %d *"
+						" sizeof(GrammarRule));\n\t", uriIter, lnIter, tmpGrammar->count);
 				fprintf(out, "if(rule_%d_%d == NULL)\n\t return EXIP_MEMORY_ALLOCATION_ERROR;\n\t", uriIter, lnIter);
 
 				for(ruleIter = 0; ruleIter < tmpGrammar->count; ruleIter++)
@@ -114,17 +138,23 @@ errorCode dynExipSchemaOutput(EXIPSchema* schema, char* prefix, unsigned char ma
 					for(partIter = 0; partIter < 3; partIter++)
 					{
 						if(tmpGrammar->rule[ruleIter].part[partIter].count > 0)
-							fprintf(out, "rule_%d_%d[%d].part[%d] = prod_%d_%d_%d_part%d;\n\t", uriIter, lnIter, ruleIter, partIter, uriIter, lnIter, ruleIter, partIter);
+							fprintf(out, "rule_%d_%d[%d].part[%d] = prod_%d_%d_%d_part%d;\n\t", uriIter, lnIter,
+									ruleIter, partIter, uriIter, lnIter, ruleIter, partIter);
 						else
-							fprintf(out, "rule_%d_%d[%d].part[%d].prod = NULL;\n\t", uriIter, lnIter, ruleIter, partIter);
+							fprintf(out, "rule_%d_%d[%d].part[%d].prod = NULL;\n\t", uriIter, lnIter, ruleIter,
+									partIter);
 
-						fprintf(out, "rule_%d_%d[%d].part[%d].count = %d;\n\t", uriIter, lnIter, ruleIter, partIter, tmpGrammar->rule[ruleIter].part[partIter].count);
-						fprintf(out, "rule_%d_%d[%d].part[%d].bits = %d;\n\t", uriIter, lnIter, ruleIter, partIter, tmpGrammar->rule[ruleIter].part[partIter].bits);
+						fprintf(out, "rule_%d_%d[%d].part[%d].count = %d;\n\t", uriIter, lnIter, ruleIter, partIter,
+								tmpGrammar->rule[ruleIter].part[partIter].count);
+						fprintf(out, "rule_%d_%d[%d].part[%d].bits = %d;\n\t", uriIter, lnIter, ruleIter, partIter,
+								tmpGrammar->rule[ruleIter].part[partIter].bits);
 
 					}
 				}
 
-				fprintf(out, "EXIGrammar* grammar_%d_%d = memManagedAllocate(&schema->memList, sizeof(EXIGrammar));\n\t", uriIter, lnIter);
+				fprintf(out,
+						"EXIGrammar* grammar_%d_%d = memManagedAllocate(&schema->memList, sizeof(EXIGrammar));\n\t",
+						uriIter, lnIter);
 				fprintf(out, "if(grammar_%d_%d == NULL)\n\t return EXIP_MEMORY_ALLOCATION_ERROR;\n\t", uriIter, lnIter);
 
 				fprintf(out, "grammar_%d_%d->contentIndex = %d;\n\t", uriIter, lnIter, tmpGrammar->contentIndex);
@@ -148,7 +178,9 @@ errorCode dynExipSchemaOutput(EXIPSchema* schema, char* prefix, unsigned char ma
 				tgCount++;
 			}
 		}
-		fprintf(out, "struct LocalNamesRow* LNrows_%d = memManagedAllocate(&schema->memList, %d * sizeof(struct LocalNamesRow));\n\t", uriIter, schema->uriTable.uri[uriIter].lnTable.count);
+		fprintf(out,
+				"struct LocalNamesRow* LNrows_%d = memManagedAllocate(&schema->memList, %d * sizeof(struct"
+				" LocalNamesRow));\n\t", uriIter, schema->uriTable.uri[uriIter].lnTable.count);
 		fprintf(out, "if(LNrows_%d == NULL)\n\t return EXIP_MEMORY_ALLOCATION_ERROR;\n\t", uriIter);
 
 		for(lnIter = 0; lnIter < schema->uriTable.uri[uriIter].lnTable.count; lnIter++)
@@ -160,19 +192,23 @@ errorCode dynExipSchemaOutput(EXIPSchema* schema, char* prefix, unsigned char ma
 			typeGrammarID = hashtable_search(typeGrammarsHash, &hashKey);
 
 			if(tmpGrammar != NULL)
-				fprintf(out, "LNrows_%d[%d].typeGrammar = grammar_%d_%d;\n\t", uriIter, lnIter, typeGrammars[typeGrammarID].uriId, typeGrammars[typeGrammarID].lnId);
+				fprintf(out, "LNrows_%d[%d].typeGrammar = grammar_%d_%d;\n\t", uriIter, lnIter,
+						typeGrammars[typeGrammarID].uriId, typeGrammars[typeGrammarID].lnId);
 			else
 				fprintf(out, "LNrows_%d[%d].typeGrammar = NULL;\n\t", uriIter, lnIter);
 
 			fprintf(out, "LNrows_%d[%d].string_val.str = \"", uriIter, lnIter);
-			fwrite(schema->uriTable.uri[uriIter].lnTable.ln[lnIter].lnStr.str, sizeof(CharType), schema->uriTable.uri[uriIter].lnTable.ln[lnIter].lnStr.length, out);
+			fwrite(schema->uriTable.uri[uriIter].lnTable.ln[lnIter].lnStr.str, sizeof(CharType),
+					schema->uriTable.uri[uriIter].lnTable.ln[lnIter].lnStr.length, out);
 			fprintf(out, "\";\n\t");
-			fprintf(out, "LNrows_%d[%d].string_val.length = %d;\n\t", uriIter, lnIter, schema->uriTable.uri[uriIter].lnTable.ln[lnIter].lnStr.length);
+			fprintf(out, "LNrows_%d[%d].string_val.length = %d;\n\t", uriIter, lnIter,
+					schema->uriTable.uri[uriIter].lnTable.ln[lnIter].lnStr.length);
 			fprintf(out, "LNrows_%d[%d].vCrossTable = NULL;\n\t", uriIter, lnIter);
 
 		}
 
-		fprintf(out, "LocalNamesTable* lTable_%d = memManagedAllocate(&schema->memList, sizeof(LocalNamesTable));\n\t", uriIter);
+		fprintf(out, "LocalNamesTable* lTable_%d = memManagedAllocate(&schema->memList, sizeof(LocalNamesTable));\n\t",
+				uriIter);
 		fprintf(out, "if(lTable_%d == NULL)\n\t return EXIP_MEMORY_ALLOCATION_ERROR;\n\t", uriIter);
 
 		fprintf(out, "lTable_%d->arrayDimension = %d;\n\t", uriIter, schema->uriTable.uri[uriIter].lnTable.count);
@@ -182,7 +218,8 @@ errorCode dynExipSchemaOutput(EXIPSchema* schema, char* prefix, unsigned char ma
 		fprintf(out, "lTable_%d->memPair.allocIndx = 0;\n\t", uriIter); // TO BE fixed!
 	}
 
-	fprintf(out, "struct URIRow* uriRows = memManagedAllocate(&schema->memList, %d * sizeof(struct URIRow));\n\t", schema->uriTable.count);
+	fprintf(out, "struct URIRow* uriRows = memManagedAllocate(&schema->memList, %d * sizeof(struct URIRow));\n\t",
+			schema->uriTable.count);
 
 	fprintf(out, "if(uriRows == NULL)\n\t return EXIP_MEMORY_ALLOCATION_ERROR;\n\t");
 
@@ -195,7 +232,8 @@ errorCode dynExipSchemaOutput(EXIPSchema* schema, char* prefix, unsigned char ma
 			fprintf(out, "uriRows[%d].pTable = NULL;\n\t", uriIter);
 		fprintf(out, "uriRows[%d].lTable = lTable_%d;\n\t", uriIter, uriIter);
 		fprintf(out, "uriRows[%d].string_val.str = \"", uriIter);
-		fwrite(schema->uriTable.uri[uriIter].uriStr.str, sizeof(CharType), schema->uriTable.uri[uriIter].uriStr.length, out);
+		fwrite(schema->uriTable.uri[uriIter].uriStr.str, sizeof(CharType), schema->uriTable.uri[uriIter].uriStr.length,
+				out);
 		fprintf(out, "\";\n\t");
 		fprintf(out, "uriRows[%d].string_val.length = %d;\n\t", uriIter, schema->uriTable.uri[uriIter].uriStr.length);
 
@@ -208,7 +246,8 @@ errorCode dynExipSchemaOutput(EXIPSchema* schema, char* prefix, unsigned char ma
 	fprintf(out, "uriTbl->rows = uriRows;\n\t");
 	fprintf(out, "uriTbl->memPair.memBlock = NULL;\n\t"); // TO BE fixed!
 	fprintf(out, "uriTbl->memPair.allocIndx = 0;\n\t"); // TO BE fixed!
-	fprintf(out, "QNameID* qnames = memManagedAllocate(&schema->memList, %d * sizeof(QNameID));\n\t", schema->globalElemGrammarTable.count);
+	fprintf(out, "QNameID* qnames = memManagedAllocate(&schema->memList, %d * sizeof(QNameID));\n\t",
+			schema->globalElemGrammarTable.count);
 	fprintf(out, "if(qnames == NULL)\n\t return EXIP_MEMORY_ALLOCATION_ERROR;\n\t");
 
 	for(uriIter = 0; uriIter < schema->globalElemGrammarTable.count; uriIter++)
@@ -218,12 +257,14 @@ errorCode dynExipSchemaOutput(EXIPSchema* schema, char* prefix, unsigned char ma
 
 	}
 
-	fprintf(out, "SimpleType* sTypes = memManagedAllocate(&schema->memList, %d * sizeof(SimpleType));\n\t", schema->simpleTypeTable.count);
+	fprintf(out, "SimpleType* sTypes = memManagedAllocate(&schema->memList, %d * sizeof(SimpleType));\n\t",
+			schema->simpleTypeTable.count);
 	fprintf(out, "if(sTypes == NULL)\n\t return EXIP_MEMORY_ALLOCATION_ERROR;\n\t");
 
 	for(uriIter = 0; uriIter < schema->simpleTypeTable.count; uriIter++)
 	{
-		fprintf(out, "sTypes[%d].facetPresenceMask = %d;\n\t", uriIter, schema->simpleTypeTable.sType[uriIter].facetPresenceMask);
+		fprintf(out, "sTypes[%d].facetPresenceMask = %d;\n\t", uriIter,
+				schema->simpleTypeTable.sType[uriIter].facetPresenceMask);
 		fprintf(out, "sTypes[%d].maxInclusive = %d;\n\t", uriIter, schema->simpleTypeTable.sType[uriIter].maxInclusive);
 		fprintf(out, "sTypes[%d].minInclusive = %d;\n\t", uriIter, schema->simpleTypeTable.sType[uriIter].minInclusive);
 		fprintf(out, "sTypes[%d].maxLength = %d;\n\t", uriIter, schema->simpleTypeTable.sType[uriIter].maxLength);

@@ -232,12 +232,13 @@ static errorCode followIncludes(Loader* ld, Index k)
         const String* incNs = &ld->tables.table[ld->tables.count - 1].globalDefs.targetNs;
         if (!stringEqual(*ns, *incNs)) {
             if (incNs->length == 0)
-                fprintf(stderr, "%s includes %s, which has no target namespace (a chameleon include). "
-                                "This is not supported: give it a target namespace and use xs:import\n",
+                fprintf(stderr, "%s includes %s, which has no target namespace (a chameleon include)."
+                                " This is not supported: give it a target namespace and use xs:import\n",
                     includer, path);
             else
-                fprintf(stderr, "%s includes %s, which has target namespace \"%.*s\" instead of \"%.*s\". "
-                                "A schema in another namespace must be imported (xs:import) and given on the command line\n",
+                fprintf(stderr,
+                    "%s includes %s, which has target namespace \"%.*s\" instead of \"%.*s\"."
+                    " A schema in another namespace must be imported (xs:import) and given on the command line\n",
                     includer, path, (int)incNs->length, incNs->str, (int)ns->length, ns->str);
             return EXIP_INVALID_EXIP_CONFIGURATION;
         }
@@ -264,8 +265,8 @@ static errorCode checkImports(const Loader* ld)
                 found = (j != i && stringEqual(*ns, treeT[j].globalDefs.targetNs));
 
             if (!found) {
-                fprintf(stderr, "%s imports namespace \"%.*s\", but no schema file with that target namespace "
-                                "was given; add that schema's file to the command line\n",
+                fprintf(stderr, "%s imports namespace \"%.*s\", but no schema file with that target namespace"
+                                " was given; add that schema's file to the command line\n",
                     ld->paths.path[i], (int)ns->length, ns->str);
                 return EXIP_INVALID_EXIP_CONFIGURATION;
             }

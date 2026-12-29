@@ -211,23 +211,25 @@ extern const char* errorCodeStrings[];
 #define GET_ERR_STRING(indx) ""
 #endif
 
-#define TRY(func)                                                                                                                              \
-    do {                                                                                                                                       \
-        tmp_err_code = func;                                                                                                                   \
-        if (tmp_err_code != EXIP_OK) {                                                                                                         \
-            DEBUG_MSG(ERROR, EXIP_DEBUG, ("\n>Error %s:%d at %s, line %d\n", GET_ERR_STRING(tmp_err_code), tmp_err_code, __FILE__, __LINE__)); \
-            return tmp_err_code;                                                                                                               \
-        }                                                                                                                                      \
+#define TRY(func)                                                                                                     \
+    do {                                                                                                              \
+        tmp_err_code = func;                                                                                          \
+        if (tmp_err_code != EXIP_OK) {                                                                                \
+            DEBUG_MSG(ERROR, EXIP_DEBUG,                                                                              \
+                ("\n>Error %s:%d at %s, line %d\n", GET_ERR_STRING(tmp_err_code), tmp_err_code, __FILE__, __LINE__)); \
+            return tmp_err_code;                                                                                      \
+        }                                                                                                             \
     } while (0)
 
-#define TRY_CATCH(func, cblock)                                                                                                                \
-    do {                                                                                                                                       \
-        tmp_err_code = func;                                                                                                                   \
-        if (tmp_err_code != EXIP_OK) {                                                                                                         \
-            DEBUG_MSG(ERROR, EXIP_DEBUG, ("\n>Error %s:%d at %s, line %d\n", GET_ERR_STRING(tmp_err_code), tmp_err_code, __FILE__, __LINE__)); \
-            cblock;                                                                                                                            \
-            return tmp_err_code;                                                                                                               \
-        }                                                                                                                                      \
+#define TRY_CATCH(func, cblock)                                                                                       \
+    do {                                                                                                              \
+        tmp_err_code = func;                                                                                          \
+        if (tmp_err_code != EXIP_OK) {                                                                                \
+            DEBUG_MSG(ERROR, EXIP_DEBUG,                                                                              \
+                ("\n>Error %s:%d at %s, line %d\n", GET_ERR_STRING(tmp_err_code), tmp_err_code, __FILE__, __LINE__)); \
+            cblock;                                                                                                   \
+            return tmp_err_code;                                                                                      \
+        }                                                                                                             \
     } while (0)
 
 #ifdef __cplusplus

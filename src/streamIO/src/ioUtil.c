@@ -103,13 +103,15 @@ errorCode readEXIChunkForParsing(EXIStream* strm, unsigned int numBytesToBeRead)
      * normally should not happen when the size of strm->buffer is set
      * reasonably and not too small */
     if (2 * bytesCopied > strm->buffer.bufLen) {
-        DEBUG_MSG(ERROR, DEBUG_STREAM_IO, ("\n> The size of strm->buffer is too small! Set to at least: %d", 2 * ((int)bytesCopied)));
+        DEBUG_MSG(ERROR, DEBUG_STREAM_IO,
+            ("\n> The size of strm->buffer is too small! Set to at least: %d", 2 * ((int)bytesCopied)));
         return EXIP_INCONSISTENT_PROC_STATE;
     }
 
     memcpy(strm->buffer.buf, strm->buffer.buf + strm->context.bufferIndx, bytesCopied);
 
-    bytesRead = strm->buffer.ioStrm.readWriteToStream(strm->buffer.buf + bytesCopied, strm->buffer.bufLen - bytesCopied, strm->buffer.ioStrm.stream);
+    bytesRead = strm->buffer.ioStrm.readWriteToStream(strm->buffer.buf + bytesCopied, strm->buffer.bufLen - bytesCopied,
+        strm->buffer.ioStrm.stream);
     strm->buffer.bufContent = bytesCopied + bytesRead;
     if (strm->buffer.bufContent < numBytesToBeRead)
         return EXIP_UNEXPECTED_ERROR;
@@ -129,7 +131,8 @@ errorCode writeEncodedEXIChunk(EXIStream* strm)
 
     leftOverBits = strm->buffer.buf[strm->context.bufferIndx];
 
-    numBytesWritten = strm->buffer.ioStrm.readWriteToStream(strm->buffer.buf, strm->context.bufferIndx, strm->buffer.ioStrm.stream);
+    numBytesWritten
+        = strm->buffer.ioStrm.readWriteToStream(strm->buffer.buf, strm->context.bufferIndx, strm->buffer.ioStrm.stream);
     if (numBytesWritten < strm->context.bufferIndx)
         return EXIP_UNEXPECTED_ERROR;
 

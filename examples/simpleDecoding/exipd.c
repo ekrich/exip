@@ -112,20 +112,36 @@ static void printUsage(FILE* f)
     fprintf(f, "\n");
     fprintf(f, "  Usage:   exipd [options] [exi_in]\n\n");
     fprintf(f, "           Options: [-help | [ -xml | -exi ] [-ops=<ops_mask>] -schema=<xsd_in>] \n");
-    fprintf(f, "           -schema :   uses schema defined in <xsd_in> for decoding. Every imported schema file must be included in <xsd_in>\n");
-    fprintf(f, "           <xsd_in>:   Comma-separated list of schema documents encoded in EXI with Preserve.prefixes. The first schema is the\n");
-    fprintf(f, "                       main one and the rest are schemas that are referenced from the main one through the <xs:import> statement.\n");
-    fprintf(f, "                       Files that the main schema includes with <xs:include> are loaded automatically (file.xsd -> file.xsd.exi).\n");
+    fprintf(f,
+        "           -schema :   uses schema defined in <xsd_in> for decoding. Every imported schema file must be"
+        " included in <xsd_in>\n");
+    fprintf(f,
+        "           <xsd_in>:   Comma-separated list of schema documents encoded in EXI with Preserve.prefixes. The"
+        " first schema is the\n");
+    fprintf(f,
+        "                       main one and the rest are schemas that are referenced from the main one through the"
+        " <xs:import> statement.\n");
+    fprintf(f,
+        "                       Files that the main schema includes with <xs:include> are loaded automatically"
+        " (file.xsd -> file.xsd.exi).\n");
     fprintf(f, "           ops_mask:   Specify out-of-band options used for encoding. Fields are delimited by %%.\n");
-    fprintf(f, "                       Use this argument only for specifying out-of-band options. That is if no options are specified in the header of the <exi_in>\n");
+    fprintf(f,
+        "                       Use this argument only for specifying out-of-band options. That is if no options are"
+        " specified in the header of the <exi_in>\n");
     fprintf(f, "                       The format is: <1>%%<2>%%<3>%%<4>%%<5> where:\n");
-    fprintf(f, "                       <1> - Preservation Options: c - comments, d - dtds, l - lexicalvalues, p - pis, x - prefixes. If none set then \"-\" \n");
+    fprintf(f,
+        "                       <1> - Preservation Options: c - comments, d - dtds, l - lexicalvalues, p - pis, x -"
+        " prefixes. If none set then \"-\" \n");
     fprintf(f, "                       <2> - Other options: v - strict interpretation of schema, f - fragments\n");
-    fprintf(f, "                       r - selfContained, c - compression, p - pre-compression, a - aligned to bytes. If none set then \"-\"\n");
+    fprintf(f,
+        "                       r - selfContained, c - compression, p - pre-compression, a - aligned to bytes. If none"
+        " set then \"-\"\n");
     fprintf(f, "                       <3> - valuePartitionCapacity. If not set then \"-\"\n");
     fprintf(f, "                       <4> - valueMaxLength. If not set then \"-\"\n");
     fprintf(f, "                       <5> - blockSize. If not set then \"-\"\n");
-    fprintf(f, "                       For example: cx%%v%%0%%-%%- sets the folowing options: Preservation of comments and prefixes, strict schema informed\n");
+    fprintf(f,
+        "                       For example: cx%%v%%0%%-%%- sets the folowing options: Preservation of comments and"
+        " prefixes, strict schema informed\n");
     fprintf(f, "                       and valuePartitionCapacity = 0\n");
     fprintf(f, "           -exi    :   EXI formated output [default]\n");
     fprintf(f, "           -xml    :   XML formated output\n");

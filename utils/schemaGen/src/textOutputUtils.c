@@ -24,9 +24,11 @@ errorCode textGrammarOutput(QNameID qnameid, Index grIndex, EXIGrammar* gr, EXIP
     EXIType exiType = VALUE_TYPE_NONE;
 
     fprintf(out, "Grammar %d [%d:%d] ", (int)grIndex, (int)qnameid.uriId, (int)qnameid.lnId);
-    fwrite(schema->uriTable.uri[qnameid.uriId].uriStr.str, sizeof(CharType), schema->uriTable.uri[qnameid.uriId].uriStr.length, out);
+    fwrite(schema->uriTable.uri[qnameid.uriId].uriStr.str, sizeof(CharType),
+        schema->uriTable.uri[qnameid.uriId].uriStr.length, out);
     fprintf(out, ":");
-    fwrite(GET_LN_URI_QNAME(schema->uriTable, qnameid).lnStr.str, sizeof(CharType), GET_LN_URI_QNAME(schema->uriTable, qnameid).lnStr.length, out);
+    fwrite(GET_LN_URI_QNAME(schema->uriTable, qnameid).lnStr.str, sizeof(CharType),
+        GET_LN_URI_QNAME(schema->uriTable, qnameid).lnStr.length, out);
     fprintf(out, "\n");
 
     for (ruleIter = 0; ruleIter < gr->count; ruleIter++) {
@@ -47,9 +49,11 @@ errorCode textGrammarOutput(QNameID qnameid, Index grIndex, EXIGrammar* gr, EXIP
                 break;
             case EVENT_SE_QNAME:
                 fprintf(out, "\tSE ([%d:%d]", (int)tmpProd->qnameId.uriId, (int)tmpProd->qnameId.lnId);
-                fwrite(schema->uriTable.uri[tmpProd->qnameId.uriId].uriStr.str, sizeof(CharType), schema->uriTable.uri[tmpProd->qnameId.uriId].uriStr.length, out);
+                fwrite(schema->uriTable.uri[tmpProd->qnameId.uriId].uriStr.str, sizeof(CharType),
+                    schema->uriTable.uri[tmpProd->qnameId.uriId].uriStr.length, out);
                 fprintf(out, ":");
-                fwrite(GET_LN_URI_QNAME(schema->uriTable, tmpProd->qnameId).lnStr.str, sizeof(CharType), GET_LN_URI_QNAME(schema->uriTable, tmpProd->qnameId).lnStr.length, out);
+                fwrite(GET_LN_URI_QNAME(schema->uriTable, tmpProd->qnameId).lnStr.str, sizeof(CharType),
+                    GET_LN_URI_QNAME(schema->uriTable, tmpProd->qnameId).lnStr.length, out);
                 fprintf(out, ") ");
                 break;
             case EVENT_SE_URI:
@@ -63,9 +67,11 @@ errorCode textGrammarOutput(QNameID qnameid, Index grIndex, EXIGrammar* gr, EXIP
                 break;
             case EVENT_AT_QNAME:
                 fprintf(out, "\tAT ([%d:%d]", (int)tmpProd->qnameId.uriId, (int)tmpProd->qnameId.lnId);
-                fwrite(schema->uriTable.uri[tmpProd->qnameId.uriId].uriStr.str, sizeof(CharType), schema->uriTable.uri[tmpProd->qnameId.uriId].uriStr.length, out);
+                fwrite(schema->uriTable.uri[tmpProd->qnameId.uriId].uriStr.str, sizeof(CharType),
+                    schema->uriTable.uri[tmpProd->qnameId.uriId].uriStr.length, out);
                 fprintf(out, ":");
-                fwrite(GET_LN_URI_QNAME(schema->uriTable, tmpProd->qnameId).lnStr.str, sizeof(CharType), GET_LN_URI_QNAME(schema->uriTable, tmpProd->qnameId).lnStr.length, out);
+                fwrite(GET_LN_URI_QNAME(schema->uriTable, tmpProd->qnameId).lnStr.str, sizeof(CharType),
+                    GET_LN_URI_QNAME(schema->uriTable, tmpProd->qnameId).lnStr.length, out);
                 fprintf(out, ") ");
                 writeValueTypeString(out, exiType);
                 break;
@@ -175,8 +181,11 @@ errorCode recursiveTextGrammarOutput(QNameID qnameid, Index grIndex, EXIGrammar*
 
     for (r = 0; r < gr->count; r++) {
         for (p = 0; p < gr->rule[r].pCount; p++) {
-            if (GET_PROD_EXI_EVENT(gr->rule[r].production[p].content) == EVENT_SE_QNAME && gr->rule[r].production[p].typeId != INDEX_MAX) {
-                tmp_err_code = recursiveTextGrammarOutput(gr->rule[r].production[p].qnameId, gr->rule[r].production[p].typeId, &schema->grammarTable.grammar[gr->rule[r].production[p].typeId], schema, out);
+            if (GET_PROD_EXI_EVENT(gr->rule[r].production[p].content) == EVENT_SE_QNAME
+                && gr->rule[r].production[p].typeId != INDEX_MAX) {
+                tmp_err_code
+                    = recursiveTextGrammarOutput(gr->rule[r].production[p].qnameId, gr->rule[r].production[p].typeId,
+                        &schema->grammarTable.grammar[gr->rule[r].production[p].typeId], schema, out);
                 if (tmp_err_code != EXIP_OK)
                     return tmp_err_code;
             }

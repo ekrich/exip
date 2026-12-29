@@ -7,7 +7,8 @@
 
 /**
  * @file treeTableBuild.c
- * @brief Implementation of functions for converting a XML schema document to a TreeTable structure containing the schema definitions
+ * @brief Implementation of functions for converting a XML schema document
+ * to a TreeTable structure containing the schema definitions
  * @date Mar 13, 2012
  * @author Rumen Kyusakov
  * @author Robert Cragie
@@ -85,7 +86,8 @@ static void initEntryContext(TreeTableEntry* entry);
 static const char TRUE_CHAR_STR[] = "true";
 static const char FALSE_CHAR_STR[] = "false";
 
-errorCode generateTreeTable(BinaryBuffer buffer, SchemaFormat schemaFormat, EXIOptions* opt, TreeTable* treeT, EXIPSchema* schema)
+errorCode generateTreeTable(BinaryBuffer buffer, SchemaFormat schemaFormat, EXIOptions* opt, TreeTable* treeT,
+    EXIPSchema* schema)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     Parser xsdParser;
@@ -351,11 +353,13 @@ static errorCode xsd_endElement(void* app_data)
             } else {
                 // local scope so look for form attribute value
                 if (entry->element == ELEMENT_ELEMENT) {
-                    if (ttpd->treeT->globalDefs.elemFormDefault == QUALIFIED || stringEqualToAscii(entry->attributePointers[ATTRIBUTE_FORM], "qualified"))
+                    if (ttpd->treeT->globalDefs.elemFormDefault == QUALIFIED
+                        || stringEqualToAscii(entry->attributePointers[ATTRIBUTE_FORM], "qualified"))
                         uriId = ttpd->targetNsId;
 
                 } else if (entry->element == ELEMENT_ATTRIBUTE) {
-                    if (ttpd->treeT->globalDefs.attrFormDefault == QUALIFIED || stringEqualToAscii(entry->attributePointers[ATTRIBUTE_FORM], "qualified"))
+                    if (ttpd->treeT->globalDefs.attrFormDefault == QUALIFIED
+                        || stringEqualToAscii(entry->attributePointers[ATTRIBUTE_FORM], "qualified"))
                         uriId = ttpd->targetNsId;
                 }
             }
@@ -380,7 +384,8 @@ static errorCode xsd_endElement(void* app_data)
                     if (!lookupUri(&ttpd->schema->uriTable, nsTable.base[i], &uriId)) {
                         TRY(cloneStringManaged(&nsTable.base[i], &clonedName, &ttpd->schema->memList));
 
-                        /* Add the namespace to the schema URI string table. Note this table persists beyond the tree table */
+                        /* Add the namespace to the schema URI string table. Note
+                         * this table persists beyond the tree table */
                         TRY(addUriEntry(&ttpd->schema->uriTable, clonedName, &uriId));
                     }
                 }
@@ -421,7 +426,8 @@ static errorCode xsd_endElement(void* app_data)
                 } else if (entry->element == ELEMENT_ATTRIBUTE) {
                     if (ttpd->treeT->attrTbl != NULL) {
                         if (hashtable_search(ttpd->treeT->attrTbl, lnNameStr) != INDEX_MAX) {
-                            DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("ERROR: Duplicate global attribute name definition\n"));
+                            DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN,
+                                ("ERROR: Duplicate global attribute name definition\n"));
                             return EXIP_HANDLER_STOP;
                         }
 
@@ -441,7 +447,8 @@ static errorCode xsd_endElement(void* app_data)
                 } else if (entry->element == ELEMENT_ATTRIBUTE_GROUP) {
                     if (ttpd->treeT->attrGroupTbl != NULL) {
                         if (hashtable_search(ttpd->treeT->attrGroupTbl, lnNameStr) != INDEX_MAX) {
-                            DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("ERROR: Duplicate global attribute group name definition\n"));
+                            DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN,
+                                ("ERROR: Duplicate global attribute group name definition\n"));
                             return EXIP_HANDLER_STOP;
                         }
 
@@ -661,9 +668,11 @@ static void printNameTypeBase(String* attrPtrs, char* indent)
 
 void printTreeTableEntry(TreeTableEntry* treeTableEntryIn, int indentIdx, char* prefix)
 {
-    char indent[101] = "                                                                                                    ";
+    char indent[101] = "                                                  "
+                       "                                                  ";
 
-    DEBUG_MSG(INFO, DEBUG_GRAMMAR_GEN, ("%s%s[%s]\n", indent + (100 - indentIdx), prefix, elemStrings[treeTableEntryIn->element]));
+    DEBUG_MSG(INFO, DEBUG_GRAMMAR_GEN,
+        ("%s%s[%s]\n", indent + (100 - indentIdx), prefix, elemStrings[treeTableEntryIn->element]));
     printNameTypeBase(treeTableEntryIn->attributePointers, indent + (100 - indentIdx));
 
 #ifdef FULL_EXPANSION

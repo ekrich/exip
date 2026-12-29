@@ -260,7 +260,8 @@ void initHeader(EXIStream* strm);
  *
  * @param[in, out] strm EXI stream
  * @param[in, out] buffer output buffer for storing the encoded EXI stream
- * @param[in] schema a compiled schema information to be used for schema enabled processing, NULL if no schema is available
+ * @param[in] schema a compiled schema information to be used for
+ * schema enabled processing, NULL if no schema is available
  * @return Error handling code
  */
 errorCode initStream(EXIStream* strm, BinaryBuffer buffer, EXIPSchema* schema);

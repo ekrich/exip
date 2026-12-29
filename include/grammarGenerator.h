@@ -60,7 +60,8 @@ typedef enum SchemaFormat SchemaFormat;
  * that has non empty target namespace and the referenced/included XML schema have an empty target
  * namespace, although this is allowed by the XML Schema spec.
  */
-errorCode generateSchemaInformedGrammars(BinaryBuffer* buffers, unsigned int bufCount, SchemaFormat schemaFormat, EXIOptions* opt, EXIPSchema* schema);
+errorCode generateSchemaInformedGrammars(BinaryBuffer* buffers, unsigned int bufCount, SchemaFormat schemaFormat,
+    EXIOptions* opt, EXIPSchema* schema);
 
 /**
  * @brief Frees all the memory allocated by an EXIPSchema object

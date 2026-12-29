@@ -74,9 +74,11 @@ errorCode concatenateGrammars(ProtoGrammar* left, ProtoGrammar* right)
         /* Copy the RHS productions into the new rule entry, adjusting the non terminal ID */
         for (prodIterR = 0; prodIterR < right->rule[ruleIterR].count; prodIterR++) {
             TRY(addProduction(pRuleEntry, GET_PROD_EXI_EVENT(right->rule[ruleIterR].prod[prodIterR].content),
-                right->rule[ruleIterR].prod[prodIterR].typeId,
-                right->rule[ruleIterR].prod[prodIterR].qnameId,
-                GET_PROD_NON_TERM(right->rule[ruleIterR].prod[prodIterR].content) + ((GET_PROD_EXI_EVENT(right->rule[ruleIterR].prod[prodIterR].content) == EVENT_EE) ? 0 : (initialLeftRulesCount - 1))));
+                right->rule[ruleIterR].prod[prodIterR].typeId, right->rule[ruleIterR].prod[prodIterR].qnameId,
+                GET_PROD_NON_TERM(right->rule[ruleIterR].prod[prodIterR].content)
+                    + ((GET_PROD_EXI_EVENT(right->rule[ruleIterR].prod[prodIterR].content) == EVENT_EE)
+                            ? 0
+                            : (initialLeftRulesCount - 1))));
         }
     }
 
@@ -94,9 +96,11 @@ errorCode concatenateGrammars(ProtoGrammar* left, ProtoGrammar* right)
                         for (prodIterR = 0; prodIterR < right->rule[0].count; prodIterR++) {
                             TRY(addProduction(&left->rule[ruleIterL],
                                 GET_PROD_EXI_EVENT(right->rule[0].prod[prodIterR].content),
-                                right->rule[0].prod[prodIterR].typeId,
-                                right->rule[0].prod[prodIterR].qnameId,
-                                GET_PROD_NON_TERM(right->rule[0].prod[prodIterR].content) + ((GET_PROD_EXI_EVENT(right->rule[0].prod[prodIterR].content) == EVENT_EE) ? 0 : (initialLeftRulesCount - 1))));
+                                right->rule[0].prod[prodIterR].typeId, right->rule[0].prod[prodIterR].qnameId,
+                                GET_PROD_NON_TERM(right->rule[0].prod[prodIterR].content)
+                                    + ((GET_PROD_EXI_EVENT(right->rule[0].prod[prodIterR].content) == EVENT_EE)
+                                            ? 0
+                                            : (initialLeftRulesCount - 1))));
                         }
                     } else {
                         /* Merge productions from RHS rule 0 into each left rule */
@@ -145,12 +149,14 @@ static errorCode addProductionsToARule(ProtoGrammar* left, Index ruleIndxL, Prot
             bool allRProdIn = true;
             bool rProdFound = false;
 
-            // It is only an issue if we have productions in (right, ruleIndxR) that are not in (left, ruleIndxL); EE excluded
+            // It is only an issue if we have productions in (right, ruleIndxR)
+            // that are not in (left, ruleIndxL); EE excluded
             for (tmpIterR = 0; tmpIterR < right->rule[ruleIndxR].count; tmpIterR++) {
                 if (GET_PROD_EXI_EVENT(right->rule[ruleIndxR].prod[tmpIterR].content) != EVENT_EE) {
                     rProdFound = false;
                     for (tmpIterL = 0; tmpIterL < left->rule[ruleIndxL].count; tmpIterL++) {
-                        if (GET_PROD_EXI_EVENT(right->rule[ruleIndxR].prod[tmpIterR].content) == GET_PROD_EXI_EVENT(left->rule[ruleIndxL].prod[tmpIterL].content)) {
+                        if (GET_PROD_EXI_EVENT(right->rule[ruleIndxR].prod[tmpIterR].content)
+                            == GET_PROD_EXI_EVENT(left->rule[ruleIndxL].prod[tmpIterL].content)) {
                             rProdFound = true;
                             break;
                         }
@@ -189,20 +195,33 @@ static errorCode addProductionsToARule(ProtoGrammar* left, Index ruleIndxL, Prot
                     for (tmpIterR = 0; tmpIterR < right->rule[ruleIndxR].count; tmpIterR++) {
                         TRY(addProduction(pRuleEntry, GET_PROD_EXI_EVENT(right->rule[ruleIndxR].prod[tmpIterR].content),
                             right->rule[ruleIndxR].prod[tmpIterR].typeId, right->rule[ruleIndxR].prod[tmpIterR].qnameId,
-                            GET_PROD_NON_TERM(right->rule[ruleIndxR].prod[tmpIterR].content) + ((GET_PROD_EXI_EVENT(right->rule[ruleIndxR].prod[tmpIterR].content) == EVENT_EE) ? 0 : (initialLeftRulesCount - 1))));
+                            GET_PROD_NON_TERM(right->rule[ruleIndxR].prod[tmpIterR].content)
+                                + ((GET_PROD_EXI_EVENT(right->rule[ruleIndxR].prod[tmpIterR].content) == EVENT_EE)
+                                        ? 0
+                                        : (initialLeftRulesCount - 1))));
                     }
 
                     *currRuleIndex += 1;
                 }
             }
         } else
-            nonTermRight = GET_PROD_NON_TERM(right->rule[ruleIndxR].prod[prodIterR].content) + ((GET_PROD_EXI_EVENT(right->rule[ruleIndxR].prod[prodIterR].content) == EVENT_EE) ? 0 : initialLeftRulesCount);
+            nonTermRight = GET_PROD_NON_TERM(right->rule[ruleIndxR].prod[prodIterR].content)
+                + ((GET_PROD_EXI_EVENT(right->rule[ruleIndxR].prod[prodIterR].content) == EVENT_EE)
+                        ? 0
+                        : initialLeftRulesCount);
 
         for (prodIterL = 0; prodIterL < left->rule[ruleIndxL].count; prodIterL++) {
             /* Check for the same terminal symbol e.g. SE(qname) */
-            if (GET_PROD_EXI_EVENT(left->rule[ruleIndxL].prod[prodIterL].content) == GET_PROD_EXI_EVENT(right->rule[ruleIndxR].prod[prodIterR].content) && left->rule[ruleIndxL].prod[prodIterL].typeId == right->rule[ruleIndxR].prod[prodIterR].typeId && left->rule[ruleIndxL].prod[prodIterL].qnameId.uriId == right->rule[ruleIndxR].prod[prodIterR].qnameId.uriId && left->rule[ruleIndxL].prod[prodIterL].qnameId.lnId == right->rule[ruleIndxR].prod[prodIterR].qnameId.lnId) {
+            if (GET_PROD_EXI_EVENT(left->rule[ruleIndxL].prod[prodIterL].content)
+                    == GET_PROD_EXI_EVENT(right->rule[ruleIndxR].prod[prodIterR].content)
+                && left->rule[ruleIndxL].prod[prodIterL].typeId == right->rule[ruleIndxR].prod[prodIterR].typeId
+                && left->rule[ruleIndxL].prod[prodIterL].qnameId.uriId
+                    == right->rule[ruleIndxR].prod[prodIterR].qnameId.uriId
+                && left->rule[ruleIndxL].prod[prodIterL].qnameId.lnId
+                    == right->rule[ruleIndxR].prod[prodIterR].qnameId.lnId) {
                 /* Now check the non-terminal ID (noting that EE's don't have a non-terminal ID) */
-                if (GET_PROD_EXI_EVENT(left->rule[ruleIndxL].prod[prodIterL].content) == EVENT_EE || GET_PROD_NON_TERM(left->rule[ruleIndxL].prod[prodIterL].content) == nonTermRight) {
+                if (GET_PROD_EXI_EVENT(left->rule[ruleIndxL].prod[prodIterL].content) == EVENT_EE
+                    || GET_PROD_NON_TERM(left->rule[ruleIndxL].prod[prodIterL].content) == nonTermRight) {
                     /*
                      * If the NonTerminals are the same as well, no need to add
                      * the production as it's already there
@@ -213,7 +232,8 @@ static errorCode addProductionsToARule(ProtoGrammar* left, Index ruleIndxL, Prot
                 } else {
                     // The LHS non-terminals are different for the two productions with the same terminal
                     // Check if the rules that are indicated by the terminals are equal
-                    if (rulesEqual(left, GET_PROD_NON_TERM(left->rule[ruleIndxL].prod[prodIterL].content), left, nonTermRight)) {
+                    if (rulesEqual(left, GET_PROD_NON_TERM(left->rule[ruleIndxL].prod[prodIterL].content), left,
+                            nonTermRight)) {
                         // NonTerminals are different indexes but are otherwise equal
                         // no need to add the production as it's already there
                         rProdFoundInLeft = true;
@@ -228,7 +248,10 @@ static errorCode addProductionsToARule(ProtoGrammar* left, Index ruleIndxL, Prot
                         // <sequence><any> <any></sequence> or
                         // <sequence><element name="test"> <element name="test"></sequence>
                         // TODO: solve that!
-                        DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN, ("> Grammar collision: duplicate adjacent elements in sequence not implemented yet at %s, line %d\n", __FILE__, __LINE__));
+                        DEBUG_MSG(ERROR, DEBUG_GRAMMAR_GEN,
+                            ("> Grammar collision: duplicate adjacent elements in sequence not implemented yet at %s,"
+                             " line %d\n",
+                                __FILE__, __LINE__));
                         return EXIP_NOT_IMPLEMENTED_YET;
                     }
                 }
@@ -435,7 +458,8 @@ errorCode createElementTermGrammar(ProtoGrammar* elemGrammar, QNameIDGrIndx* qna
     return EXIP_OK;
 }
 
-errorCode createWildcardTermGrammar(String* wildcardArray, Index wildcardArraySize, UriTable* uriT, ProtoGrammar* wildcardGrammar)
+errorCode createWildcardTermGrammar(String* wildcardArray, Index wildcardArraySize, UriTable* uriT,
+    ProtoGrammar* wildcardGrammar)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     ProtoRuleEntry* pRuleEntry;
@@ -445,7 +469,8 @@ errorCode createWildcardTermGrammar(String* wildcardArray, Index wildcardArraySi
 
     TRY(addProtoRule(wildcardGrammar, wildcardArraySize + 1, &pRuleEntry));
     if (wildcardArraySize == 0 || // default is "##any"
-        (wildcardArraySize == 1 && (stringEqualToAscii(wildcardArray[0], "##any") || stringEqualToAscii(wildcardArray[0], "##other")))) {
+        (wildcardArraySize == 1
+            && (stringEqualToAscii(wildcardArray[0], "##any") || stringEqualToAscii(wildcardArray[0], "##other")))) {
         qnameID.uriId = URI_MAX;
         qnameID.lnId = LN_MAX;
         TRY(addProduction(pRuleEntry, EVENT_SE_ALL, INDEX_MAX, qnameID, 1));
@@ -529,7 +554,10 @@ errorCode createChoiceModelGroupsGrammar(ProtoGrammarArray* pgArray, ProtoGramma
                     GET_PROD_EXI_EVENT(tmpGrammar->rule[ruleIterTerm].prod[prodIterTerm].content),
                     tmpGrammar->rule[ruleIterTerm].prod[prodIterTerm].typeId,
                     tmpGrammar->rule[ruleIterTerm].prod[prodIterTerm].qnameId,
-                    GET_PROD_NON_TERM(tmpGrammar->rule[ruleIterTerm].prod[prodIterTerm].content) + ((GET_PROD_EXI_EVENT(tmpGrammar->rule[ruleIterTerm].prod[prodIterTerm].content) == EVENT_EE) ? 0 : (initialResultRulesCount - 1))));
+                    GET_PROD_NON_TERM(tmpGrammar->rule[ruleIterTerm].prod[prodIterTerm].content)
+                        + ((GET_PROD_EXI_EVENT(tmpGrammar->rule[ruleIterTerm].prod[prodIterTerm].content) == EVENT_EE)
+                                ? 0
+                                : (initialResultRulesCount - 1))));
             }
         }
 
@@ -542,9 +570,11 @@ errorCode createChoiceModelGroupsGrammar(ProtoGrammarArray* pgArray, ProtoGramma
                 for (prodIterR = 0; prodIterR < tmpGrammar->rule[0].count; prodIterR++) {
                     TRY(addProduction(&modGrpGrammar->rule[0],
                         GET_PROD_EXI_EVENT(tmpGrammar->rule[0].prod[prodIterR].content),
-                        tmpGrammar->rule[0].prod[prodIterR].typeId,
-                        tmpGrammar->rule[0].prod[prodIterR].qnameId,
-                        GET_PROD_NON_TERM(tmpGrammar->rule[0].prod[prodIterR].content) + ((GET_PROD_EXI_EVENT(tmpGrammar->rule[0].prod[prodIterR].content) == EVENT_EE) ? 0 : (initialResultRulesCount - 1))));
+                        tmpGrammar->rule[0].prod[prodIterR].typeId, tmpGrammar->rule[0].prod[prodIterR].qnameId,
+                        GET_PROD_NON_TERM(tmpGrammar->rule[0].prod[prodIterR].content)
+                            + ((GET_PROD_EXI_EVENT(tmpGrammar->rule[0].prod[prodIterR].content) == EVENT_EE)
+                                    ? 0
+                                    : (initialResultRulesCount - 1))));
                 }
             } else {
                 /* Merge productions from RHS rule 0 into each left rule */
@@ -561,7 +591,8 @@ errorCode createChoiceModelGroupsGrammar(ProtoGrammarArray* pgArray, ProtoGramma
     return EXIP_OK;
 }
 
-errorCode createAllModelGroupsGrammar(ProtoGrammar* pTermArray, unsigned int pTermArraySize, ProtoGrammar* modGrpGrammar)
+errorCode createAllModelGroupsGrammar(ProtoGrammar* pTermArray, unsigned int pTermArraySize,
+    ProtoGrammar* modGrpGrammar)
 {
     return EXIP_NOT_IMPLEMENTED_YET;
 }
@@ -630,7 +661,11 @@ static char rulesEqual(ProtoGrammar* g1, Index ruleIndx1, ProtoGrammar* g2, Inde
     for (i = 0; i < g1->rule[ruleIndx1].count; i++) {
         prodFound = false;
         for (j = 0; j < g2->rule[ruleIndx2].count; j++) {
-            if (GET_PROD_EXI_EVENT(g1->rule[ruleIndx1].prod[i].content) == GET_PROD_EXI_EVENT(g2->rule[ruleIndx2].prod[j].content) && g1->rule[ruleIndx1].prod[i].typeId == g2->rule[ruleIndx2].prod[j].typeId && g1->rule[ruleIndx1].prod[i].qnameId.uriId == g2->rule[ruleIndx2].prod[j].qnameId.uriId && g1->rule[ruleIndx1].prod[i].qnameId.lnId == g2->rule[ruleIndx2].prod[j].qnameId.lnId) {
+            if (GET_PROD_EXI_EVENT(g1->rule[ruleIndx1].prod[i].content)
+                    == GET_PROD_EXI_EVENT(g2->rule[ruleIndx2].prod[j].content)
+                && g1->rule[ruleIndx1].prod[i].typeId == g2->rule[ruleIndx2].prod[j].typeId
+                && g1->rule[ruleIndx1].prod[i].qnameId.uriId == g2->rule[ruleIndx2].prod[j].qnameId.uriId
+                && g1->rule[ruleIndx1].prod[i].qnameId.lnId == g2->rule[ruleIndx2].prod[j].qnameId.lnId) {
                 prodFound = true;
                 break;
             }

@@ -29,7 +29,8 @@ errorCode createDocGrammar(EXIPSchema* schema, QNameID* elQnameArr, Index qnameC
     schema->docGrammar.count = DEF_DOC_GRAMMAR_RULE_NUMBER;
     schema->docGrammar.props = 0;
     SET_DOCUMENT_GR(schema->docGrammar.props);
-    schema->docGrammar.rule = (GrammarRule*)memManagedAllocate(&schema->memList, sizeof(GrammarRule) * DEF_DOC_GRAMMAR_RULE_NUMBER);
+    schema->docGrammar.rule
+        = (GrammarRule*)memManagedAllocate(&schema->memList, sizeof(GrammarRule) * DEF_DOC_GRAMMAR_RULE_NUMBER);
     if (schema->docGrammar.rule == NULL)
         return EXIP_MEMORY_ALLOCATION_ERROR;
 
@@ -184,7 +185,8 @@ errorCode createBuiltInElementGrammar(EXIGrammar* elementGrammar, EXIStream* str
     return EXIP_OK;
 }
 
-errorCode insertZeroProduction(DynGrammarRule* rule, EventType eventType, SmallIndex nonTermID, QNameID* qnameId, bool hasSecondLevelProd)
+errorCode insertZeroProduction(DynGrammarRule* rule, EventType eventType, SmallIndex nonTermID, QNameID* qnameId,
+    bool hasSecondLevelProd)
 {
     if (rule->pCount == rule->prodDim) // The dynamic array rule->production needs to be resized
     {
@@ -237,7 +239,8 @@ errorCode createFragmentGrammar(EXIPSchema* schema, QNameID* elQnameArr, Index q
 
     schema->docGrammar.count = DEF_FRAG_GRAMMAR_RULE_NUMBER;
     schema->docGrammar.props = 0;
-    schema->docGrammar.rule = (GrammarRule*)memManagedAllocate(&schema->memList, sizeof(GrammarRule) * DEF_FRAG_GRAMMAR_RULE_NUMBER);
+    schema->docGrammar.rule
+        = (GrammarRule*)memManagedAllocate(&schema->memList, sizeof(GrammarRule) * DEF_FRAG_GRAMMAR_RULE_NUMBER);
     if (schema->docGrammar.rule == NULL)
         return EXIP_MEMORY_ALLOCATION_ERROR;
 
@@ -318,20 +321,23 @@ unsigned int getBitsFirstPartCode(EXIStream* strm, Index prodCount, SmallIndex c
         secondLevelExists = true;
     } else if (IS_DOCUMENT(strm->gStack->grammar->props)) {
         // Document grammar
-        if (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS) || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS))
+        if (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS)
+            || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS))
             secondLevelExists = true;
         else if (currentRuleIndx == 0 && IS_PRESERVED(strm->header.opts.preserve, PRESERVE_DTD))
             secondLevelExists = true;
     } else if (IS_FRAGMENT(strm->gStack->grammar->props)) {
         // Fragment grammar
-        if (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS) || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS))
+        if (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS)
+            || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS))
             secondLevelExists = true;
     } else {
         // Schema-informed element/type grammar
         if (WITH_STRICT(strm->header.opts.enumOpt)) {
             // Strict mode
             if (strm->context.isNilType == false && currentRuleIndx == 0) {
-                if (IS_NILLABLE(strm->gStack->grammar->props) || HAS_NAMED_SUB_TYPE_OR_UNION(strm->gStack->grammar->props))
+                if (IS_NILLABLE(strm->gStack->grammar->props)
+                    || HAS_NAMED_SUB_TYPE_OR_UNION(strm->gStack->grammar->props))
                     secondLevelExists = true;
             }
         } else // Non-strict mode
@@ -449,7 +455,8 @@ errorCode printGrammarRule(SmallIndex nonTermID, GrammarRule* rule, EXIPSchema* 
         case EVENT_AT_QNAME: {
             QNameID* qname = &tmpProd->qnameId;
             localName = &(GET_LN_URI_P_QNAME(schema->uriTable, qname).lnStr);
-            DEBUG_MSG(INFO, EXIP_DEBUG, ("AT (qname %u:%u) ", (unsigned int)tmpProd->qnameId.uriId, (unsigned int)tmpProd->qnameId.lnId));
+            DEBUG_MSG(INFO, EXIP_DEBUG,
+                ("AT (qname %u:%u) ", (unsigned int)tmpProd->qnameId.uriId, (unsigned int)tmpProd->qnameId.lnId));
             writeValueTypeString(exiType);
             break;
         }

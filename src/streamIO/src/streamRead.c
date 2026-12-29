@@ -25,12 +25,14 @@ errorCode readNextBit(EXIStream* strm, bool* bit_val)
         strm->buffer.bufContent = 0;
         if (strm->buffer.ioStrm.readWriteToStream == NULL)
             return EXIP_BUFFER_END_REACHED;
-        strm->buffer.bufContent = strm->buffer.ioStrm.readWriteToStream(strm->buffer.buf, strm->buffer.bufLen, strm->buffer.ioStrm.stream);
+        strm->buffer.bufContent
+            = strm->buffer.ioStrm.readWriteToStream(strm->buffer.buf, strm->buffer.bufLen, strm->buffer.ioStrm.stream);
         if (strm->buffer.bufContent == 0)
             return EXIP_BUFFER_END_REACHED;
     }
 
-    *bit_val = (strm->buffer.buf[strm->context.bufferIndx] & (1 << REVERSE_BIT_POSITION(strm->context.bitPointer))) != 0;
+    *bit_val
+        = (strm->buffer.buf[strm->context.bufferIndx] & (1 << REVERSE_BIT_POSITION(strm->context.bitPointer))) != 0;
 
     moveBitPointer(strm, 1);
     DEBUG_MSG(INFO, DEBUG_STREAM_IO, ("  @%u:%u", (unsigned int)strm->context.bufferIndx, strm->context.bitPointer));

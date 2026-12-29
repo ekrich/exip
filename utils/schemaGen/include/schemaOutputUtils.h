@@ -64,7 +64,8 @@ errorCode recursiveTextGrammarOutput(QNameID qnameid, Index grIndex, EXIGrammar*
 void staticStringDefOutput(String* str, char* varName, FILE* out);
 
 /**
- * @brief Builds all the CharType* arrays of all strings in the string tables of a schema as a static code representation
+ * @brief Builds all the CharType* arrays of all strings in the string
+ * tables of a schema as a static code representation
  * @param[in] uriTbl the UriTable instance containing the string table entries
  * @param[in] prefix prefix for the definitions
  * @param[out] out output stream

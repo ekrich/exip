@@ -95,7 +95,8 @@ typedef struct stackNode GenericStack;
  * @def SCHEMA_ID_NIL
  * 		no schema information is used for processing the EXI body (i.e. a schema-less EXI stream)
  * @def SCHEMA_ID_EMPTY
- * 		no user defined schema information is used for processing the EXI body; however, the built-in XML schema types are available for use in the EXI body
+ * 		no user defined schema information is used for processing the EXI body; however,
+ * 		the built-in XML schema types are available for use in the EXI body
  *
  * @see http://www.w3.org/TR/2011/REC-exi-20110310/#key-schemaIdOption
  */
@@ -724,7 +725,8 @@ struct EXIGrammar {
     GrammarRule* rule;
 
     /**
-     * Bitmap of properties and the value for the grammar contentIndex (the index of the first rule that does not contain attribute content.).
+     * Bitmap of properties and the value for the grammar contentIndex (the index
+     * of the first rule that does not contain attribute content.).
      * The most significant 8 bits are the properties and the least significant
      * 24 bits is the value for the contentIndex.
      * Use parenthesized macro to retrieve, or the "SET" form to update.
@@ -914,7 +916,8 @@ typedef struct UriTable UriTable;
  * @def WHITESPACE_REPLACE
  *      all instances of whitespace are replaced with a space
  * @def WHITESPACE_COLLAPSE
- *      leading and trailing whitespace is removed and all the other sequences of contiguous whitespace are replaced by a single space
+ *      leading and trailing whitespace is removed and all the other sequences
+ *      of contiguous whitespace are replaced by a single space
  * @see https://www.w3.org/TR/xmlschema-2/#rf-whiteSpace
  */
 enum WSType {
@@ -951,7 +954,8 @@ struct SimpleType {
     int64_t min;
 
     /**
-     * whitespace normalization when whitespace instructions are defined for the restriction. May be used as facet for: xs:ENTITIES,
+     * whitespace normalization when whitespace instructions are defined for
+     * the restriction. May be used as facet for: xs:ENTITIES,
      * xs:ENTITY, xs:ID, xs:IDREF, xs:IDREFS, xs:language, xs:Name, xs:NCName, xs:NMTOKEN, xs:NMTOKENS,
      * xs:normalizedString, xs:string, xs:token
      */
@@ -1150,7 +1154,8 @@ typedef struct StreamContext StreamContext;
  */
 struct ioStream {
     /**
-     * When parsing: A function pointer used to fill the EXI buffer when emptied by reading from "stream" "size" number of bytes
+     * When parsing: A function pointer used to fill the EXI buffer when
+     * emptied by reading from "stream" "size" number of bytes
      * When serializing: A function pointer used to write "size" number of bytes of the buffer to the stream
      * Return the number of bytes read/write
      */

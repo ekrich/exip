@@ -96,7 +96,8 @@ START_TEST(test_default_options)
     tmp_err_code += serialize.stringData(&testStrm, chVal);
     fail_unless(tmp_err_code == EXIP_OK, "serialize.stringData returns an error code %d", tmp_err_code);
 
-    tmp_err_code += asciiToString("This is an example of serializing EXI streams using EXIP low level API", &chVal, &testStrm.memList, false);
+    tmp_err_code += asciiToString("This is an example of serializing EXI streams using EXIP low level API", &chVal,
+        &testStrm.memList, false);
     tmp_err_code += serialize.stringData(&testStrm, chVal);
 
     tmp_err_code += serialize.endElement(&testStrm);
@@ -802,7 +803,8 @@ errorCode encodeWithDynamicTypes(char* buf, int buf_size, int* strmSize)
     qname.localName = &ELEM_TRIVIAL;
     TRY_CATCH_ENCODE(serialize.startElement(&testStrm, qname, &valueType)); // <trivial>
 
-    TRY_CATCH_ENCODE(serialize.namespaceDeclaration(&testStrm, NS_XSI, PREFIX_XSI, false)); // xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    TRY_CATCH_ENCODE(serialize.namespaceDeclaration(&testStrm, NS_XSI, PREFIX_XSI,
+        false)); // xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 
     qname.uri = &NS_EMPTY;
     qname.localName = &ELEM_AN_ELEMENT;
@@ -1359,7 +1361,8 @@ START_TEST(test_schema_no_prefixes)
 }
 END_TEST
 
-errorCode encodeNonBlockingStreaming(EXIPSchema* schema, char* flushBuf, int buf_size, int* strmSize, unsigned char alignment);
+errorCode encodeNonBlockingStreaming(EXIPSchema* schema, char* flushBuf, int buf_size, int* strmSize,
+    unsigned char alignment);
 
 START_TEST(test_non_blocking_streaming)
 {
@@ -1505,7 +1508,8 @@ START_TEST(test_non_blocking_streaming_bytealigned)
 }
 END_TEST
 
-errorCode encodeNonBlockingStreaming(EXIPSchema* schema, char* flushBuf, int buf_size, int* strmSize, unsigned char alignment)
+errorCode encodeNonBlockingStreaming(EXIPSchema* schema, char* flushBuf, int buf_size, int* strmSize,
+    unsigned char alignment)
 {
     const String NS_EMPTY_STR = { NULL, 0 };
     const String NS_URN_STR = { "non:blocking:check", 18 };

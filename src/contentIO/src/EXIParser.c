@@ -95,14 +95,17 @@ errorCode setSchema(Parser* parser, EXIPSchema* schema)
 #endif
 #if DEBUG_CONTENT_IO == ON && EXIP_DEBUG_LEVEL <= WARNING
         if (schema != NULL)
-            DEBUG_MSG(WARNING, DEBUG_CONTENT_IO, ("\n> Ignored out-of-band schema information. Schema-less mode required"));
+            DEBUG_MSG(WARNING, DEBUG_CONTENT_IO,
+                ("\n> Ignored out-of-band schema information. Schema-less mode required"));
 #endif
     } else if (parser->strm.header.opts.schemaIDMode == SCHEMA_ID_EMPTY) {
         // When the value of the "schemaId" element is empty, no user defined schema information
-        // is used for processing the EXI body; however, the built-in XML schema types are available for use in the EXI body
+        // is used for processing the EXI body; however, the built-in XML
+        // schema types are available for use in the EXI body
 #if DEBUG_CONTENT_IO == ON && EXIP_DEBUG_LEVEL <= WARNING
         if (schema != NULL)
-            DEBUG_MSG(WARNING, DEBUG_CONTENT_IO, ("\n> Ignored out-of-band schema information. Schema mode built-in types required"));
+            DEBUG_MSG(WARNING, DEBUG_CONTENT_IO,
+                ("\n> Ignored out-of-band schema information. Schema mode built-in types required"));
 #endif
         parser->strm.schema = memManagedAllocate(&parser->strm.memList, sizeof(EXIPSchema));
         if (parser->strm.schema == NULL)
@@ -170,7 +173,8 @@ errorCode parseNext(Parser* parser)
         parser->strm.context = savedContext;
 
     if (tmp_err_code != EXIP_OK) {
-        DEBUG_MSG(ERROR, EXIP_DEBUG, ("\n>Error %s:%d at %s, line %d", GET_ERR_STRING(tmp_err_code), tmp_err_code, __FILE__, __LINE__));
+        DEBUG_MSG(ERROR, EXIP_DEBUG,
+            ("\n>Error %s:%d at %s, line %d", GET_ERR_STRING(tmp_err_code), tmp_err_code, __FILE__, __LINE__));
         return tmp_err_code;
     }
 
@@ -199,7 +203,8 @@ errorCode pushEXIData(char* inBuf, unsigned int bufSize, unsigned int* bytesRead
      * normally should not happen when the size of strm->buffer is set
      * reasonably and not too small */
     if (2 * bytesCopied > parser->strm.buffer.bufLen) {
-        DEBUG_MSG(ERROR, DEBUG_CONTENT_IO, ("\n> The size of strm->buffer is too small! Set to at least: %d", 2 * ((int)bytesCopied)));
+        DEBUG_MSG(ERROR, DEBUG_CONTENT_IO,
+            ("\n> The size of strm->buffer is too small! Set to at least: %d", 2 * ((int)bytesCopied)));
         return EXIP_INCONSISTENT_PROC_STATE;
     }
 

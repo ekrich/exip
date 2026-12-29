@@ -111,10 +111,12 @@ errorCode initStream(EXIStream* strm, BinaryBuffer buffer, EXIPSchema* schema)
 #endif
     } else if (strm->header.opts.schemaIDMode == SCHEMA_ID_EMPTY) {
         // When the value of the "schemaId" element is empty, no user defined schema information
-        // is used for processing the EXI body; however, the built-in XML schema types are available for use in the EXI body
+        // is used for processing the EXI body; however, the built-in XML
+        // schema types are available for use in the EXI body
 #if DEBUG_CONTENT_IO == ON && EXIP_DEBUG_LEVEL <= WARNING
         if (schema != NULL)
-            DEBUG_MSG(WARNING, DEBUG_CONTENT_IO, ("\n> Ignored out-of-band schema information. Schema mode built-in types required"));
+            DEBUG_MSG(WARNING, DEBUG_CONTENT_IO,
+                ("\n> Ignored out-of-band schema information. Schema mode built-in types required"));
 #endif
         strm->schema = memManagedAllocate(&strm->memList, sizeof(EXIPSchema));
         if (strm->schema == NULL)
@@ -180,7 +182,8 @@ errorCode initStream(EXIStream* strm, BinaryBuffer buffer, EXIPSchema* schema)
     // valueMaxLength > 0 && // this is essentially equal to valuePartitionCapacity == 0
     // HASH_TABLE_USE == ON // build configuration parameter
 #if HASH_TABLE_USE
-    if (strm->header.opts.valuePartitionCapacity > DEFAULT_VALUE_ENTRIES_NUMBER && strm->header.opts.valueMaxLength > 0) {
+    if (strm->header.opts.valuePartitionCapacity > DEFAULT_VALUE_ENTRIES_NUMBER
+        && strm->header.opts.valueMaxLength > 0) {
         strm->valueTable.hashTbl = create_hashtable(INITIAL_HASH_TABLE_SIZE, djbHash, stringEqual);
         if (strm->valueTable.hashTbl == NULL)
             return EXIP_HASH_TABLE_ERROR;
@@ -276,7 +279,8 @@ errorCode startElement(EXIStream* strm, QName qname, EXITypeClass* valueType)
 
             return EXIP_OK;
 #else
-            DEBUG_MSG(ERROR, DEBUG_CONTENT_IO, (">Build-in element grammars are not supported by this configuration \n"));
+            DEBUG_MSG(ERROR, DEBUG_CONTENT_IO,
+                (">Build-in element grammars are not supported by this configuration \n"));
             assert(false);
             return EXIP_INCONSISTENT_PROC_STATE;
 #endif
@@ -311,7 +315,9 @@ errorCode startElement(EXIStream* strm, QName qname, EXITypeClass* valueType)
             if (currentRule->production[currentRule->pCount - 1].typeId == INDEX_MAX)
                 *valueType = VALUE_TYPE_UNTYPED_CLASS;
             else
-                *valueType = GET_VALUE_TYPE_CLASS(GET_EXI_TYPE(strm->schema->simpleTypeTable.sType[currentRule->production[currentRule->pCount - 1].typeId].content));
+                *valueType = GET_VALUE_TYPE_CLASS(GET_EXI_TYPE(
+                    strm->schema->simpleTypeTable.sType[currentRule->production[currentRule->pCount - 1].typeId]
+                        .content));
         }
     }
 
@@ -361,7 +367,8 @@ errorCode attribute(EXIStream* strm, QName qname, bool isSchemaType, EXITypeClas
 #if EXI_PROFILE_DEFAULT
     {
         // if qname == xsi:type
-        if (stringEqual(*qname.uri, XML_SCHEMA_INSTANCE) && stringEqual(*qname.localName, URI_2_LN[XML_SCHEMA_INSTANCE_TYPE_ID])) {
+        if (stringEqual(*qname.uri, XML_SCHEMA_INSTANCE)
+            && stringEqual(*qname.localName, URI_2_LN[XML_SCHEMA_INSTANCE_TYPE_ID])) {
             // Encode the xsi:type and wait for a QName type serialization;
             // Leave the current grammar NULL
             TRY(encodeATXsiType(strm));
@@ -415,8 +422,12 @@ errorCode attribute(EXIStream* strm, QName qname, bool isSchemaType, EXITypeClas
     if (GET_PROD_EXI_EVENT(prodHit.content) == EVENT_AT_ALL) {
         TRY(encodeQName(strm, qname, EVENT_AT_ALL, &strm->context.currAttr));
 
-        if (IS_SCHEMA(strm->gStack->grammar->props) && strm->context.currAttr.uriId == XML_SCHEMA_INSTANCE_ID && (strm->context.currAttr.uriId == XML_SCHEMA_INSTANCE_TYPE_ID || strm->context.currAttr.uriId == XML_SCHEMA_INSTANCE_NIL_ID)) {
-            DEBUG_MSG(ERROR, DEBUG_CONTENT_IO, (">In schema-informed grammars, xsi:type and xsi:nil attributes MUST NOT be represented using AT(*) terminal\n"));
+        if (IS_SCHEMA(strm->gStack->grammar->props) && strm->context.currAttr.uriId == XML_SCHEMA_INSTANCE_ID
+            && (strm->context.currAttr.uriId == XML_SCHEMA_INSTANCE_TYPE_ID
+                || strm->context.currAttr.uriId == XML_SCHEMA_INSTANCE_NIL_ID)) {
+            DEBUG_MSG(ERROR, DEBUG_CONTENT_IO,
+                (">In schema-informed grammars, xsi:type and xsi:nil attributes MUST NOT be represented using AT(*)"
+                 " terminal\n"));
             return EXIP_INCONSISTENT_PROC_STATE;
         }
     } else if (GET_PROD_EXI_EVENT(prodHit.content) == EVENT_AT_QNAME) {
@@ -479,7 +490,8 @@ errorCode booleanData(EXIStream* strm, bool bool_val)
     if (strm->context.expectATData > 0) // Value for an attribute
     {
         strm->context.expectATData -= 1;
-        if (strm->context.currAttr.uriId == XML_SCHEMA_INSTANCE_ID && strm->context.currAttr.lnId == XML_SCHEMA_INSTANCE_NIL_ID) {
+        if (strm->context.currAttr.uriId == XML_SCHEMA_INSTANCE_ID
+            && strm->context.currAttr.lnId == XML_SCHEMA_INSTANCE_NIL_ID) {
             // xsi:nill
             isXsiNilAttr = true;
         }
@@ -836,7 +848,8 @@ errorCode qnameData(EXIStream* strm, QName qname)
     // Only allowed for AT(xsi:type) productions
     // TODO: Add the case when Preserve.lexicalValues option value is true - instead of Qname encode it as String
 
-    if (strm->context.expectATData > 0 && strm->context.currAttr.uriId == XML_SCHEMA_INSTANCE_ID && strm->context.currAttr.lnId == XML_SCHEMA_INSTANCE_TYPE_ID) {
+    if (strm->context.expectATData > 0 && strm->context.currAttr.uriId == XML_SCHEMA_INSTANCE_ID
+        && strm->context.currAttr.lnId == XML_SCHEMA_INSTANCE_TYPE_ID) {
         // Value for the attribute xsi:type
         QNameID qnameId;
         EXIGrammar* newGrammar = NULL;
@@ -885,9 +898,11 @@ errorCode namespaceDeclaration(EXIStream* strm, const String ns, const String pr
         EventCode tmpEvCode;
 
         tmpEvCode.length = 2;
-        if (GET_LN_URI_QNAME(strm->schema->uriTable, strm->gStack->currQNameID).elemGrammar == EXI_PROFILE_STUB_GRAMMAR_INDX) {
+        if (GET_LN_URI_QNAME(strm->schema->uriTable, strm->gStack->currQNameID).elemGrammar
+            == EXI_PROFILE_STUB_GRAMMAR_INDX) {
             // This is the case when there is a top level AT(xsi:type) production inserted and hence
-            // the first part of the event code with value 1 must be encoded before the second level part of the event code
+            // the first part of the event code with value 1 must be encoded
+            // before the second level part of the event code
             tmpEvCode.part[0] = 1;
             tmpEvCode.bits[0] = 1;
         } else {
@@ -896,7 +911,12 @@ errorCode namespaceDeclaration(EXIStream* strm, const String ns, const String pr
         }
 
         tmpEvCode.part[1] = 2;
-        tmpEvCode.bits[1] = 2 + (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PREFIXES) || WITH_SELF_CONTAINED(strm->header.opts.enumOpt) || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_DTD) || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS) || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS));
+        tmpEvCode.bits[1] = 2
+            + (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PREFIXES)
+                || WITH_SELF_CONTAINED(strm->header.opts.enumOpt)
+                || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_DTD)
+                || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS)
+                || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS));
         // serialize  NS event code
         TRY(writeEventCode(strm, tmpEvCode));
         // serialize  NS event content
@@ -930,7 +950,9 @@ errorCode closeEXIStream(EXIStream* strm)
 
     // Flush the buffer first if there is an output Stream
     if (strm->buffer.ioStrm.readWriteToStream != NULL) {
-        if ((Index)strm->buffer.ioStrm.readWriteToStream(strm->buffer.buf, strm->context.bufferIndx + 1, strm->buffer.ioStrm.stream) < strm->context.bufferIndx + 1)
+        if ((Index)strm->buffer.ioStrm.readWriteToStream(strm->buffer.buf, strm->context.bufferIndx + 1,
+                strm->buffer.ioStrm.stream)
+            < strm->context.bufferIndx + 1)
             tmp_err_code = EXIP_BUFFER_END_REACHED;
     }
 
@@ -1076,7 +1098,8 @@ errorCode serializeEvent(EXIStream* strm, EventCode ec, QName* qname)
 
             return EXIP_OK;
 #else
-            DEBUG_MSG(ERROR, DEBUG_CONTENT_IO, (">Build-in element grammars are not supported by this configuration \n"));
+            DEBUG_MSG(ERROR, DEBUG_CONTENT_IO,
+                (">Build-in element grammars are not supported by this configuration \n"));
             assert(false);
             return EXIP_INCONSISTENT_PROC_STATE;
 #endif
@@ -1124,7 +1147,8 @@ static errorCode encodeATXsiType(EXIStream* strm)
     EventCode tmpEvCode;
 
     tmpEvCode.length = 2;
-    if (GET_LN_URI_QNAME(strm->schema->uriTable, strm->gStack->currQNameID).elemGrammar == EXI_PROFILE_STUB_GRAMMAR_INDX) {
+    if (GET_LN_URI_QNAME(strm->schema->uriTable, strm->gStack->currQNameID).elemGrammar
+        == EXI_PROFILE_STUB_GRAMMAR_INDX) {
         // This is the case when there is a top level AT(xsi:type) production inserted and hence
         // the first part of the event code with value 1 must be encoded before the second level part of the event code
         tmpEvCode.part[0] = 1;
@@ -1136,12 +1160,18 @@ static errorCode encodeATXsiType(EXIStream* strm)
     }
 
     tmpEvCode.part[1] = 1;
-    tmpEvCode.bits[1] = 2 + (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PREFIXES) || WITH_SELF_CONTAINED(strm->header.opts.enumOpt) || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_DTD) || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS) || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS));
+    tmpEvCode.bits[1] = 2
+        + (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PREFIXES) || WITH_SELF_CONTAINED(strm->header.opts.enumOpt)
+            || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_DTD)
+            || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS)
+            || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS));
     // serialize  AT(xsi:type)
     TRY(writeEventCode(strm, tmpEvCode));
     TRY(encodeNBitUnsignedInteger(strm, getBitsNumber(strm->schema->uriTable.count), XML_SCHEMA_INSTANCE_ID + 1));
     TRY(encodeUnsignedInteger(strm, 0));
-    TRY(encodeNBitUnsignedInteger(strm, getBitsNumber((unsigned int)(strm->schema->uriTable.uri[XML_SCHEMA_INSTANCE_ID].lnTable.count - 1)), XML_SCHEMA_INSTANCE_TYPE_ID));
+    TRY(encodeNBitUnsignedInteger(strm,
+        getBitsNumber((unsigned int)(strm->schema->uriTable.uri[XML_SCHEMA_INSTANCE_ID].lnTable.count - 1)),
+        XML_SCHEMA_INSTANCE_TYPE_ID));
 
     return EXIP_OK;
 }
@@ -1157,7 +1187,9 @@ static errorCode encodeAnyType(EXIStream* strm)
     // serialize "xs:anyType"
     TRY(encodeNBitUnsignedInteger(strm, getBitsNumber(strm->schema->uriTable.count), XML_SCHEMA_NAMESPACE_ID + 1));
     TRY(encodeUnsignedInteger(strm, 0));
-    TRY(encodeNBitUnsignedInteger(strm, getBitsNumber((unsigned int)(strm->schema->uriTable.uri[XML_SCHEMA_NAMESPACE_ID].lnTable.count - 1)), SIMPLE_TYPE_ANY_TYPE));
+    TRY(encodeNBitUnsignedInteger(strm,
+        getBitsNumber((unsigned int)(strm->schema->uriTable.uri[XML_SCHEMA_NAMESPACE_ID].lnTable.count - 1)),
+        SIMPLE_TYPE_ANY_TYPE));
 
     // "xs:anyType" grammar is pushed on the stack instead of the NULL one
     popGrammar(&(strm->gStack));

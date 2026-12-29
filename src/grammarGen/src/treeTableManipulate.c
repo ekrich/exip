@@ -35,9 +35,11 @@ extern const String URI_1_PFX; // The 'xml' prefix string
 
 /**
  * Finds a global TreeEntry corresponding to a entry-name eName and links it to the entry child or supertype
- * depending on the elType (LOOKUP_ELEMENT_TYPE_TYPE, LOOKUP_ELEMENT_TYPE_ELEMENT, LOOKUP_ELEMENT_TYPE_SUPER_TYPE or LOOKUP_SUBSTITUTION)
+ * depending on the elType (LOOKUP_ELEMENT_TYPE_TYPE,
+ * LOOKUP_ELEMENT_TYPE_ELEMENT, LOOKUP_ELEMENT_TYPE_SUPER_TYPE or LOOKUP_SUBSTITUTION)
  */
-static errorCode lookupGlobalDefinition(EXIPSchema* schema, TreeTable* treeT, unsigned int count, unsigned int currTreeT, String* eName, unsigned char elType, TreeTableEntry* entry, SubstituteTable* subsTbl);
+static errorCode lookupGlobalDefinition(EXIPSchema* schema, TreeTable* treeT, unsigned int count,
+    unsigned int currTreeT, String* eName, unsigned char elType, TreeTableEntry* entry, SubstituteTable* subsTbl);
 
 /**
  * Check if there exists an <xs:import> with a given namespace attribute
@@ -68,7 +70,9 @@ errorCode resolveIncludeImportReferences(TreeTable* treeT, unsigned int count)
             } else if (treeT[i].tree[g].element == ELEMENT_IMPORT) {
                 treeTfound = false;
                 for (j = 0; j < count; j++) {
-                    if (j != i && stringEqual(treeT[i].tree[g].attributePointers[ATTRIBUTE_NAMESPACE], treeT[j].globalDefs.targetNs)) {
+                    if (j != i
+                        && stringEqual(treeT[i].tree[g].attributePointers[ATTRIBUTE_NAMESPACE],
+                            treeT[j].globalDefs.targetNs)) {
                         treeTfound = true;
                         break;
                     }
@@ -127,7 +131,8 @@ errorCode resolveIncludeImportReferences(TreeTable* treeT, unsigned int count)
  * 3) base="..." attribute - finds the corresponding type definition and links it to the
  * supertype pointer of that entry
  */
-static errorCode resolveEntry(EXIPSchema* schema, TreeTable* treeT, unsigned int count, unsigned int currTreeT, TreeTableEntry* entry);
+static errorCode resolveEntry(EXIPSchema* schema, TreeTable* treeT, unsigned int count, unsigned int currTreeT,
+    TreeTableEntry* entry);
 
 errorCode initTreeTable(TreeTable* treeT)
 {
@@ -206,7 +211,8 @@ errorCode resolveTypeHierarchy(EXIPSchema* schema, TreeTable* treeT, unsigned in
         for (j = 0; j < treeT[i].count; j++) {
             /* If element and substitution group defined -> add the substitute to the head in SubstituteTable.
              * This check is here as the substitution group elements are only global elements by definition */
-            if (treeT[i].tree[j].element == ELEMENT_ELEMENT && !isStringEmpty(&treeT[i].tree[j].attributePointers[ATTRIBUTE_SUBSTITUTION_GROUP])) {
+            if (treeT[i].tree[j].element == ELEMENT_ELEMENT
+                && !isStringEmpty(&treeT[i].tree[j].attributePointers[ATTRIBUTE_SUBSTITUTION_GROUP])) {
 #if DEBUG_GRAMMAR_GEN == ON && EXIP_DEBUG_LEVEL == INFO
                 DEBUG_MSG(INFO, DEBUG_GRAMMAR_GEN, ("\n>Substitution group "));
                 printString(&treeT[i].tree[j].attributePointers[ATTRIBUTE_SUBSTITUTION_GROUP]);
@@ -214,7 +220,9 @@ errorCode resolveTypeHierarchy(EXIPSchema* schema, TreeTable* treeT, unsigned in
                 printString(&treeT[i].tree[j].attributePointers[ATTRIBUTE_NAME]);
 #endif
 
-                TRY(lookupGlobalDefinition(schema, treeT, count, i, &treeT[i].tree[j].attributePointers[ATTRIBUTE_SUBSTITUTION_GROUP], LOOKUP_SUBSTITUTION, &treeT[i].tree[j], subsTbl));
+                TRY(lookupGlobalDefinition(schema, treeT, count, i,
+                    &treeT[i].tree[j].attributePointers[ATTRIBUTE_SUBSTITUTION_GROUP], LOOKUP_SUBSTITUTION,
+                    &treeT[i].tree[j], subsTbl));
             }
 
             TRY(resolveEntry(schema, treeT, count, i, &treeT[i].tree[j]));
@@ -223,7 +231,8 @@ errorCode resolveTypeHierarchy(EXIPSchema* schema, TreeTable* treeT, unsigned in
     return EXIP_OK;
 }
 
-static errorCode resolveEntry(EXIPSchema* schema, TreeTable* treeT, unsigned int count, unsigned int currTreeT, TreeTableEntry* entry)
+static errorCode resolveEntry(EXIPSchema* schema, TreeTable* treeT, unsigned int count, unsigned int currTreeT,
+    TreeTableEntry* entry)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
 
@@ -239,17 +248,20 @@ static errorCode resolveEntry(EXIPSchema* schema, TreeTable* treeT, unsigned int
 
     /* If elements, attributes, groups or attributeGroups -> link type to global types or
      * link ref to global definitions. */
-    if ((entry->element == ELEMENT_ELEMENT) || (entry->element == ELEMENT_ATTRIBUTE) || (entry->element == ELEMENT_GROUP) || (entry->element == ELEMENT_ATTRIBUTE_GROUP)) {
+    if ((entry->element == ELEMENT_ELEMENT) || (entry->element == ELEMENT_ATTRIBUTE)
+        || (entry->element == ELEMENT_GROUP) || (entry->element == ELEMENT_ATTRIBUTE_GROUP)) {
         if (!isStringEmpty(&entry->attributePointers[ATTRIBUTE_TYPE])) {
             if (entry->child.entry != NULL) // TODO: add debug info
                 return EXIP_UNEXPECTED_ERROR;
 
-            TRY(lookupGlobalDefinition(schema, treeT, count, currTreeT, &entry->attributePointers[ATTRIBUTE_TYPE], LOOKUP_TYPE, entry, NULL));
+            TRY(lookupGlobalDefinition(schema, treeT, count, currTreeT, &entry->attributePointers[ATTRIBUTE_TYPE],
+                LOOKUP_TYPE, entry, NULL));
         } else if (!isStringEmpty(&entry->attributePointers[ATTRIBUTE_REF])) {
             if (entry->child.entry != NULL) // TODO: add debug info
                 return EXIP_UNEXPECTED_ERROR;
 
-            TRY(lookupGlobalDefinition(schema, treeT, count, currTreeT, &entry->attributePointers[ATTRIBUTE_REF], LOOKUP_REF, entry, NULL));
+            TRY(lookupGlobalDefinition(schema, treeT, count, currTreeT, &entry->attributePointers[ATTRIBUTE_REF],
+                LOOKUP_REF, entry, NULL));
         }
     }
     /* If there are extensions or restrictions, link their base type to the supertype pointer */
@@ -258,7 +270,8 @@ static errorCode resolveEntry(EXIPSchema* schema, TreeTable* treeT, unsigned int
             if (entry->supertype.entry != NULL) // TODO: add debug info
                 return EXIP_UNEXPECTED_ERROR;
 
-            TRY(lookupGlobalDefinition(schema, treeT, count, currTreeT, &entry->attributePointers[ATTRIBUTE_BASE], LOOKUP_SUPER_TYPE, entry, NULL));
+            TRY(lookupGlobalDefinition(schema, treeT, count, currTreeT, &entry->attributePointers[ATTRIBUTE_BASE],
+                LOOKUP_SUPER_TYPE, entry, NULL));
         }
     }
     /* If there is a list, link its itemType to the supertype pointer */
@@ -267,14 +280,16 @@ static errorCode resolveEntry(EXIPSchema* schema, TreeTable* treeT, unsigned int
             if (entry->supertype.entry != NULL) // TODO: add debug info
                 return EXIP_UNEXPECTED_ERROR;
 
-            TRY(lookupGlobalDefinition(schema, treeT, count, currTreeT, &entry->attributePointers[ATTRIBUTE_ITEM_TYPE], LOOKUP_SUPER_TYPE, entry, NULL));
+            TRY(lookupGlobalDefinition(schema, treeT, count, currTreeT, &entry->attributePointers[ATTRIBUTE_ITEM_TYPE],
+                LOOKUP_SUPER_TYPE, entry, NULL));
         }
     }
 
     return EXIP_OK;
 }
 
-static errorCode lookupGlobalDefinition(EXIPSchema* schema, TreeTable* treeT, unsigned int count, unsigned int currTreeT, String* eName, unsigned char elType, TreeTableEntry* entry, SubstituteTable* subsTbl)
+static errorCode lookupGlobalDefinition(EXIPSchema* schema, TreeTable* treeT, unsigned int count,
+    unsigned int currTreeT, String* eName, unsigned char elType, TreeTableEntry* entry, SubstituteTable* subsTbl)
 {
     Index i;
     Index globalIndex = INDEX_MAX;
@@ -288,31 +303,42 @@ static errorCode lookupGlobalDefinition(EXIPSchema* schema, TreeTable* treeT, un
         if (treeT[i].globalDefs.targetNsId == typeQnameID.uriId) {
 #if HASH_TABLE_USE
             /* Use the hash table to do a fast lookup of the tree table index matching the global name */
-            if (treeT[i].typeTbl != NULL && treeT[i].elemTbl != NULL && treeT[i].attrTbl != NULL && treeT[i].groupTbl != NULL && treeT[i].attrGroupTbl != NULL) {
+            if (treeT[i].typeTbl != NULL && treeT[i].elemTbl != NULL && treeT[i].attrTbl != NULL
+                && treeT[i].groupTbl != NULL && treeT[i].attrGroupTbl != NULL) {
                 if (elType == LOOKUP_TYPE || elType == LOOKUP_SUPER_TYPE)
-                    globalIndex = hashtable_search(treeT[i].typeTbl, GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
+                    globalIndex
+                        = hashtable_search(treeT[i].typeTbl, GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
                 else if (entry->element == ELEMENT_ELEMENT) // LOOKUP_REF ELEMENT
-                    globalIndex = hashtable_search(treeT[i].elemTbl, GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
+                    globalIndex
+                        = hashtable_search(treeT[i].elemTbl, GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
                 else if (entry->element == ELEMENT_ATTRIBUTE) // LOOKUP_REF ATTRIBUTE
-                    globalIndex = hashtable_search(treeT[i].attrTbl, GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
+                    globalIndex
+                        = hashtable_search(treeT[i].attrTbl, GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
                 else if (entry->element == ELEMENT_GROUP) // LOOKUP_REF GROUP
-                    globalIndex = hashtable_search(treeT[i].groupTbl, GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
+                    globalIndex
+                        = hashtable_search(treeT[i].groupTbl, GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
                 else if (entry->element == ELEMENT_ATTRIBUTE_GROUP) // LOOKUP_REF ATTRIBUTE_GROUP
-                    globalIndex = hashtable_search(treeT[i].attrGroupTbl, GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
+                    globalIndex = hashtable_search(treeT[i].attrGroupTbl,
+                        GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr);
 
             } else
 #endif
             {
                 /* Do a linear search through the tree table entry until we find it */
                 for (j = 0; j < treeT[i].count; j++) {
-                    if (stringEqual(treeT[i].tree[j].attributePointers[ATTRIBUTE_NAME], GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr)) {
+                    if (stringEqual(treeT[i].tree[j].attributePointers[ATTRIBUTE_NAME],
+                            GET_LN_URI_QNAME(schema->uriTable, typeQnameID).lnStr)) {
                         /* If search for global type and the found entry is indeed a simple or complex type */
-                        if ((elType == LOOKUP_TYPE || elType == LOOKUP_SUPER_TYPE) && (treeT[i].tree[j].element == ELEMENT_SIMPLE_TYPE || treeT[i].tree[j].element == ELEMENT_COMPLEX_TYPE)) {
+                        if ((elType == LOOKUP_TYPE || elType == LOOKUP_SUPER_TYPE)
+                            && (treeT[i].tree[j].element == ELEMENT_SIMPLE_TYPE
+                                || treeT[i].tree[j].element == ELEMENT_COMPLEX_TYPE)) {
                             globalIndex = j;
                             break;
                         }
-                        /* Or if search for REF to element/attr/group/groupAttr or substitutionHead => the entry type must be the same as the one we found*/
-                        else if ((elType == LOOKUP_REF || elType == LOOKUP_SUBSTITUTION) || (treeT[i].tree[j].element == entry->element)) {
+                        /* Or if search for REF to element/attr/group/groupAttr or substitutionHead
+                         * => the entry type must be the same as the one we found*/
+                        else if ((elType == LOOKUP_REF || elType == LOOKUP_SUBSTITUTION)
+                            || (treeT[i].tree[j].element == entry->element)) {
                             globalIndex = j;
                             break;
                         }
@@ -333,7 +359,8 @@ static errorCode lookupGlobalDefinition(EXIPSchema* schema, TreeTable* treeT, un
     }
 
     if (globalIndex == INDEX_MAX) {
-        // For types search: The type must be build-in or the schema is buggy - do nothing here; it will be checked later
+        // For types search: The type must be build-in or the schema is
+        // buggy - do nothing here; it will be checked later
         if (elType == LOOKUP_REF || elType == LOOKUP_SUBSTITUTION)
             return EXIP_UNEXPECTED_ERROR; // TODO: add debug info
     } else {
@@ -349,7 +376,8 @@ static errorCode lookupGlobalDefinition(EXIPSchema* schema, TreeTable* treeT, un
 
             /* I> check if the head already exists in subsTbl*/
             for (s = 0; s < subsTbl->count; s++) {
-                if (subsTbl->head[s].headId.uriId == typeQnameID.uriId && subsTbl->head[s].headId.lnId == typeQnameID.lnId) {
+                if (subsTbl->head[s].headId.uriId == typeQnameID.uriId
+                    && subsTbl->head[s].headId.lnId == typeQnameID.lnId) {
                     isHeadFound = true;
                     break;
                 }
@@ -454,11 +482,15 @@ errorCode getTypeQName(EXIPSchema* schema, TreeTable* treeT, const String typeLi
     // Validation checks:
     //	The appropriate case among the following must be true:
     //		4.1 If the namespace name of the QName is absent, then one of the following must be true:
-    //		4.1.1 The <schema> element information item of the schema document containing the QName has no targetNamespace [attribute].
-    //		4.1.2 The <schema> element information item of the that schema document contains an <import> element information item with no namespace [attribute].
+    //		4.1.1 The <schema> element information item of the schema document
+    //		containing the QName has no targetNamespace [attribute].
+    //		4.1.2 The <schema> element information item of the that schema document contains
+    //		an <import> element information item with no namespace [attribute].
     //		4.2 otherwise the namespace name of the QName is the same as one of the following:
-    //		4.2.1 The actual value of the targetNamespace [attribute] of the <schema> element information item of the schema document containing the QName.
-    //		4.2.2 The actual value of the namespace [attribute] of some <import> element information item contained in the <schema> element information item of that schema document.
+    //		4.2.1 The actual value of the targetNamespace [attribute] of the <schema>
+    //		element information item of the schema document containing the QName.
+    //		4.2.2 The actual value of the namespace [attribute] of some <import> element information item
+    //		contained in the <schema> element information item of that schema document.
     //		4.2.3 http://www.w3.org/2001/XMLSchema.
     //		4.2.4 http://www.w3.org/2001/XMLSchema-instance.
 
@@ -484,7 +516,8 @@ static bool checkForImportWithNs(TreeTable* treeT, String ns)
     Index i;
 
     for (i = 0; i < treeT->count; ++i) {
-        if (treeT->tree[i].element == ELEMENT_INCLUDE || treeT->tree[i].element == ELEMENT_REDEFINE || treeT->tree[i].element == ELEMENT_ANNOTATION) {
+        if (treeT->tree[i].element == ELEMENT_INCLUDE || treeT->tree[i].element == ELEMENT_REDEFINE
+            || treeT->tree[i].element == ELEMENT_ANNOTATION) {
             continue;
         } else if (treeT->tree[i].element == ELEMENT_IMPORT) {
             if (stringEqual(treeT->tree[i].attributePointers[ATTRIBUTE_NAMESPACE], ns)) {

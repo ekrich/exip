@@ -91,24 +91,34 @@ static errorCode encodeMessage(EXIPSchema* schemaPtr, FILE* outfile)
                 .tm_mday = 31,
                 .tm_hour = 13,
                 .tm_min = 33,
-                .tm_sec = 55 },
+                .tm_sec = 55,
+            },
             .fSecs = 839,
             .fSecsOffset = 5, // 839 x 10^-5 = 0.00839 seconds (8.39 milliseconds)
             .TimeZone = 0,
-            .presenceMask = FRACT_PRESENCE },
+            .presenceMask = FRACT_PRESENCE,
+        },
         .binaryTest = { binaryData, sizeof(binaryData) },
-        .enumTest = { .value = greeting, .exists = true }
+        .enumTest = { .value = greeting, .exists = true },
     };
 
     MultipleXSDsTest testData = {
         .EXIPEncoder = {
             .value = "This is an example of serializing EXI streams using EXIP low level API",
             .version = "0.2",
-            .testByte = { .value = 55, .exists = true } },
+            .testByte = { .value = 55, .exists = true },
+        },
         .description = "This is a test of processing XML schemes with multiple XSD files",
-        .testSetup = { .value = "Simple test element with single attribute", .goal = "Verify that the implementation works!" },
-        .type_test = { .choiceType = basicType_bool, .choice = { .bool_ = true }, .id = { .value = 1001, .exists = true } },
-        .extendedTypeTest = { .value = types, .exists = true }
+        .testSetup = {
+            .value = "Simple test element with single attribute",
+            .goal = "Verify that the implementation works!",
+        },
+        .type_test = {
+            .choiceType = basicType_bool,
+            .choice = { .bool_ = true },
+            .id = { .value = 1001, .exists = true },
+        },
+        .extendedTypeTest = { .value = types, .exists = true },
     };
 
     return encode(&testData, schemaPtr, outfile, writeFileOutputStream);
@@ -119,10 +129,18 @@ static void printUsage(FILE* f)
     fprintf(f, "\n");
     fprintf(f, "  Usage:   exipe [options] [exi_out]\n\n");
     fprintf(f, "           Options: [-help | -schema=<xsd_in>] \n");
-    fprintf(f, "           -schema :   uses schema defined in <xsd_in> for encoding. Every imported schema file must be included in <xsd_in>\n");
-    fprintf(f, "           <xsd_in>:   Comma-separated list of schema documents encoded in EXI with Preserve.prefixes. The first schema is the\n");
-    fprintf(f, "                       main one and the rest are schemas that are referenced from the main one through the <xs:import> statement.\n");
-    fprintf(f, "                       Files that the main schema includes with <xs:include> are loaded automatically (file.xsd -> file.xsd.exi).\n");
+    fprintf(f,
+        "           -schema :   uses schema defined in <xsd_in> for encoding. Every imported schema file must be"
+        " included in <xsd_in>\n");
+    fprintf(f,
+        "           <xsd_in>:   Comma-separated list of schema documents encoded in EXI with Preserve.prefixes. The"
+        " first schema is the\n");
+    fprintf(f,
+        "                       main one and the rest are schemas that are referenced from the main one through the"
+        " <xs:import> statement.\n");
+    fprintf(f,
+        "                       Files that the main schema includes with <xs:include> are loaded automatically"
+        " (file.xsd -> file.xsd.exi).\n");
     fprintf(f, "           -help   :   Prints this help message\n\n");
     fprintf(f, "           exi_out :   output file for the EXI stream (stdout if none specified)\n\n");
     fprintf(f, "  Purpose: This program tests the EXIP encoding functionality\n");

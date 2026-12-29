@@ -600,7 +600,8 @@ START_TEST(test_decodeDecimalValue)
 
     err = decodeDecimalValue(&testStream, &dec_val);
 
-    fail_unless(res.mantissa == dec_val.mantissa && res.exponent == dec_val.exponent, "The value 5.001 is decoded as %lld*10^%d", dec_val.mantissa, dec_val.exponent);
+    fail_unless(res.mantissa == dec_val.mantissa && res.exponent == dec_val.exponent,
+        "The value 5.001 is decoded as %lld*10^%d", dec_val.mantissa, dec_val.exponent);
     fail_unless(err == EXIP_OK,
         "decodeDecimalValue returns error code %d", err);
     fail_unless(testStream.context.bitPointer == 1,
@@ -874,7 +875,8 @@ START_TEST(test_encodeFloatValue)
     test_dec.exponent = 0;
     err = decodeFloatValue(&testStream, &test_dec);
 
-    fail_unless(test_val.exponent == test_dec.exponent && test_val.mantissa == test_dec.mantissa, "Incorrect encoding of float value");
+    fail_unless(test_val.exponent == test_dec.exponent && test_val.mantissa == test_dec.mantissa,
+        "Incorrect encoding of float value");
     freeAllocList(&testStream.memList);
 }
 END_TEST
@@ -957,7 +959,8 @@ START_TEST(test_encodeDecimalValue)
 
     err = decodeDecimalValue(&testStream, &dec_val);
 
-    fail_unless(res.mantissa == dec_val.mantissa && res.exponent == dec_val.exponent, "The value 5.001 is decoded as %lld*10^%d", dec_val.mantissa, dec_val.exponent);
+    fail_unless(res.mantissa == dec_val.mantissa && res.exponent == dec_val.exponent,
+        "The value 5.001 is decoded as %lld*10^%d", dec_val.mantissa, dec_val.exponent);
     freeAllocList(&testStream.memList);
 }
 END_TEST

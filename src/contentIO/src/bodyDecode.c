@@ -21,8 +21,10 @@
 #include "streamDecode.h"
 #include "stringManipulate.h"
 
-static errorCode stateMachineProdDecode(EXIStream* strm, GrammarRule* currentRule, SmallIndex* nonTermID_out, ContentHandler* handler, void* app_data);
-static errorCode handleProduction(EXIStream* strm, Production* prodHit, SmallIndex* nonTermID_out, ContentHandler* handler, void* app_data);
+static errorCode stateMachineProdDecode(EXIStream* strm, GrammarRule* currentRule, SmallIndex* nonTermID_out,
+    ContentHandler* handler, void* app_data);
+static errorCode handleProduction(EXIStream* strm, Production* prodHit, SmallIndex* nonTermID_out,
+    ContentHandler* handler, void* app_data);
 static errorCode decodeQNameValue(EXIStream* strm, ContentHandler* handler, SmallIndex* nonTermID_out, void* app_data);
 
 errorCode processNextProduction(EXIStream* strm, SmallIndex* nonTermID_out, ContentHandler* handler, void* app_data)
@@ -87,7 +89,8 @@ errorCode processNextProduction(EXIStream* strm, SmallIndex* nonTermID_out, Cont
 
             if (tmp_bits_val < prodCount) {
                 if (strm->context.isNilType == true && tmp_bits_val == (prodCount - 1)) {
-                    // Because SE productions are ordered before the EE in case of emptyTypeGrammar this might be either AT or EE
+                    // Because SE productions are ordered before the EE in case of
+                    // emptyTypeGrammar this might be either AT or EE
                     if (RULE_CONTAIN_EE(currentRule->meta)) {
                         // Always last so this is an EE event
                         strm->context.isNilType = false;
@@ -99,7 +102,8 @@ errorCode processNextProduction(EXIStream* strm, SmallIndex* nonTermID_out, Cont
                     }
                 }
 
-                return handleProduction(strm, &currentRule->production[prodCount - 1 - tmp_bits_val], nonTermID_out, handler, app_data);
+                return handleProduction(strm, &currentRule->production[prodCount - 1 - tmp_bits_val], nonTermID_out,
+                    handler, app_data);
             }
         }
     }
@@ -110,7 +114,8 @@ errorCode processNextProduction(EXIStream* strm, SmallIndex* nonTermID_out, Cont
     return stateMachineProdDecode(strm, currentRule, nonTermID_out, handler, app_data);
 }
 
-static errorCode handleProduction(EXIStream* strm, Production* prodHit, SmallIndex* nonTermID_out, ContentHandler* handler, void* app_data)
+static errorCode handleProduction(EXIStream* strm, Production* prodHit, SmallIndex* nonTermID_out,
+    ContentHandler* handler, void* app_data)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     *nonTermID_out = GET_PROD_NON_TERM(prodHit->content);
@@ -143,7 +148,8 @@ static errorCode handleProduction(EXIStream* strm, Production* prodHit, SmallInd
     return EXIP_OK;
 }
 
-static errorCode stateMachineProdDecode(EXIStream* strm, GrammarRule* currentRule, SmallIndex* nonTermID_out, ContentHandler* handler, void* app_data)
+static errorCode stateMachineProdDecode(EXIStream* strm, GrammarRule* currentRule, SmallIndex* nonTermID_out,
+    ContentHandler* handler, void* app_data)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     unsigned int prodCnt = 0;
@@ -193,7 +199,8 @@ static errorCode stateMachineProdDecode(EXIStream* strm, GrammarRule* currentRul
             state_mask[6] = true;
         }
 
-        if (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS) || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS)) {
+        if (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS)
+            || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS)) {
             prodCnt += 1; // CM or PI, position 7
             state_mask[7] = true;
         }
@@ -229,13 +236,16 @@ static errorCode stateMachineProdDecode(EXIStream* strm, GrammarRule* currentRul
             // If eventType == AT(qname) and qname == xsi:type check first if there is no
             // such production already at top level (see http://www.w3.org/XML/EXI/exi-10-errata#Substantive20120508)
             // If there is no -> insert one, otherwise don't insert it
-            if (strm->context.currAttr.uriId == XML_SCHEMA_INSTANCE_ID && strm->context.currAttr.lnId == XML_SCHEMA_INSTANCE_TYPE_ID) {
+            if (strm->context.currAttr.uriId == XML_SCHEMA_INSTANCE_ID
+                && strm->context.currAttr.lnId == XML_SCHEMA_INSTANCE_TYPE_ID) {
                 if (!RULE_CONTAIN_XSI_TYPE(((DynGrammarRule*)currentRule)->meta)) {
                     RULE_SET_CONTAIN_XSI_TYPE(((DynGrammarRule*)currentRule)->meta);
-                    TRY(insertZeroProduction((DynGrammarRule*)currentRule, EVENT_AT_QNAME, GR_START_TAG_CONTENT, &strm->context.currAttr, 1));
+                    TRY(insertZeroProduction((DynGrammarRule*)currentRule, EVENT_AT_QNAME, GR_START_TAG_CONTENT,
+                        &strm->context.currAttr, 1));
                 }
             } else
-                TRY(insertZeroProduction((DynGrammarRule*)currentRule, EVENT_AT_QNAME, GR_START_TAG_CONTENT, &strm->context.currAttr, 1));
+                TRY(insertZeroProduction((DynGrammarRule*)currentRule, EVENT_AT_QNAME, GR_START_TAG_CONTENT,
+                    &strm->context.currAttr, 1));
             break;
         case 2:
             // StartTagContent : NS event
@@ -253,7 +263,8 @@ static errorCode stateMachineProdDecode(EXIStream* strm, GrammarRule* currentRul
             strm->gStack->currNonTermID = GR_ELEMENT_CONTENT;
 
             TRY(decodeSEWildcardEvent(strm, handler, nonTermID_out, app_data));
-            TRY(insertZeroProduction((DynGrammarRule*)currentRule, EVENT_SE_QNAME, GR_ELEMENT_CONTENT, &strm->gStack->currQNameID, 1));
+            TRY(insertZeroProduction((DynGrammarRule*)currentRule, EVENT_SE_QNAME, GR_ELEMENT_CONTENT,
+                &strm->gStack->currQNameID, 1));
             break;
         case 5:
             // CH event
@@ -474,7 +485,8 @@ static errorCode stateMachineProdDecode(EXIStream* strm, GrammarRule* currentRul
             if (strm->gStack->currNonTermID == GR_CONTENT_2) {
                 if (GET_CONTENT_INDEX(strm->gStack->grammar->props) != GR_START_TAG_CONTENT)
                     isContent2Grammar = true;
-            } else if (GET_CONTENT_INDEX(strm->gStack->grammar->props) == GR_START_TAG_CONTENT && strm->gStack->currNonTermID == GR_START_TAG_CONTENT) {
+            } else if (GET_CONTENT_INDEX(strm->gStack->grammar->props) == GR_START_TAG_CONTENT
+                && strm->gStack->currNonTermID == GR_START_TAG_CONTENT) {
                 isContent2Grammar = true;
             } else if (strm->gStack->currNonTermID == GET_CONTENT_INDEX(strm->gStack->grammar->props)) {
                 isContent2Grammar = true;
@@ -514,12 +526,15 @@ static errorCode stateMachineProdDecode(EXIStream* strm, GrammarRule* currentRul
                 state_mask[9] = true;
             }
 
-            if (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS) || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS)) {
+            if (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS)
+                || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS)) {
                 prodCnt += 1; // CM or PI, position 10
                 state_mask[10] = true;
             }
 
-            DEBUG_MSG(INFO, DEBUG_CONTENT_IO, (">Second-level prodCnt: %u, currNonTermID: %u\n", (unsigned int)prodCnt, (unsigned int)strm->gStack->currNonTermID));
+            DEBUG_MSG(INFO, DEBUG_CONTENT_IO,
+                (">Second-level prodCnt: %u, currNonTermID: %u\n", (unsigned int)prodCnt,
+                    (unsigned int)strm->gStack->currNonTermID));
             TRY(decodeNBitUnsignedInteger(strm, getBitsNumber(prodCnt - 1), &tmp_bits_val));
 
             state = tmp_bits_val;
@@ -602,7 +617,8 @@ static errorCode stateMachineProdDecode(EXIStream* strm, GrammarRule* currentRul
             case 7:
                 // SE(*) content|same_rule
                 DEBUG_MSG(INFO, DEBUG_CONTENT_IO, (">SE(*) event:\n"));
-                if (isContent2Grammar || strm->gStack->currNonTermID < GET_CONTENT_INDEX(strm->gStack->grammar->props)) {
+                if (isContent2Grammar
+                    || strm->gStack->currNonTermID < GET_CONTENT_INDEX(strm->gStack->grammar->props)) {
                     // currNonTermID should point to the content grammar rule
                     if (GET_CONTENT_INDEX(strm->gStack->grammar->props) == GR_START_TAG_CONTENT)
                         strm->gStack->currNonTermID = GR_CONTENT_2;
@@ -614,7 +630,8 @@ static errorCode stateMachineProdDecode(EXIStream* strm, GrammarRule* currentRul
             case 8:
                 // CH [untyped value] content|same_rule
                 DEBUG_MSG(INFO, DEBUG_CONTENT_IO, (">CH event:\n"));
-                if (isContent2Grammar || strm->gStack->currNonTermID < GET_CONTENT_INDEX(strm->gStack->grammar->props)) {
+                if (isContent2Grammar
+                    || strm->gStack->currNonTermID < GET_CONTENT_INDEX(strm->gStack->grammar->props)) {
                     // nonTermID_out should point to the content grammar rule
                     if (GET_CONTENT_INDEX(strm->gStack->grammar->props) == GR_START_TAG_CONTENT)
                         *nonTermID_out = GR_CONTENT_2;
@@ -725,7 +742,8 @@ errorCode decodeLn(EXIStream* strm, Index uriId, Index* lnId)
 
         if (strm->schema->uriTable.uri[uriId].lnTable.ln == NULL) {
             // Create local name table for this URI entry
-            TRY(createDynArray(&strm->schema->uriTable.uri[uriId].lnTable.dynArray, sizeof(LnEntry), DEFAULT_LN_ENTRIES_NUMBER));
+            TRY(createDynArray(&strm->schema->uriTable.uri[uriId].lnTable.dynArray, sizeof(LnEntry),
+                DEFAULT_LN_ENTRIES_NUMBER));
         }
         TRY(addLnEntry(&strm->schema->uriTable.uri[uriId].lnTable, lnStr, lnId));
     }
@@ -807,7 +825,8 @@ errorCode decodeStringValue(EXIStream* strm, QNameID qnameID, String* value)
         vxBits = getBitsNumber(vxTable->count - 1);
         TRY(decodeNBitUnsignedInteger(strm, vxBits, &vxEntryId));
         if (vxEntryId >= vxTable->count) {
-            DEBUG_MSG(ERROR, DEBUG_CONTENT_IO, ("\n>Local value index %lu out of range (%lu entries)\n", vxEntryId, (unsigned long)vxTable->count));
+            DEBUG_MSG(ERROR, DEBUG_CONTENT_IO,
+                ("\n>Local value index %lu out of range (%lu entries)\n", vxEntryId, (unsigned long)vxTable->count));
             return EXIP_INVALID_EXI_INPUT;
         }
 
@@ -828,7 +847,9 @@ errorCode decodeStringValue(EXIStream* strm, QNameID qnameID, String* value)
         valueBits = getBitsNumber(strm->valueTable.count - 1);
         TRY(decodeNBitUnsignedInteger(strm, valueBits, &valueEntryID));
         if (valueEntryID >= strm->valueTable.count) {
-            DEBUG_MSG(ERROR, DEBUG_CONTENT_IO, ("\n>Global value index %lu out of range (%lu entries)\n", valueEntryID, (unsigned long)strm->valueTable.count));
+            DEBUG_MSG(ERROR, DEBUG_CONTENT_IO,
+                ("\n>Global value index %lu out of range (%lu entries)\n", valueEntryID,
+                    (unsigned long)strm->valueTable.count));
             return EXIP_INVALID_EXI_INPUT;
         }
 
@@ -840,7 +861,8 @@ errorCode decodeStringValue(EXIStream* strm, QNameID qnameID, String* value)
         TRY(allocateStringMemory(&value->str, vStrLen));
         TRY_CATCH(decodeStringOnly(strm, vStrLen, value), EXIP_MFREE(value->str));
 
-        if (vStrLen > 0 && vStrLen <= strm->header.opts.valueMaxLength && strm->header.opts.valuePartitionCapacity > 0) {
+        if (vStrLen > 0 && vStrLen <= strm->header.opts.valueMaxLength
+            && strm->header.opts.valuePartitionCapacity > 0) {
             // The value should be entered in the value partitions of the string tables
             TRY_CATCH(addValueEntry(strm, *value, qnameID), EXIP_MFREE(value->str));
         }
@@ -939,14 +961,16 @@ errorCode decodeEventContent(EXIStream* strm, Production* prodHit, ContentHandle
     return EXIP_OK;
 }
 
-errorCode decodeValueItem(EXIStream* strm, Index typeId, ContentHandler* handler, SmallIndex* nonTermID_out, QNameID localQNameID, void* app_data)
+errorCode decodeValueItem(EXIStream* strm, Index typeId, ContentHandler* handler, SmallIndex* nonTermID_out,
+    QNameID localQNameID, void* app_data)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
     EXIType exiType = VALUE_TYPE_NONE;
 
     if (typeId != INDEX_MAX)
         exiType = GET_EXI_TYPE(strm->schema->simpleTypeTable.sType[typeId].content);
-    else if (localQNameID.uriId == XML_SCHEMA_INSTANCE_ID && (localQNameID.lnId == XML_SCHEMA_INSTANCE_TYPE_ID || localQNameID.lnId == XML_SCHEMA_INSTANCE_NIL_ID)) {
+    else if (localQNameID.uriId == XML_SCHEMA_INSTANCE_ID
+        && (localQNameID.lnId == XML_SCHEMA_INSTANCE_TYPE_ID || localQNameID.lnId == XML_SCHEMA_INSTANCE_NIL_ID)) {
         exiType = VALUE_TYPE_QNAME;
     }
 
@@ -1018,8 +1042,9 @@ errorCode decodeValueItem(EXIStream* strm, Index typeId, ContentHandler* handler
         }
 
         // handle xsi:nil attribute
-        if (IS_SCHEMA(strm->gStack->grammar->props) && localQNameID.uriId == XML_SCHEMA_INSTANCE_ID && localQNameID.lnId == XML_SCHEMA_INSTANCE_NIL_ID) // Schema-enabled grammar and http://www.w3.org/2001/XMLSchema-instance:nil
-        {
+        // Schema-enabled grammar and http://www.w3.org/2001/XMLSchema-instance:nil
+        if (IS_SCHEMA(strm->gStack->grammar->props) && localQNameID.uriId == XML_SCHEMA_INSTANCE_ID
+            && localQNameID.lnId == XML_SCHEMA_INSTANCE_NIL_ID) {
             if (bool_val == true) {
                 // xsi:nil attribute equals to true & schema mode
                 strm->context.isNilType = true;
@@ -1103,13 +1128,15 @@ errorCode decodeValueItem(EXIStream* strm, Index typeId, ContentHandler* handler
 
         TRY(decodeUnsignedInteger(strm, &itemCount));
 
-        itemTypeId = strm->schema->simpleTypeTable.sType[typeId].length; // The item typeID must be encoded in the length field
+        // The item typeID must be encoded in the length field
+        itemTypeId = strm->schema->simpleTypeTable.sType[typeId].length;
         if (itemTypeId >= strm->schema->simpleTypeTable.count)
             return EXIP_UNEXPECTED_ERROR;
 
         if (handler->listData != NULL) // Invoke handler method
         {
-            TRY(handler->listData(GET_EXI_TYPE(strm->schema->simpleTypeTable.sType[itemTypeId].content), (unsigned int)itemCount, app_data));
+            TRY(handler->listData(GET_EXI_TYPE(strm->schema->simpleTypeTable.sType[itemTypeId].content),
+                (unsigned int)itemCount, app_data));
         }
 
         for (i = 0; i < itemCount; i++) {
@@ -1127,14 +1154,16 @@ errorCode decodeValueItem(EXIStream* strm, Index typeId, ContentHandler* handler
         bool freeable = false;
 
         /* ENUMERATION CHECK */
-        if (typeId != INDEX_MAX && (HAS_TYPE_FACET(strm->schema->simpleTypeTable.sType[typeId].content, TYPE_FACET_ENUMERATION))) {
+        if (typeId != INDEX_MAX
+            && (HAS_TYPE_FACET(strm->schema->simpleTypeTable.sType[typeId].content, TYPE_FACET_ENUMERATION))) {
             // There is enumeration defined
             EnumDefinition eDefSearch;
             EnumDefinition* eDefFound;
             unsigned long indx;
 
             eDefSearch.typeId = typeId;
-            eDefFound = bsearch(&eDefSearch, strm->schema->enumTable.enumDef, strm->schema->enumTable.count, sizeof(EnumDefinition), compareEnumDefs);
+            eDefFound = bsearch(&eDefSearch, strm->schema->enumTable.enumDef, strm->schema->enumTable.count,
+                sizeof(EnumDefinition), compareEnumDefs);
             if (eDefFound == NULL)
                 return EXIP_UNEXPECTED_ERROR;
 
@@ -1144,7 +1173,8 @@ errorCode decodeValueItem(EXIStream* strm, Index typeId, ContentHandler* handler
         } else {
             TRY(decodeStringValue(strm, localQNameID, &value));
 
-            if (value.length == 0 || value.length > strm->header.opts.valueMaxLength || strm->header.opts.valuePartitionCapacity == 0)
+            if (value.length == 0 || value.length > strm->header.opts.valueMaxLength
+                || strm->header.opts.valuePartitionCapacity == 0)
                 freeable = true;
         }
 
@@ -1184,7 +1214,8 @@ errorCode decodeNSEvent(EXIStream* strm, ContentHandler* handler, SmallIndex* no
 
     if (handler->namespaceDeclaration != NULL) // Invoke handler method
     {
-        TRY(handler->namespaceDeclaration(strm->schema->uriTable.uri[ns_uriId].uriStr, strm->schema->uriTable.uri[ns_uriId].pfxTable.pfx[pfxId], bool_val, app_data));
+        TRY(handler->namespaceDeclaration(strm->schema->uriTable.uri[ns_uriId].uriStr,
+            strm->schema->uriTable.uri[ns_uriId].pfxTable.pfx[pfxId], bool_val, app_data));
     }
     return EXIP_OK;
 }
@@ -1238,7 +1269,8 @@ errorCode decodeSEWildcardEvent(EXIStream* strm, ContentHandler* handler, SmallI
             prodCnt += IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PREFIXES);
             prodCnt += WITH_SELF_CONTAINED(strm->header.opts.enumOpt);
             prodCnt += IS_PRESERVED(strm->header.opts.preserve, PRESERVE_DTD);
-            prodCnt += (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS) || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS));
+            prodCnt += (IS_PRESERVED(strm->header.opts.preserve, PRESERVE_COMMENTS)
+                || IS_PRESERVED(strm->header.opts.preserve, PRESERVE_PIS));
 
             do {
                 if (GET_LN_URI_QNAME(strm->schema->uriTable, qnameId).elemGrammar == EXI_PROFILE_STUB_GRAMMAR_INDX) {
@@ -1247,7 +1279,8 @@ errorCode decodeSEWildcardEvent(EXIStream* strm, ContentHandler* handler, SmallI
                     // There should be a AT(xsi:type) with event code 0
                     TRY(decodeNBitUnsignedInteger(strm, 1, &tmp_bits_val));
                     if (tmp_bits_val != 1) {
-                        DEBUG_MSG(ERROR, DEBUG_CONTENT_IO, (">AT(xsi:type) should always be represented as AT(*) according to EXI Profile spec\n"));
+                        DEBUG_MSG(ERROR, DEBUG_CONTENT_IO,
+                            (">AT(xsi:type) should always be represented as AT(*) according to EXI Profile spec\n"));
                         return EXIP_INCONSISTENT_PROC_STATE;
                     }
                 }
@@ -1262,7 +1295,8 @@ errorCode decodeSEWildcardEvent(EXIStream* strm, ContentHandler* handler, SmallI
                         nsProdHit = true;
                     }
 
-                    DEBUG_MSG(ERROR, DEBUG_CONTENT_IO, (">Build-in element grammars are not supported by this configuration \n"));
+                    DEBUG_MSG(ERROR, DEBUG_CONTENT_IO,
+                        (">Build-in element grammars are not supported by this configuration \n"));
                     return EXIP_INCONSISTENT_PROC_STATE;
                 } else
                     nsProdHit = false;
@@ -1270,7 +1304,8 @@ errorCode decodeSEWildcardEvent(EXIStream* strm, ContentHandler* handler, SmallI
 
             TRY(decodeQName(strm, &attrQname, &attrQnameId));
             if (attrQnameId.uriId != XML_SCHEMA_INSTANCE_ID || attrQnameId.lnId != XML_SCHEMA_INSTANCE_TYPE_ID) {
-                DEBUG_MSG(ERROR, DEBUG_CONTENT_IO, (">Build-in element grammars are not supported by this configuration \n"));
+                DEBUG_MSG(ERROR, DEBUG_CONTENT_IO,
+                    (">Build-in element grammars are not supported by this configuration \n"));
                 return EXIP_INCONSISTENT_PROC_STATE;
             }
 
@@ -1296,7 +1331,8 @@ errorCode decodeSEWildcardEvent(EXIStream* strm, ContentHandler* handler, SmallI
                 // The grammar is found
                 TRY(pushGrammar(&(strm->gStack), qnameId, elemGrammar));
             } else {
-                DEBUG_MSG(ERROR, DEBUG_CONTENT_IO, (">Build-in element grammars are not supported by this configuration \n"));
+                DEBUG_MSG(ERROR, DEBUG_CONTENT_IO,
+                    (">Build-in element grammars are not supported by this configuration \n"));
                 return EXIP_INCONSISTENT_PROC_STATE;
             }
         }
@@ -1320,9 +1356,12 @@ errorCode decodeATWildcardEvent(EXIStream* strm, ContentHandler* handler, SmallI
 
     TRY(decodeQName(strm, &qname, &qnameId));
 
-    if (qnameId.uriId == XML_SCHEMA_INSTANCE_ID && (qnameId.lnId == XML_SCHEMA_INSTANCE_TYPE_ID || qnameId.lnId == XML_SCHEMA_INSTANCE_NIL_ID)) {
+    if (qnameId.uriId == XML_SCHEMA_INSTANCE_ID
+        && (qnameId.lnId == XML_SCHEMA_INSTANCE_TYPE_ID || qnameId.lnId == XML_SCHEMA_INSTANCE_NIL_ID)) {
         if (IS_SCHEMA(strm->gStack->grammar->props)) {
-            DEBUG_MSG(ERROR, DEBUG_CONTENT_IO, (">In schema-informed grammars, xsi:type and xsi:nil attributes MUST NOT be represented using AT(*) terminal\n"));
+            DEBUG_MSG(ERROR, DEBUG_CONTENT_IO,
+                (">In schema-informed grammars, xsi:type and xsi:nil attributes MUST NOT be represented using AT(*)"
+                 " terminal\n"));
             return EXIP_INCONSISTENT_PROC_STATE;
         }
     }

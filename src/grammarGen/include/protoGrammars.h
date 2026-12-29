@@ -90,7 +90,8 @@ errorCode addProtoRule(ProtoGrammar* pg, Index prodDim, ProtoRuleEntry** ruleEnt
  * @param[in] nonTermID of the production
  * @return Error handling code
  */
-errorCode addProduction(ProtoRuleEntry* ruleEntry, EventType eventType, Index typeId, QNameID qnameID, SmallIndex nonTermID);
+errorCode addProduction(ProtoRuleEntry* ruleEntry, EventType eventType, Index typeId, QNameID qnameID,
+    SmallIndex nonTermID);
 
 /**
  * @brief Create a new EXI grammar from existing proto grammar

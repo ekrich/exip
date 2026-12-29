@@ -189,7 +189,8 @@ errorCode addLnEntry(LnTable* lnTable, String lnStr, Index* lnEntryId)
     lnEntry->elemGrammar = INDEX_MAX;
     lnEntry->typeGrammar = INDEX_MAX;
 #if VALUE_CROSSTABLE_USE
-    // The Vx table is created on-demand (additions to value cross table are done when a value is inserted in the value table)
+    // The Vx table is created on-demand (additions to value cross table
+    // are done when a value is inserted in the value table)
     lnEntry->vxTable = NULL;
 #endif
     return EXIP_OK;
@@ -239,7 +240,9 @@ errorCode addValueEntry(EXIStream* strm, String valueStr, QNameID qnameID)
 #if VALUE_CROSSTABLE_USE
         assert(GET_LN_URI_QNAME(strm->schema->uriTable, valueEntry->locValuePartition.forQNameId).vxTable);
         // Null out the existing cross table entry
-        GET_LN_URI_QNAME(strm->schema->uriTable, valueEntry->locValuePartition.forQNameId).vxTable->vx[valueEntry->locValuePartition.vxEntryId].globalId = INDEX_MAX;
+        GET_LN_URI_QNAME(strm->schema->uriTable, valueEntry->locValuePartition.forQNameId)
+            .vxTable->vx[valueEntry->locValuePartition.vxEntryId]
+            .globalId = INDEX_MAX;
 #endif
 
 #if HASH_TABLE_USE
@@ -296,7 +299,8 @@ errorCode addPfxEntry(PfxTable* pfxTable, String pfxStr, SmallIndex* pfxEntryId)
     return EXIP_OK;
 }
 
-errorCode createUriTableEntry(UriTable* uriTable, const String uri, int createPfx, const String pfx, const String* lnBase, Index lnSize)
+errorCode createUriTableEntry(UriTable* uriTable, const String uri, int createPfx, const String pfx,
+    const String* lnBase, Index lnSize)
 {
     errorCode tmp_err_code;
     Index i;

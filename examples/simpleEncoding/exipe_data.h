@@ -38,7 +38,8 @@ extern "C" {
  * @param[in] outputStream Callback that writes the encoded bytes to outfile
  * @return EXIP_OK on success, otherwise an EXIP error code
  */
-errorCode encode(MultipleXSDsTest* testData, EXIPSchema* schemaPtr, FILE* outfile, size_t (*outputStream)(void* buf, size_t size, void* stream));
+errorCode encode(MultipleXSDsTest* testData, EXIPSchema* schemaPtr, FILE* outfile,
+    size_t (*outputStream)(void* buf, size_t size, void* stream));
 
 #ifdef __cplusplus
 }

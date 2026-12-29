@@ -151,7 +151,8 @@ START_TEST(test_addValueEntry)
         testStrm.schema = memManagedAllocate(&testStrm.memList, sizeof(EXIPSchema));
         fail_unless(testStrm.schema != NULL, "Memory alloc error");
         /* Create and initialize initial string table entries */
-        tmp_err_code += createDynArray(&testStrm.schema->uriTable.dynArray, sizeof(UriEntry), DEFAULT_URI_ENTRIES_NUMBER);
+        tmp_err_code
+            += createDynArray(&testStrm.schema->uriTable.dynArray, sizeof(UriEntry), DEFAULT_URI_ENTRIES_NUMBER);
         tmp_err_code += createUriTableEntries(&testStrm.schema->uriTable, false);
     }
     fail_unless(tmp_err_code == EXIP_OK, "initStream returns an error code %d", tmp_err_code);
@@ -163,8 +164,16 @@ START_TEST(test_addValueEntry)
 
     fail_unless(tmp_err_code == EXIP_OK, "addValueEntry returns an error code %d", tmp_err_code);
 #if VALUE_CROSSTABLE_USE
-    fail_unless(testStrm.schema->uriTable.uri[testStrm.gStack->currQNameID.uriId].lnTable.ln[testStrm.gStack->currQNameID.lnId].vxTable != NULL, "addValueEntry does not create vxTable");
-    fail_unless(testStrm.schema->uriTable.uri[testStrm.gStack->currQNameID.uriId].lnTable.ln[testStrm.gStack->currQNameID.lnId].vxTable->count == 1, "addValueEntry does not create correct vxTable");
+    fail_unless(testStrm.schema->uriTable.uri[testStrm.gStack->currQNameID.uriId]
+                    .lnTable.ln[testStrm.gStack->currQNameID.lnId]
+                    .vxTable
+            != NULL,
+        "addValueEntry does not create vxTable");
+    fail_unless(testStrm.schema->uriTable.uri[testStrm.gStack->currQNameID.uriId]
+                    .lnTable.ln[testStrm.gStack->currQNameID.lnId]
+                    .vxTable->count
+            == 1,
+        "addValueEntry does not create correct vxTable");
 #endif
     fail_unless(testStrm.valueTable.count == 1, "addValueEntry does not create global value entry");
 
