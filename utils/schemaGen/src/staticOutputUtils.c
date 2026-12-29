@@ -16,6 +16,9 @@
 #include "hashtable.h"
 #include "sTables.h"
 
+/* Values per line in a string definition: keeps the lines under 120 columns */
+#define STRING_DEF_VALUES_PER_LINE 12
+
 static void setProdStrings(IndexStrings *indexStrings, Production *prod)
 {
 	char *indexMaxStr = "INDEX_MAX";
@@ -56,16 +59,16 @@ void staticStringDefOutput(String* str, char* varName, FILE* out)
 	charMax = str->length;
 	if(charMax > 0)
 	{
-		fprintf(out, "CONST CharType %s[] = {", varName);
+		strncpy(displayStr, str->str, str->length);
+		displayStr[str->length] = '\0';
+		fprintf(out, "/* %s */\nCONST CharType %s[] = { ", displayStr, varName);
 		for(charIter = 0; charIter < charMax; charIter++)
 		{
 			fprintf(out, "0x%x", str->str[charIter]);
 			if(charIter < charMax - 1)
-				fprintf(out, ", ");
+				fprintf(out, (charIter + 1) % STRING_DEF_VALUES_PER_LINE == 0 ? ",\n    " : ", ");
 		}
-		strncpy(displayStr, str->str, str->length);
-		displayStr[str->length] = '\0';
-		fprintf(out, "}; /* %s */\n", displayStr);
+		fprintf(out, " };\n");
 	}
 }
 
@@ -114,13 +117,13 @@ void staticProductionsOutput(EXIGrammar* gr, char* prefix, Index grId, FILE* out
 			// Printing of the Production variable string
 			sprintf(varName, "%sprod_%u_%u", prefix, (unsigned int) grId, (unsigned int) ruleIter);
 
-			fprintf(out, "static CONST Production %s[%u] =\n{\n", varName, (unsigned int) gr->rule[ruleIter].pCount);
+			fprintf(out, "static CONST Production %s[%u] = {\n", varName, (unsigned int) gr->rule[ruleIter].pCount);
 
 			for(prodIter = 0; prodIter < gr->rule[ruleIter].pCount; prodIter++)
 			{
 				setProdStrings(&indexStrings, &gr->rule[ruleIter].production[prodIter]);
 				fprintf(out,
-						"    {\n        %u, %s,\n        {%s, %s}}%s",
+						"    { %u, %s, { %s, %s } }%s",
 						gr->rule[ruleIter].production[prodIter].content,
 						indexStrings.typeIdStr,
 						indexStrings.uriIdStr,
@@ -136,14 +139,14 @@ void staticRulesOutput(EXIGrammar* gr, char* prefix, Index grId, FILE* out)
 	Index ruleIter;
 
 	fprintf(out,
-		    "static CONST GrammarRule %srule_%u[%u] =\n{",
+		    "static CONST GrammarRule %srule_%u[%u] = {",
 			prefix,
 			(unsigned int) grId,
 			(unsigned int) gr->count);
 
 	for(ruleIter = 0; ruleIter < gr->count; ruleIter++)
 	{
-		fprintf(out, "\n    {");
+		fprintf(out, "\n    { ");
 		if (gr->rule[ruleIter].pCount > 0)
 		{
 			fprintf(out,
@@ -157,7 +160,7 @@ void staticRulesOutput(EXIGrammar* gr, char* prefix, Index grId, FILE* out)
 
 		fprintf(out, "%u, ", (unsigned int) gr->rule[ruleIter].pCount);
 		fprintf(out, "%u", (unsigned int) gr->rule[ruleIter].meta);
-		fprintf(out, "}%s", ruleIter != (gr->count-1)?",":"");
+		fprintf(out, " }%s", ruleIter != (gr->count-1)?",":"");
 
 	}
 
@@ -176,13 +179,13 @@ void staticDocGrammarOutput(EXIGrammar* docGr, char* prefix, FILE* out)
 
 	/* Build the document grammar, DocContent productions */
 
-	fprintf(out, "static CONST Production %s[%u] =\n{\n", varNameContent, (unsigned int) docGr->rule[GR_DOC_CONTENT].pCount);
+	fprintf(out, "static CONST Production %s[%u] = {\n", varNameContent, (unsigned int) docGr->rule[GR_DOC_CONTENT].pCount);
 
 	for(prodIter = 0; prodIter < docGr->rule[GR_DOC_CONTENT].pCount; prodIter++)
 	{
 		setProdStrings(&indexStrings, &docGr->rule[GR_DOC_CONTENT].production[prodIter]);
 		fprintf(out,
-				"    {\n        %u, %s,\n        {%s, %s}}%s",
+				"    { %u, %s, { %s, %s } }%s",
 				(unsigned int) docGr->rule[GR_DOC_CONTENT].production[prodIter].content,
 				indexStrings.typeIdStr,
 				indexStrings.uriIdStr,
@@ -195,13 +198,13 @@ void staticDocGrammarOutput(EXIGrammar* docGr, char* prefix, FILE* out)
 
 	/* Build the document grammar, DocEnd productions */
 
-	fprintf(out, "static CONST Production %s[%u] =\n{\n", varNameEnd, 1);
-	fprintf(out,"    {\n        0xAFFFFFF, INDEX_MAX,\n        {URI_MAX, LN_MAX}}\n};\n\n");
+	fprintf(out, "static CONST Production %s[%u] = {\n", varNameEnd, 1);
+	fprintf(out,"    { 0xAFFFFFF, INDEX_MAX, { URI_MAX, LN_MAX } }\n};\n\n");
 
 	/* Build the document grammar rules */
-	fprintf(out, "static CONST GrammarRule %sdocGrammarRule[2] =\n{\n", prefix);
-	fprintf(out, "    {%s, %u, 0},\n\
-    {%s, 1, 0}\n};\n\n", varNameContent, (unsigned int) docGr->rule[GR_DOC_CONTENT].pCount, varNameEnd);
+	fprintf(out, "static CONST GrammarRule %sdocGrammarRule[2] = {\n", prefix);
+	fprintf(out, "    { %s, %u, 0 },\n\
+    { %s, 1, 0 }\n};\n\n", varNameContent, (unsigned int) docGr->rule[GR_DOC_CONTENT].pCount, varNameEnd);
 }
 
 void staticPrefixOutput(PfxTable* pfxTbl, char* prefix, Index uriId, Deviations dvis, FILE* out)
@@ -209,20 +212,20 @@ void staticPrefixOutput(PfxTable* pfxTbl, char* prefix, Index uriId, Deviations 
 	Index pfxIter;
 	if(pfxTbl->count > 0)
 	{
-		fprintf(out, "static CONST String %sPfxEntry_%u[%u] =\n{\n", prefix, (unsigned int) uriId, (unsigned int) pfxTbl->count + dvis.pfx);
+		fprintf(out, "static CONST String %sPfxEntry_%u[%u] = {\n", prefix, (unsigned int) uriId, (unsigned int) pfxTbl->count + dvis.pfx);
 
 		for(pfxIter = 0; pfxIter < pfxTbl->count; pfxIter++)
 		{
 			if(pfxTbl->pfx[pfxIter].length > 0)
-				fprintf(out, "    {%sPFX_%u_%u, %u}%s", prefix, (unsigned int) uriId, (unsigned int) pfxIter, (unsigned int) pfxTbl->pfx[pfxIter].length,
+				fprintf(out, "    { %sPFX_%u_%u, %u }%s", prefix, (unsigned int) uriId, (unsigned int) pfxIter, (unsigned int) pfxTbl->pfx[pfxIter].length,
 						pfxIter==pfxTbl->count + dvis.pfx - 1?"\n};\n\n" : ",\n");
 			else
-				fprintf(out, "    {NULL, 0}%s", pfxIter==pfxTbl->count + dvis.pfx - 1?"\n};\n\n" : ",\n");
+				fprintf(out, "    { NULL, 0 }%s", pfxIter==pfxTbl->count + dvis.pfx - 1?"\n};\n\n" : ",\n");
 		}
 
 		for(pfxIter = 0; pfxIter < dvis.pfx; pfxIter++)
 		{
-			fprintf(out, "    {NULL, 0}%s", pfxIter==dvis.pfx - 1?"\n};\n\n" : ",\n");
+			fprintf(out, "    { NULL, 0 }%s", pfxIter==dvis.pfx - 1?"\n};\n\n" : ",\n");
 		}
 	}
 }
@@ -235,7 +238,7 @@ void staticLnEntriesOutput(LnTable* lnTbl, char* prefix, Index uriId, Deviations
 
 	if(lnTbl->count + dvis.ln> 0)
 	{
-		fprintf(out, "static CONST LnEntry %sLnEntry_%u[%u] =\n{\n", prefix, (unsigned int) uriId, (unsigned int) lnTbl->count  + dvis.ln);
+		fprintf(out, "static CONST LnEntry %sLnEntry_%u[%u] = {\n", prefix, (unsigned int) uriId, (unsigned int) lnTbl->count  + dvis.ln);
 
 		for(lnIter = 0; lnIter < lnTbl->count; lnIter++)
 		{
@@ -249,12 +252,12 @@ void staticLnEntriesOutput(LnTable* lnTbl, char* prefix, Index uriId, Deviations
 			else
 				sprintf(typeGrammar, "%u", (unsigned int) lnTbl->ln[lnIter].typeGrammar);
 
-			fprintf(out, "    {\n#if VALUE_CROSSTABLE_USE\n         NULL,\n#endif\n");
+			fprintf(out, "    {\n#if VALUE_CROSSTABLE_USE\n        NULL,\n#endif\n");
 			if(lnTbl->ln[lnIter].lnStr.length > 0)
-				fprintf(out, "        {%sLN_%u_%u, %u},\n        %s, %s\n", prefix, (unsigned int) uriId, (unsigned int) lnIter, (unsigned int) lnTbl->ln[lnIter].lnStr.length, elemGrammar, typeGrammar);
+				fprintf(out, "        { %sLN_%u_%u, %u },\n        %s, %s", prefix, (unsigned int) uriId, (unsigned int) lnIter, (unsigned int) lnTbl->ln[lnIter].lnStr.length, elemGrammar, typeGrammar);
 			else
-				fprintf(out, "        {NULL, 0},\n        %s, %s\n", elemGrammar, typeGrammar);
-			fprintf(out, "%s", lnIter==(lnTbl->count-1) + dvis.ln?"    }\n};\n\n":"    },\n");
+				fprintf(out, "        { NULL, 0 },\n        %s, %s", elemGrammar, typeGrammar);
+			fprintf(out, "%s", lnIter==(lnTbl->count-1) + dvis.ln?" }\n};\n\n":" },\n");
 		}
 
 		strcpy(elemGrammar, "INDEX_MAX");
@@ -262,9 +265,9 @@ void staticLnEntriesOutput(LnTable* lnTbl, char* prefix, Index uriId, Deviations
 
 		for(lnIter = 0; lnIter < dvis.ln; lnIter++)
 		{
-			fprintf(out, "    {\n#if VALUE_CROSSTABLE_USE\n         NULL,\n#endif\n");
-			fprintf(out, "        {NULL, 0},\n        %s, %s\n", elemGrammar, typeGrammar);
-			fprintf(out, "%s", lnIter==dvis.ln - 1?"    }\n};\n\n":"    },\n");
+			fprintf(out, "    {\n#if VALUE_CROSSTABLE_USE\n        NULL,\n#endif\n");
+			fprintf(out, "        { NULL, 0 },\n        %s, %s", elemGrammar, typeGrammar);
+			fprintf(out, "%s", lnIter==dvis.ln - 1?" }\n};\n\n":" },\n");
 		}
 	} /* END if(lnTableSize > 0) */
 }
@@ -272,14 +275,14 @@ void staticLnEntriesOutput(LnTable* lnTbl, char* prefix, Index uriId, Deviations
 void staticUriTableOutput(UriTable* uriTbl, char* prefix, Deviations dvis, FILE* out)
 {
 	Index uriIter;
-	fprintf(out, "static CONST UriEntry %suriEntry[%u] =\n{\n", prefix, (unsigned int) uriTbl->count + dvis.url);
+	fprintf(out, "static CONST UriEntry %suriEntry[%u] = {\n", prefix, (unsigned int) uriTbl->count + dvis.url);
 
 	for(uriIter = 0; uriIter < uriTbl->count; uriIter++)
 	{
 		if(uriTbl->uri[uriIter].lnTable.count > 0)
         {
 			fprintf(out,
-                    "    {\n        {{sizeof(LnEntry), %u, %u}, %sLnEntry_%u, %u},\n",
+                    "    { { { sizeof(LnEntry), %u, %u }, %sLnEntry_%u, %u },\n",
                     (unsigned int) uriTbl->uri[uriIter].lnTable.count,
                     (unsigned int) uriTbl->uri[uriIter].lnTable.count + dvis.ln,
                     prefix,
@@ -288,12 +291,12 @@ void staticUriTableOutput(UriTable* uriTbl, char* prefix, Deviations dvis, FILE*
         }
 		else
         {
-			fprintf(out, "    {\n        {{sizeof(LnEntry), %d, %d}, NULL, 0},\n", 0, 0);
+			fprintf(out, "    { { { sizeof(LnEntry), %d, %d }, NULL, 0 },\n", 0, 0);
         }
 
 		if(uriTbl->uri[uriIter].pfxTable.count > 0)
 		{
-			fprintf(out, "        {{sizeof(String), %u, %u}, %sPfxEntry_%u, %u},\n",
+			fprintf(out, "        { { sizeof(String), %u, %u }, %sPfxEntry_%u, %u },\n",
 					(unsigned int) uriTbl->uri[uriIter].pfxTable.count,
 					(unsigned int) uriTbl->uri[uriIter].pfxTable.count + dvis.pfx,
 					prefix,
@@ -302,21 +305,21 @@ void staticUriTableOutput(UriTable* uriTbl, char* prefix, Deviations dvis, FILE*
 		}
 		else
 		{
-			fprintf(out, "        {{sizeof(String), %d, %d}, NULL, 0},\n", 0, 0);
+			fprintf(out, "        { { sizeof(String), %d, %d }, NULL, 0 },\n", 0, 0);
 		}
 
 		if(uriTbl->uri[uriIter].uriStr.length > 0)
-			fprintf(out, "        {%sURI_%u, %u}%s", prefix, (unsigned int) uriIter, (unsigned int) uriTbl->uri[uriIter].uriStr.length,
-                uriIter==(uriTbl->count-1) + dvis.url?"\n    }\n};\n\n":"\n    },\n");
+			fprintf(out, "        { %sURI_%u, %u }%s", prefix, (unsigned int) uriIter, (unsigned int) uriTbl->uri[uriIter].uriStr.length,
+                uriIter==(uriTbl->count-1) + dvis.url?" }\n};\n\n":" },\n");
 		else
-			fprintf(out, "        {NULL, 0}%s", uriIter==(uriTbl->count-1) + dvis.url?"\n    }\n};\n\n":"\n    },\n");
+			fprintf(out, "        { NULL, 0 }%s", uriIter==(uriTbl->count-1) + dvis.url?" }\n};\n\n":" },\n");
 	}
 
 	for(uriIter = 0; uriIter < dvis.url; uriIter++)
 	{
-		fprintf(out, "    {\n        {{sizeof(LnEntry), %d, %d}, NULL, 0},\n", dvis.ln, dvis.ln);
-		fprintf(out, "        {{sizeof(String), %d, %d}, NULL, 0},\n", 0, 0);
-		fprintf(out, "        {NULL, 0}%s", uriIter==dvis.url - 1?"\n    }\n};\n\n":"\n    },\n");
+		fprintf(out, "    { { { sizeof(LnEntry), %d, %d }, NULL, 0 },\n", dvis.ln, dvis.ln);
+		fprintf(out, "        { { sizeof(String), %d, %d }, NULL, 0 },\n", 0, 0);
+		fprintf(out, "        { NULL, 0 }%s", uriIter==dvis.url - 1?" }\n};\n\n":" },\n");
 	}
 }
 
@@ -343,14 +346,14 @@ void staticEnumTableOutput(EXIPSchema* schema, char* prefix, FILE* out)
 					sprintf(varName, "%sENUM_%u_%u", prefix, (unsigned int) i, (unsigned int) j);
 					staticStringDefOutput(tmpStr, varName, out);
 				}
-				fprintf(out, "\nstatic CONST String %senumValues_%u[%u] = { \n", prefix, (unsigned int) i, (unsigned int) tmpDef->count);
+				fprintf(out, "\nstatic CONST String %senumValues_%u[%u] = {\n", prefix, (unsigned int) i, (unsigned int) tmpDef->count);
 				for(j = 0; j < tmpDef->count; j++)
 				{
 					tmpStr = &((String*) tmpDef->values)[j];
 					if(tmpStr->str != NULL)
-						fprintf(out, "   {%sENUM_%u_%u, %u}", prefix, (unsigned int) i, (unsigned int) j, (unsigned int) tmpStr->length);
+						fprintf(out, "    { %sENUM_%u_%u, %u }", prefix, (unsigned int) i, (unsigned int) j, (unsigned int) tmpStr->length);
 					else
-						fprintf(out, "   {NULL, 0}");
+						fprintf(out, "    { NULL, 0 }");
 
 					if(j < tmpDef->count - 1)
 						fprintf(out, ",\n");
@@ -387,10 +390,10 @@ void staticEnumTableOutput(EXIPSchema* schema, char* prefix, FILE* out)
 				assert(false);
 				break;
 			case VALUE_TYPE_NON_NEGATIVE_INT:
-				fprintf(out, "\nstatic CONST UnsignedInteger %senumValues_%u[%u] = { \n", prefix, (unsigned int) i, (unsigned int) tmpDef->count);
+				fprintf(out, "static CONST UnsignedInteger %senumValues_%u[%u] = {\n", prefix, (unsigned int) i, (unsigned int) tmpDef->count);
 				for(j = 0; j < tmpDef->count; j++)
 				{
-					fprintf(out, "   0x%016lX", (long unsigned) ((UnsignedInteger*) tmpDef->values)[j]);
+					fprintf(out, "    0x%016lX", (long unsigned) ((UnsignedInteger*) tmpDef->values)[j]);
 
 					if(j < tmpDef->count - 1)
 						fprintf(out, ",\n");
@@ -401,11 +404,11 @@ void staticEnumTableOutput(EXIPSchema* schema, char* prefix, FILE* out)
 		}
 	}
 
-	fprintf(out, "static CONST EnumDefinition %senumTable[%u] = { \n", prefix, (unsigned int) schema->enumTable.count);
+	fprintf(out, "static CONST EnumDefinition %senumTable[%u] = {\n", prefix, (unsigned int) schema->enumTable.count);
 	for(i = 0; i < schema->enumTable.count; i++)
 	{
 		tmpDef = &schema->enumTable.enumDef[i];
-		fprintf(out, "   {%u, %senumValues_%u, %u}", (unsigned int) tmpDef->typeId, prefix, (unsigned int) i, (unsigned int) tmpDef->count);
+		fprintf(out, "    { %u, %senumValues_%u, %u }", (unsigned int) tmpDef->typeId, prefix, (unsigned int) i, (unsigned int) tmpDef->count);
 
 		if(i < schema->enumTable.count - 1)
 			fprintf(out, ",\n");

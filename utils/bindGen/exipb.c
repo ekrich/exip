@@ -176,9 +176,9 @@ static errorCode emitBindings(FILE* out, const char* source, const EXIPSchema* s
     emitLine(&e, "#ifndef EXIPB_%s_H_", guardName(&e, source));
     emitLine(&e, "#define EXIPB_%s_H_", guardName(&e, source));
     emitBlank(&e);
+    emitLine(&e, "#include <stdbool.h>");
     emitLine(&e, "#include <stddef.h>");
     emitLine(&e, "#include <stdint.h>");
-    emitLine(&e, "#include <stdbool.h>");
     emitLine(&e, "#include <time.h>");
     emitBlank(&e);
     emitDateTimeType(&e, &model);
@@ -188,7 +188,7 @@ static errorCode emitBindings(FILE* out, const char* source, const EXIPSchema* s
     TRY(emitComplexTypes(&e, &model));
 
     /* The name constants use the EXIP String type, so the types above stay free of EXIP */
-    emitLine(&e, "#ifdef EXIPB_NAMES   /* define before including to get the EXIP name constants */");
+    emitLine(&e, "#ifdef EXIPB_NAMES /* define before including to get the EXIP name constants */");
     emitBlank(&e);
     emitLine(&e, "#include \"procTypes.h\"");
     emitBlank(&e);

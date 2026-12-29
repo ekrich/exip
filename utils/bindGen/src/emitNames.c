@@ -96,7 +96,7 @@ static errorCode collectAllNames(const TreeTable* tt, unsigned int count, NameSe
 
 static void emitStringConst(Emit* e, const char* prefix, const String* name)
 {
-    emitLine(e, "static const String %s_%s_STR = {\"%s\", %zu};", prefix, cUpper(e, name), cRaw(e, name),
+    emitLine(e, "static const String %s_%s_STR = { \"%s\", %zu };", prefix, cUpper(e, name), cRaw(e, name),
              (size_t)name->length);
 }
 
@@ -116,16 +116,16 @@ static String nsSegment(const String* ns)
 void emitNamespaceConsts(Emit* e, const UriTable* uriTable)
 {
     emitLine(e, "/* Namespaces */");
-    emitLine(e, "static const String NS_EMPTY_STR = {NULL, 0};");
+    emitLine(e, "static const String NS_EMPTY_STR = { NULL, 0 };");
     /* The URI table holds each namespace once; ids 0-3 are the built-ins (empty, xml, xsi, XML Schema) */
     for (unsigned int i = SCHEMA_FIXED_URI_COUNT; i < uriTable->count; i++) {
         const String* ns = &uriTable->uri[i].uriStr;
         String seg = nsSegment(ns);
         if (seg.length > 0) {
-            emitLine(e, "static const String NS_%s_STR = {\"%s\", %zu};", cUpper(e, &seg), cRaw(e, ns),
+            emitLine(e, "static const String NS_%s_STR = { \"%s\", %zu };", cUpper(e, &seg), cRaw(e, ns),
                      (size_t)ns->length);
         } else {
-            emitLine(e, "static const String NS_%u_STR = {\"%s\", %zu};", i, cRaw(e, ns), (size_t)ns->length);
+            emitLine(e, "static const String NS_%u_STR = { \"%s\", %zu };", i, cRaw(e, ns), (size_t)ns->length);
         }
     }
     emitBlank(e);

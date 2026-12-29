@@ -127,9 +127,9 @@ static void emitMember(Emit* e, const BindType* t, const BindField* f)
             emitLine(e, "%s %s;", kindTable[f->kind].optName, cIdent(e, &f->name));
         }
     } else if (pointerString) {
-        emitLine(e, "char* %s;%s", cIdent(e, &f->name), f->minOccurs == 0 ? "  /* NULL = not present */" : "");
+        emitLine(e, "char* %s;%s", cIdent(e, &f->name), f->minOccurs == 0 ? " /* NULL = not present */" : "");
     } else if (f->kind == XSD_STRING) {
-        emitLine(e, "char %s[%ld];%s", cIdent(e, &f->name), size, f->minOccurs == 0 ? "  /* empty = not present */" : "");
+        emitLine(e, "char %s[%ld];%s", cIdent(e, &f->name), size, f->minOccurs == 0 ? " /* empty = not present */" : "");
     } else {
         emitLine(e, "%s %s;", typeStr(e, f), cIdent(e, &f->name));
     }
@@ -249,7 +249,7 @@ static void emitComplexType(Emit* e, const BindModel* model, const BindType* t)
     }
     if (t->hasChoice) {
         emitLine(e, "%sChoice choiceType;%s", cPart(e, &t->name),
-                 t->choiceMin == 0 ? "  /* none = choice not present */" : "");
+                 t->choiceMin == 0 ? " /* none = choice not present */" : "");
         emitOpen(e, "union {");
         for (Index j = 0; j < t->altCount; j++) {
             BindField alt = t->alts[j];
@@ -311,11 +311,11 @@ void emitDateTimeType(Emit* e, const BindModel* model)
 
     emitLine(e, "/* xs:dateTime: a C struct tm plus fractional seconds and time zone */");
     emitOpen(e, "typedef struct {");
-    emitLine(e, "struct tm dateTime;      /* year since 1900, month 0-11, day, hour, min, sec */");
-    emitLine(e, "uint32_t fSecs;          /* fractional seconds value */");
-    emitLine(e, "int8_t fSecsOffset;      /* fSecs is scaled by 10^-fSecsOffset (3 = ms, 6 = us, 9 = ns) */");
-    emitLine(e, "int16_t TimeZone;        /* TZHours * 64 + TZMinutes */");
-    emitLine(e, "uint8_t presenceMask;    /* TZONE_PRESENCE and/or FRACT_PRESENCE */");
+    emitLine(e, "struct tm dateTime; /* year since 1900, month 0-11, day, hour, min, sec */");
+    emitLine(e, "uint32_t fSecs; /* fractional seconds value */");
+    emitLine(e, "int8_t fSecsOffset; /* fSecs is scaled by 10^-fSecsOffset (3 = ms, 6 = us, 9 = ns) */");
+    emitLine(e, "int16_t TimeZone; /* TZHours * 64 + TZMinutes */");
+    emitLine(e, "uint8_t presenceMask; /* TZONE_PRESENCE and/or FRACT_PRESENCE */");
     emitClose(e, "} DateTime;");
     emitBlank(e);
     emitLine(e, "#ifndef TZONE_PRESENCE");

@@ -4,7 +4,7 @@
 # Usage: scripts/clangfmt [--test] [files...]
 #   no flag   format the files in place
 #   --test    check only (CI): files that need formatting and lines over 120 columns; exit 1 if any
-# Without files: all tracked *.c and *.h. Paths in .clang-format-ignore are always skipped.
+# Without files: all tracked *.c and *.h.
 set -euo pipefail
 
 # we check because WebKit default format allows any line length
@@ -36,14 +36,11 @@ else
     exit 1
 fi
 
-# gather files from command line or git tracked .c and .h, minus ignored
+# gather files from command line or git tracked .c and .h
 files=()
 while IFS= read -r f; do
     files+=("$f")
-done < <(
-    if [ $# -gt 0 ]; then printf '%s\n' "$@"; else git ls-files '*.c' '*.h'; fi |
-        grep -v -x -F -f <(grep -v -e '^#' -e '^$' .clang-format-ignore) || true
-)
+done < <(if [ $# -gt 0 ]; then printf '%s\n' "$@"; else git ls-files '*.c' '*.h'; fi)
 if [ ${#files[@]} -eq 0 ]; then
     exit 0
 fi

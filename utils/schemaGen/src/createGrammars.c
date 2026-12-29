@@ -74,15 +74,15 @@ errorCode toStaticSrc(EXIPSchema* schemaPtr, char* prefix, FILE *outfile, Deviat
 	EXIGrammar* tmpGrammar;
 
 	time(&now);
-	fprintf(outfile, "/** AUTO-GENERATED: %.24s\n  * Copyright (c) 2010 - 2011, Rumen Kyusakov, EISLAB, LTU\n  * Copyright (c) 2026, ekrich.org */\n\n",  ctime(&now));
+	fprintf(outfile, "/** AUTO-GENERATED: %.24s\n * Copyright (c) 2010 - 2011, Rumen Kyusakov, EISLAB, LTU\n * Copyright (c) 2026, ekrich.org */\n\n",  ctime(&now));
 
 	fprintf(outfile, "/** Compilation parameters:\n");
 	if(dvis.grammar != 0 || dvis.ln != 0 || dvis.url != 0 || dvis.pfx != 0)
 	{
-		fprintf(outfile, "  * Compiled for possible deviations from the schema:\n  * URLs: %d\n  * Local names: %d\n  * Prefixes: %d\n  * Built-in grammars: %d */\n\n", dvis.url, dvis.ln, dvis.pfx, dvis.grammar);
+		fprintf(outfile, " * Compiled for possible deviations from the schema:\n * URLs: %d\n * Local names: %d\n * Prefixes: %d\n * Built-in grammars: %d */\n\n", dvis.url, dvis.ln, dvis.pfx, dvis.grammar);
 	}
 	else
-		fprintf(outfile, "  * Compiled for no deviations from the schema! (lower memory usage) */\n\n");
+		fprintf(outfile, " * Compiled for no deviations from the schema! (lower memory usage) */\n\n");
 
 	fprintf(outfile, "#include \"procTypes.h\"\n\n");
 	fprintf(outfile, "#define CONST\n\n");
@@ -96,11 +96,11 @@ errorCode toStaticSrc(EXIPSchema* schemaPtr, char* prefix, FILE *outfile, Deviat
 	}
 
 	/* The array of schema-informed EXI grammars in the EXIPSchema object */
-	fprintf(outfile, "static CONST EXIGrammar %sgrammarTable[%u] =\n{\n", prefix, (unsigned int) schemaPtr->grammarTable.count + dvis.grammar);
+	fprintf(outfile, "static CONST EXIGrammar %sgrammarTable[%u] = {\n", prefix, (unsigned int) schemaPtr->grammarTable.count + dvis.grammar);
 	for(grIter = 0; grIter < schemaPtr->grammarTable.count; grIter++)
 	{
 		tmpGrammar = &schemaPtr->grammarTable.grammar[grIter];
-		fprintf(outfile,"   {%srule_%u, %u, %u},\n",
+		fprintf(outfile,"    { %srule_%u, %u, %u },\n",
 				prefix,
 				(unsigned int) grIter,
 				(unsigned int) tmpGrammar->props,
@@ -109,7 +109,7 @@ errorCode toStaticSrc(EXIPSchema* schemaPtr, char* prefix, FILE *outfile, Deviat
 	// Reserving space for built-in grammar deviations
 	for(grIter = 0; grIter < dvis.grammar; grIter++)
 	{
-		fprintf(outfile,"   {NULL, 0, 0},\n");
+		fprintf(outfile,"    { NULL, 0, 0 },\n");
 	}
 
 	fprintf(outfile, "};\n\n");
@@ -130,7 +130,7 @@ errorCode toStaticSrc(EXIPSchema* schemaPtr, char* prefix, FILE *outfile, Deviat
 	staticDocGrammarOutput(&schemaPtr->docGrammar, prefix, outfile);
 
 	/* Build the simple types structure */
-	fprintf(outfile, "static CONST SimpleType %ssimpleTypes[%u] =\n{\n", prefix, (unsigned int) schemaPtr->simpleTypeTable.count);
+	fprintf(outfile, "static CONST SimpleType %ssimpleTypes[%u] = {\n", prefix, (unsigned int) schemaPtr->simpleTypeTable.count);
 
     if(schemaPtr->simpleTypeTable.sType != NULL)
 	{
@@ -138,7 +138,7 @@ errorCode toStaticSrc(EXIPSchema* schemaPtr, char* prefix, FILE *outfile, Deviat
 		for(stId = 0; stId < stIdMax; stId++)
 		{
 			fprintf(outfile,
-					"    {.content = %d, .length = %d, .max = 0x%016" PRIx64 ", .min = 0x%016" PRIx64 ", .whiteSpace = %d}%s",
+					"    { .content = %d, .length = %d, .max = 0x%016" PRIx64 ", .min = 0x%016" PRIx64 ", .whiteSpace = %d }%s",
 					schemaPtr->simpleTypeTable.sType[stId].content,
 					schemaPtr->simpleTypeTable.sType[stId].length,
 					(uint64_t) schemaPtr->simpleTypeTable.sType[stId].max,
@@ -153,29 +153,29 @@ errorCode toStaticSrc(EXIPSchema* schemaPtr, char* prefix, FILE *outfile, Deviat
 
 	/* Finally, build the schema structure */
 	fprintf(outfile,
-            "CONST EXIPSchema %sschema =\n{\n",
+            "CONST EXIPSchema %sschema = {\n",
             prefix);
 
 
-	fprintf(outfile, "    {NULL, NULL},\n");
+	fprintf(outfile, "    { NULL, NULL },\n");
 
     count = schemaPtr->uriTable.count;
 	fprintf(outfile,
-            "    {{sizeof(UriEntry), %u, %u}, %suriEntry, %u},\n",
+            "    { { sizeof(UriEntry), %u, %u }, %suriEntry, %u },\n",
             (unsigned int) count,
             (unsigned int) count + dvis.url,
             prefix,
             (unsigned int) count);
 
 	fprintf(outfile,
-            "    {%sdocGrammarRule, %u, %u},\n",
+            "    { %sdocGrammarRule, %u, %u },\n",
             prefix,
             (unsigned int) schemaPtr->docGrammar.props,
             (unsigned int) schemaPtr->docGrammar.count);
 
     count = schemaPtr->simpleTypeTable.count;
 	fprintf(outfile,
-            "    {{sizeof(SimpleType), %u, %u}, %ssimpleTypes, %u},\n",
+            "    { { sizeof(SimpleType), %u, %u }, %ssimpleTypes, %u },\n",
             (unsigned int) count,
             (unsigned int) count,
             prefix,
@@ -183,7 +183,7 @@ errorCode toStaticSrc(EXIPSchema* schemaPtr, char* prefix, FILE *outfile, Deviat
 
     count = schemaPtr->grammarTable.count;
 	fprintf(outfile,
-            "    {{sizeof(EXIGrammar), %u, %u}, %sgrammarTable, %u},\n    %u,\n",
+            "    { { sizeof(EXIGrammar), %u, %u }, %sgrammarTable, %u },\n    %u,\n",
             (unsigned int) count,
             (unsigned int) count + dvis.grammar,
             prefix,
@@ -192,7 +192,7 @@ errorCode toStaticSrc(EXIPSchema* schemaPtr, char* prefix, FILE *outfile, Deviat
 
     count = schemaPtr->enumTable.count;
 	fprintf(outfile,
-            "    {{sizeof(EnumDefinition), %u, %u}, %s%s, %u}\n};\n\n",
+            "    { { sizeof(EnumDefinition), %u, %u }, %s%s, %u }\n};\n",
 
             (unsigned int) count,
             (unsigned int) count,

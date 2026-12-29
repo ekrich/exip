@@ -102,8 +102,6 @@ formats the same way; a locally installed clang-format is not used. The script r
 `uvx` ([uv](https://docs.astral.sh/uv/)) or `pipx`, which download it on first use; install one
 of them. Dependabot opens a PR when a new clang-format is released.
 
-Files listed in `.clang-format-ignore` (generated code) are skipped.
-
 The WebKit default format allows any line length and doesn't wrap, so both modes warn about each
 line over 120 columns and exit 1; wrap those lines by hand. Break after `(` or `,`, or before an
 operator (`&&`, `||` start the next line): a break after an operator is joined back into one line.
