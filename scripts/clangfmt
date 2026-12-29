@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Format the C code with the clang-format version pinned in scripts/requirements.txt
+# (Git Bash on Windows or Linux/macOS). Needs uv (uvx) or pipx, which download it on first use.
+# Usage: scripts/clangfmt [--test] [files...]
+#   no flag   format the files in place
+#   --test    check only (CI): files that need formatting and lines over 120 columns; exit 1 if any
+# Without files: all tracked *.c and *.h. Paths in .clang-format-ignore are always skipped.
+set -euo pipefail
+
+# we check because WebKit default format allows any line length
+MAX_COLUMNS=120
+
+usage() {
+    echo "Usage: scripts/clangfmt [--test] [files...]" >&2
+    exit 1
+}
+
+# change directory to repo root
+cd "$(git rev-parse --show-toplevel)"
+
+# check for --test option
+test_mode=false
+case "${1:-}" in
+    --test) test_mode=true; shift ;;
+    -*) usage ;;
+esac
+
+# install clang-format version in requirements.txt via uvx or pipx
+version="$(sed -n 's/^clang-format==//p' scripts/requirements.txt)"
+if command -v uvx >/dev/null; then
+    clang_format=(uvx "clang-format==$version")
+elif command -v pipx >/dev/null; then
+    clang_format=(pipx run "clang-format==$version")
+else
+    echo "clangfmt: clang-format $version runs through uvx or pipx; install uv or pipx" >&2
+    exit 1
+fi
+
+# gather files from command line or git tracked .c and .h, minus ignored
+files=()
+while IFS= read -r f; do
+    files+=("$f")
+done < <(
+    if [ $# -gt 0 ]; then printf '%s\n' "$@"; else git ls-files '*.c' '*.h'; fi |
+        grep -v -x -F -f <(grep -v -e '^#' -e '^$' .clang-format-ignore) || true
+)
+if [ ${#files[@]} -eq 0 ]; then
+    exit 0
+fi
+
+status=0
+if [ "$test_mode" = false ]; then
+    # format requested or all files
+    "${clang_format[@]}" -i "${files[@]}"
+else
+    # --test: report files that need formatting (first error per file)
+    if ! "${clang_format[@]}" --dry-run --Werror --ferror-limit=1 "${files[@]}"; then
+        echo "Run scripts/clangfmt to reformat" >&2
+        status=1
+    fi
+fi
+
+# warn about each line over MAX_COLUMNS; WebKit default format doesn't wrap
+long_lines=0
+for f in "${files[@]}"; do
+    awk -v f="$f" -v max="$MAX_COLUMNS" '
+        length > max { printf "warning: %s:%d: %d columns (max %d)\n", f, NR, length, max; found = 1 }
+        END { exit found }' "$f" || long_lines=1
+done
+if [ $long_lines -ne 0 ]; then
+    echo "Wrap lines over $MAX_COLUMNS columns by hand" >&2
+    status=1
+fi
+exit $status
