@@ -3,3 +3,6 @@
 
 # Normalize line endings to match .gitattributes (#114)
 98df7f16d4305140d3b4c09670a401aa2ca89ead
+
+# Format the C code with clang-format (#116)
+fcc6245aedde9c108da19207ee1a1078263178f8
