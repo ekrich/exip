@@ -23,7 +23,7 @@ extern "C" {
  * @param len      Number of input bytes
  * @param out      Output buffer (must be at least (2 * len + 1) bytes)
  */
-void encodeHexBinary(const uint8_t *in, size_t len, char *out);
+void encodeHexBinary(const uint8_t* in, size_t len, char* out);
 
 /**
  * Decode a hexadecimal xs:hexBinary (Base16) string to binary data.
@@ -34,7 +34,7 @@ void encodeHexBinary(const uint8_t *in, size_t len, char *out);
  *
  * @return Number of bytes written to `out`, or -1 on error
  */
-int decodeHexBinary(const char *in, uint8_t *out, size_t max_out_len);
+int decodeHexBinary(const char* in, uint8_t* out, size_t max_out_len);
 
 #ifdef __cplusplus
 }

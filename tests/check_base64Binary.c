@@ -6,11 +6,11 @@
  * See the LICENSE file in the project root for full license text.
  */
 
-#include "base64Binary.h"
 #include <check.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "base64Binary.h"
 
 /* Tests */
 /*
@@ -20,9 +20,10 @@ Input "TWE=" (4 chars) → max 3 → actually 2 bytes (Ma).
 
 Input "TWFu" (4 chars) → max 3 → exactly 3 bytes (Man).
 */
-START_TEST(test_encode01) {
+START_TEST(test_encode01)
+{
 
-	const char *base64Str = "SGVsbG8gV29ybGQh"; // "Hello World!"
+    const char* base64Str = "SGVsbG8gV29ybGQh"; // "Hello World!"
     size_t inLen = strlen(base64Str);
 
     // allocate buffer
@@ -55,11 +56,12 @@ START_TEST(test_encode01) {
 }
 END_TEST
 
-START_TEST(test_encode02) {
-    const uint8_t data[] = {'M', 'a', 'n'};
-	size_t outLen = sizeof(data);
+START_TEST(test_encode02)
+{
+    const uint8_t data[] = { 'M', 'a', 'n' };
+    size_t outLen = sizeof(data);
     size_t outSize = encodeBufferSize(outLen);
-    char *encoded = malloc(outSize);
+    char* encoded = malloc(outSize);
 
     size_t actualLen;
     encodeBase64Binary(data, outLen, encoded, &actualLen);
@@ -71,24 +73,26 @@ END_TEST
 
 /* END: Tests */
 
-Suite *encode_decode_suite(void) {
-    Suite *s = suite_create("Base 64 Binary");
+Suite* encode_decode_suite(void)
+{
+    Suite* s = suite_create("Base 64 Binary");
 
     {
         /* Grammars test case */
-        TCase *tc_encode_decode = tcase_create("Base 64 Binary");
+        TCase* tc_encode_decode = tcase_create("Base 64 Binary");
         tcase_add_test(tc_encode_decode, test_encode01);
-		tcase_add_test(tc_encode_decode, test_encode02);
+        tcase_add_test(tc_encode_decode, test_encode02);
         suite_add_tcase(s, tc_encode_decode);
     }
 
     return s;
 }
 
-int main(void) {
+int main(void)
+{
     int number_failed;
-    Suite *s = encode_decode_suite();
-    SRunner *sr = srunner_create(s);
+    Suite* s = encode_decode_suite();
+    SRunner* sr = srunner_create(s);
     srunner_set_fork_status(sr, CK_NOFORK);
 #ifdef _MSC_VER
     srunner_set_fork_status(sr, CK_NOFORK);

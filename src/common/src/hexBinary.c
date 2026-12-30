@@ -15,7 +15,8 @@
  * Encode binary data as hex string (uppercase).
  * `out` must be at least (2 * len + 1) bytes long.
  */
-void encodeHexBinary(const uint8_t *in, size_t len, char *out) {
+void encodeHexBinary(const uint8_t* in, size_t len, char* out)
+{
     static const char hex[] = "0123456789ABCDEF";
     for (size_t i = 0; i < len; ++i) {
         out[2 * i] = hex[(in[i] >> 4) & 0xF];
@@ -29,7 +30,8 @@ void encodeHexBinary(const uint8_t *in, size_t len, char *out) {
  * Returns number of bytes written to `out`, or -1 on error.
  * Assumes `in` is null-terminated.
  */
-int decodeHexBinary(const char *in, uint8_t *out, size_t max_out_len) {
+int decodeHexBinary(const char* in, uint8_t* out, size_t max_out_len)
+{
     size_t len = 0;
     while (*in && *(in + 1)) {
         if (len >= max_out_len)
@@ -38,12 +40,12 @@ int decodeHexBinary(const char *in, uint8_t *out, size_t max_out_len) {
         char hi = toupper(*in++);
         char lo = toupper(*in++);
 
-        uint8_t hval = (hi >= '0' && hi <= '9')   ? hi - '0'
-                       : (hi >= 'A' && hi <= 'F') ? hi - 'A' + 10
-                                                  : 255;
-        uint8_t lval = (lo >= '0' && lo <= '9')   ? lo - '0'
-                       : (lo >= 'A' && lo <= 'F') ? lo - 'A' + 10
-                                                  : 255;
+        uint8_t hval = (hi >= '0' && hi <= '9') ? hi - '0'
+            : (hi >= 'A' && hi <= 'F')          ? hi - 'A' + 10
+                                                : 255;
+        uint8_t lval = (lo >= '0' && lo <= '9') ? lo - '0'
+            : (lo >= 'A' && lo <= 'F')          ? lo - 'A' + 10
+                                                : 255;
 
         if (hval > 15 || lval > 15)
             return -1;
