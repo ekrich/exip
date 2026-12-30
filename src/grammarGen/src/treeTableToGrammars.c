@@ -14,10 +14,11 @@
  * @author Robert Cragie
  */
 
+#include "dynamicArray.h"
 #include "genUtils.h"
 #include "grammars.h"
-#include "initSchemaInstance.h"
 #include "memManagement.h"
+#include "sTables.h"
 #include "stringManipulate.h"
 #include "treeTableSchema.h"
 

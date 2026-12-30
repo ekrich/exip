@@ -12,9 +12,7 @@
  * @author Rumen Kyusakov
  */
 
-#include "hashtable.h"
 #include "schemaOutputUtils.h"
-#include "stringManipulate.h"
 
 #define MAX_GRAMMARS_COUNT 5000
 

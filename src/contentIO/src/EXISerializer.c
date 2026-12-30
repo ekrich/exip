@@ -15,11 +15,11 @@
 
 #include "EXISerializer.h"
 #include "bodyEncode.h"
+#include "dynamicArray.h"
 #include "grammars.h"
 #include "hashtable.h"
 #include "headerEncode.h"
 #include "initSchemaInstance.h"
-#include "ioUtil.h"
 #include "memManagement.h"
 #include "sTables.h"
 #include "streamEncode.h"

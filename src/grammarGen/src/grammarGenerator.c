@@ -13,6 +13,7 @@
  */
 
 #include "grammarGenerator.h"
+#include "dynamicArray.h"
 #include "initSchemaInstance.h"
 #include "memManagement.h"
 #include "sTables.h"

@@ -25,11 +25,9 @@
  * Finally the TreeTable structures are converted to EXIPSchema object - treeTableToGrammars.c
  */
 
-#include "dynamicArray.h"
 #include "grammarGenerator.h"
 #include "hashtable.h"
 #include "procTypes.h"
-#include "protoGrammars.h"
 
 /**
  * @page XMLSchemaID SchemaID of XML Schema files

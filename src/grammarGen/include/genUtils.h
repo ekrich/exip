@@ -15,11 +15,9 @@
 #ifndef GENUTILS_H_
 #define GENUTILS_H_
 
-#include "dynamicArray.h"
 #include "errorHandle.h"
 #include "procTypes.h"
 #include "protoGrammars.h"
-#include "sTables.h"
 #include "treeTableSchema.h"
 
 /**

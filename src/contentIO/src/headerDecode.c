@@ -15,13 +15,8 @@
 
 #include "headerDecode.h"
 #include "EXIParser.h"
-#include "bodyDecode.h"
 #include "contentHandler.h"
-#include "grammars.h"
-#include "initSchemaInstance.h"
-#include "memManagement.h"
 #include "sTables.h"
-#include "streamDecode.h"
 #include "streamRead.h"
 #include "stringManipulate.h"
 

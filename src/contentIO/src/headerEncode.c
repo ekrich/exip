@@ -15,12 +15,10 @@
 
 #include "headerEncode.h"
 #include "EXISerializer.h"
-#include "bodyEncode.h"
 #include "grammars.h"
 #include "ioUtil.h"
 #include "memManagement.h"
 #include "sTables.h"
-#include "streamEncode.h"
 #include "streamWrite.h"
 #include "stringManipulate.h"
 

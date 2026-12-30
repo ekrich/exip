@@ -17,7 +17,6 @@
 
 #include "protoGrammars.h"
 #include "dynamicArray.h"
-#include "ioUtil.h"
 #include "memManagement.h"
 
 errorCode createProtoGrammar(Index rulesDim, ProtoGrammar* pg)

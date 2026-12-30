@@ -14,9 +14,7 @@
 #define BINDUTIL_H_
 
 #include <stdio.h>
-#include "errorHandle.h"
 #include "procTypes.h"
-#include "treeTableSchema.h"
 
 /** Returns the part of an XSD type name after the namespace prefix, e.g. "xs:int" -> "int" */
 String localName(const String* s);
