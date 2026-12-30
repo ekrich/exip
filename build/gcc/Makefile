@@ -228,7 +228,7 @@ $(BIN_DIR)/%.d: %.c
 	sed 's,\($*\)\.o[ :]*,$(@D)/\1.o $@ : ,g' < $@.$$$$ > $@; \
 	rm -f $@.$$$$
 
-include $(SOURCES_ALL:%.c=$(BIN_DIR)/%.d)
+-include $(SOURCES_ALL:%.c=$(BIN_DIR)/%.d)
 
 # A meta-rule for compiling any "C" source file.
 $(BIN_DIR)/%.o: %.c
