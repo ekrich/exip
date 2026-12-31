@@ -6,3 +6,6 @@
 
 # Format the C code with clang-format (#116)
 fcc6245aedde9c108da19207ee1a1078263178f8
+
+# Replace the remaining tabs with spaces (#120)
+33738bf4ffb638138209e76883f48035b1d608c6
