@@ -22,11 +22,20 @@ binaries. After `git pull`, run the submodule update again so the submodules mat
 
 ## Build
 
-Use the image CI uses, from the directory that holds both clones (`docker` or `podman`):
+Use the image CI uses, from the directory that holds both clones (`docker` or `podman`). On macOS, start
+the Podman Linux VM first with `podman machine start` (again after each restart):
 
 ```
 docker run --rm -v "$PWD/exip:/w/exip" -v "$PWD/contiki-ng:/w/contiki-ng" -e CONTIKI=/w/contiki-ng \
   -w /w/exip/build/gcc contiker/contiki-ng:latest make TARGET=zoul clean all
+```
+
+The `contiki-ng` image is x86-64 only. On macOS 26, Apple's `container` tool also works: start its service
+with `container system start`, then the same command with `container run` and `--arch amd64 --rosetta`:
+
+```
+container run --rm --arch amd64 --rosetta -v "$PWD/exip:/w/exip" -v "$PWD/contiki-ng:/w/contiki-ng" \
+  -e CONTIKI=/w/contiki-ng -w /w/exip/build/gcc contiker/contiki-ng:latest make TARGET=zoul clean all
 ```
 
 ## Heap
