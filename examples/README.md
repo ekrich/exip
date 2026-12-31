@@ -36,11 +36,19 @@ scripts/run-examples.bat
 
 **Data Files:**
 
-The `exipe` tool generates test data files saved to `../simpleDecoding/` for round-trip testing:
-- `exipe-test.exi` - Test data encoded in **schema-less mode**
-- `exipe-test.si.exi` - Test data encoded in **schema-informed mode**
+The committed files in `../simpleDecoding/` are what `exipe` produces, for round-trip testing:
+- `exipe-test.exi` - Test data encoded in **schema-less mode** (532 bytes)
+- `exipe-test.si.exi` - Test data encoded in **schema-informed mode** (255 bytes, **52% smaller**)
 
 These files are used by `exipd` for decoding tests and sizing comparisons.
+
+`run-examples` fails if `exipe` no longer produces them byte for byte. To check by hand after
+running it (`cmp` prints nothing when the files are identical):
+
+```bash
+cmp bin/examples/exipe-test.exi examples/simpleDecoding/exipe-test.exi
+cmp bin/examples/exipe-test.si.exi examples/simpleDecoding/exipe-test.si.exi
+```
 
 ## Schema-Informed vs Schema-Less Encoding
 

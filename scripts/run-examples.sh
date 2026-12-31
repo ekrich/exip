@@ -71,21 +71,13 @@ echo "[10] exipd with exipe-test (schema-informed roundtrip)"
 echo "[11] exipd with exipe-test (schemaless roundtrip)"
 ./exipd -xml exipe-test.exi
 
-# Check if .exi files changed (only if git available and files tracked)
-if command -v git >/dev/null 2>&1; then
-    if git ls-files --error-unmatch exipe-test.si.exi >/dev/null 2>&1; then
-        if ! git diff --quiet exipe-test.si.exi; then
-            echo "WARNING: exipe-test.si.exi changed after encoding"
-            exit 1
-        fi
+# exipe overwrites the copies in bin/examples; compare them with the committed files
+for f in exipe-test.si.exi exipe-test.exi; do
+    if ! cmp -s "$f" "${PROJECT_ROOT}/examples/simpleDecoding/$f"; then
+        echo "WARNING: $f differs from examples/simpleDecoding/$f after encoding"
+        exit 1
     fi
-    if git ls-files --error-unmatch exipe-test.exi >/dev/null 2>&1; then
-        if ! git diff --quiet exipe-test.exi; then
-            echo "WARNING: exipe-test.exi changed after encoding"
-            exit 1
-        fi
-    fi
-fi
+done
 
 echo
 echo "Done."

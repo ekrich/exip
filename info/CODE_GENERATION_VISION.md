@@ -28,7 +28,8 @@ Person received;
 err = decode_Person(&parser, &received);
 ```
 
-Clean, functional API. No manual EXI calls. Type safety enforced by the compiler. Validation enforced by the schema.
+Clean, functional API. You set up the stream (buffer, header options, schema), and the generated functions write and
+read your structs: no per-field EXI calls. Type safety enforced by the compiler. Validation enforced by the schema.
 
 ---
 
