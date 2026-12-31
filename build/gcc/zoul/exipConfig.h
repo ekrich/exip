@@ -12,6 +12,9 @@
  * @author Rumen Kyusakov
  */
 
+#ifndef HEAPMEM_CONF_ARENA_SIZE
+#define HEAPMEM_CONF_ARENA_SIZE 4096 /* 4 - 8 KB, zoul has 32 KB RAM */
+#endif
 #include "os/lib/heapmem.h"
 
 #ifndef EXIPCONFIG_H_
@@ -48,7 +51,6 @@
 #define EXIP_MALLOC heapmem_alloc
 #define EXIP_REALLOC heapmem_realloc
 #define EXIP_MFREE heapmem_free
-#define HEAP_CONF_ARENA_SIZE 4096 /* 4 - 8 KB, zoul has 32 KB RAM */
 
 #define HASH_TABLE_USE OFF
 #define INITIAL_HASH_TABLE_SIZE 53
