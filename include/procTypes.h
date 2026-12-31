@@ -55,7 +55,7 @@ typedef struct stackNode GenericStack;
  * @name EXI options related macros
  * Example usage:
  * @code
- *   	SET_ALIGNMENT(enumOpt, BYTE_ALIGNMENT)
+ *      SET_ALIGNMENT(enumOpt, BYTE_ALIGNMENT)
  * @endcode
  */
 
@@ -89,14 +89,14 @@ typedef struct stackNode GenericStack;
  *
  * SchemaID option modes:
  * @def SCHEMA_ID_ABSENT
- * 		default,  no statement is made about the schema information
+ *      default,  no statement is made about the schema information
  * @def SCHEMA_ID_SET
- * 		some sting identification of the schema is given
+ *      some sting identification of the schema is given
  * @def SCHEMA_ID_NIL
- * 		no schema information is used for processing the EXI body (i.e. a schema-less EXI stream)
+ *      no schema information is used for processing the EXI body (i.e. a schema-less EXI stream)
  * @def SCHEMA_ID_EMPTY
- * 		no user defined schema information is used for processing the EXI body; however,
- * 		the built-in XML schema types are available for use in the EXI body
+ *      no user defined schema information is used for processing the EXI body; however,
+ *      the built-in XML schema types are available for use in the EXI body
  *
  * @see http://www.w3.org/TR/2011/REC-exi-20110310/#key-schemaIdOption
  */
@@ -110,14 +110,14 @@ enum SchemaIdMode {
 typedef enum SchemaIdMode SchemaIdMode;
 
 /**
- *	@name Fidelity options handling
+ *  @name Fidelity options handling
  *
- *	Example usage:
- *	@code
- *	  SET_PRESERVED(preserve, PRESERVE_PREFIXES)
- *	@endcode
+ *  Example usage:
+ *  @code
+ *    SET_PRESERVED(preserve, PRESERVE_PREFIXES)
+ *  @endcode
  *
- *	@see http://www.w3.org/TR/2011/REC-exi-20110310/#fidelityOptions
+ *  @see http://www.w3.org/TR/2011/REC-exi-20110310/#fidelityOptions
  **/
 
 /**@{*/
@@ -406,17 +406,17 @@ typedef struct dynArray DynArray;
  * For a sample grammar G:
  * @code
  *   NonTerminal_0 :
- * 					Terminal_1    NonTerminal_0	0
- * 					Terminal_2    NonTerminal_1	1.0
- * 					Terminal_3    NonTerminal_1	1.1.0
+ *                  Terminal_1    NonTerminal_0 0
+ *                  Terminal_2    NonTerminal_1 1.0
+ *                  Terminal_3    NonTerminal_1 1.1.0
  *
- * 	 NonTerminal_1 :
- * 					Terminal_4    NonTerminal_1	0
- * 					Terminal_5    NonTerminal_1	1
- * 					EE
+ *   NonTerminal_1 :
+ *                  Terminal_4    NonTerminal_1 0
+ *                  Terminal_5    NonTerminal_1 1
+ *                  EE
  * @endcode
  *
- * A grammar production is for example "NonTerminal_0 : Terminal_1    NonTerminal_0	0".
+ * A grammar production is for example "NonTerminal_0 : Terminal_1    NonTerminal_0 0".
  * All grammar productions with the same left-hand side define
  * a grammar rule.
  * Therefore, the grammar G has 2 grammar rules and 6 grammar productions.

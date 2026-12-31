@@ -273,7 +273,7 @@ START_TEST(test_simple_schema)
 
     fail_unless(tmp_err_code == EXIP_OK, "serialize returns an error code %d", tmp_err_code);
 
-    //	DECODING
+    // DECODING
 
     Parser testParser;
 

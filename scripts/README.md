@@ -99,13 +99,17 @@ a comment separately (see `include/procTypes.h`, where Newlib on Zoul needs `<st
 ```sh
 scripts/clangfmt              # format all tracked .c and .h files in place
 scripts/clangfmt src/x.c      # format only these files
-scripts/clangfmt --test       # check only (CI): report files that need formatting and lines over 120
+scripts/clangfmt --test       # check only (CI): report files that need formatting, lines over 120 and tabs
 ```
 
 The `clang-format` version is pinned in `scripts/requirements.txt`, so everyone, CI included,
 formats the same way; a locally installed `clang-format` is not used. The script runs it through
 `uvx` ([uv](https://docs.astral.sh/uv/)) or `pipx`, which download it on first use; install one
 of them. Dependabot opens a PR when a new `clang-format` is released.
+
+Both modes also warn about each tab and exit 1. `clang-format` turns tabs in code into spaces, but it
+leaves whitespace inside comments, strings and `#if 0` blocks alone. `.editorconfig` sets spaces for
+C files; install your editor's [EditorConfig](https://editorconfig.org) plugin if it doesn't read it.
 
 The WebKit default format allows any line length and doesn't wrap, so both modes warn about each
 line over 120 columns and exit 1; wrap those lines by hand. Break after `(` or `,`, or before an

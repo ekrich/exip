@@ -40,7 +40,7 @@ typedef enum SchemaFormat SchemaFormat;
  * The current version supports only SCHEMA_FORMAT_XSD_EXI format of the XML schema.
  *
  * @param[in] buffers an array of input buffers holding the representation of the schema.
- * 			  Each buffer refers to one schema file.
+ *            Each buffer refers to one schema file.
  * @param[in] bufCount the number of buffers in the array
  * @param[in] schemaFormat EXI, XSD, DTD or any other schema representation supported
  * @param[in] opt options used for EXI schemaFormat - otherwise NULL. If options are set then they will be used

@@ -891,8 +891,8 @@ START_TEST(test_large_doc_str_pattern)
     FILE* outfile;
     char* sourceFile = "testOutputFile.exi";
     EXIPSchema schema;
-    //	struct timespec start;
-    //	struct timespec end;
+    //  struct timespec start;
+    //  struct timespec end;
     const char* schemafname = "exip/schema_demo.exi";
     EXIStream testStrm;
     String uri;
@@ -1048,8 +1048,8 @@ START_TEST(test_large_doc_str_pattern)
         tmp_err_code += serialize.stringData(&testStrm, chVal);
         tmp_err_code += serialize.endElement(&testStrm);
         // printf("in loop(%d) line:%d: %d\n", i, __LINE__, tmp_err_code);
-        //		if ( i == 0 )
-        //		{
+        //      if ( i == 0 )
+        //      {
         qname.uri = &NS_EMPTY_STR;
         qname.localName = &ELEM_RESOURCES;
         tmp_err_code += serialize.startElement(&testStrm, qname, &typeClass);
@@ -1065,7 +1065,7 @@ START_TEST(test_large_doc_str_pattern)
             tmp_err_code += serialize.endElement(&testStrm);
         }
         tmp_err_code += serialize.endElement(&testStrm);
-        //		}
+        //      }
         // printf("in loop(%d) line:%d: %d\n", i, __LINE__, tmp_err_code);
         qname.uri = &NS_EMPTY_STR;
         qname.localName = &ELEM_CONTROLLERS;
@@ -1150,7 +1150,7 @@ START_TEST(test_large_doc_str_pattern)
     tmp_err_code += serialize.endDocument(&testStrm);
     fail_unless(tmp_err_code == EXIP_OK);
 
-    //	clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &end);
+    //  clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &end);
 
     // VI: Free the memory allocated by the EXI stream object
     tmp_err_code = serialize.closeEXIStream(&testStrm);

@@ -52,10 +52,10 @@ errorCode allocateStringMemoryManaged(CharType** str, Index UCSchars, AllocList*
  * @param[in, out] str string to be written on
  * @param[in] code_point UCS [ISO/IEC 10646] code point
  * @param[in, out] writerPosition:
- * 					[in] the index of the next CharType to be written i.e.
- * 					str->str + *writerPosition is a pointer to the beginning
- * 					of the next character position where the character with Code Point code_point will be written.
- * 					[out] the next writerPosition used for any subsequent call to writeCharToString
+ *                  [in] the index of the next CharType to be written i.e.
+ *                  str->str + *writerPosition is a pointer to the beginning
+ *                  of the next character position where the character with Code Point code_point will be written.
+ *                  [out] the next writerPosition used for any subsequent call to writeCharToString
  * @return Error handling code
  */
 errorCode writeCharToString(String* str, uint32_t code_point, Index* writerPosition);
@@ -64,8 +64,8 @@ errorCode writeCharToString(String* str, uint32_t code_point, Index* writerPosit
  * @brief Returns the UCS [ISO/IEC 10646] code point at particular index from a String
  * @param[in] str string
  * @param[in, out] readerPosition:
- * 				[in] The position that marks the beginning of the character to be read
- * 				[out] The position of the next character to be passed to a subsequent calls to readCharFromString
+ *              [in] The position that marks the beginning of the character to be read
+ *              [out] The position of the next character to be passed to a subsequent calls to readCharFromString
  * @return UCS code point
  */
 uint32_t readCharFromString(const String* str, Index* readerPosition);
@@ -89,8 +89,8 @@ bool isStringEmpty(const String* str);
  * @param[in, out] outStr resulted string
  * @param[in, out] memList A list storing the memory allocations
  * @param[in] clone Boolean indicating if outStr should reuse the memory allocated for inStr if possible.
- * 					false - if String implementation allows it - do not allocate new memory for the string
- * 					true - always allocate fresh memory for outStr and copy inStr there
+ *                  false - if String implementation allows it - do not allocate new memory for the string
+ *                  true - always allocate fresh memory for outStr and copy inStr there
  * @return Error handling code
  */
 errorCode asciiToString(const char* inStr, String* outStr, AllocList* memList, bool clone);

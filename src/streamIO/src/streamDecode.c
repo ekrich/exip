@@ -216,14 +216,14 @@ errorCode decodeFloatValue(EXIStream* strm, Float* fl_val)
 
     //  TODO: Improve the below validation: it should be independent of how the Float is defined
     //
-    //	if(exponent >= (1 << 14) || exponent < -(1 << 14)
-    //			|| mantissa >= ((uint64_t) 1 << 63) ||
-    //			(mantissa < 0 && -mantissa > ((uint64_t) 1 << 63))
-    //			)
-    //	{
-    //		DEBUG_MSG(ERROR, DEBUG_STREAM_IO, (">Invalid float value: %lldE%lld\n", mantissa, exponent));
-    //		return EXIP_INVALID_EXI_INPUT;
-    //	}
+    //  if(exponent >= (1 << 14) || exponent < -(1 << 14)
+    //          || mantissa >= ((uint64_t) 1 << 63) ||
+    //          (mantissa < 0 && -mantissa > ((uint64_t) 1 << 63))
+    //          )
+    //  {
+    //      DEBUG_MSG(ERROR, DEBUG_STREAM_IO, (">Invalid float value: %lldE%lld\n", mantissa, exponent));
+    //      return EXIP_INVALID_EXI_INPUT;
+    //  }
 
     fl_val->mantissa = mantissa;
     fl_val->exponent = (int16_t)exponent; /* TODO not using exip_config.h */

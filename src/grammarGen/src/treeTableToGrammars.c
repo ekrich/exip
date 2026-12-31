@@ -357,7 +357,7 @@ errorCode convertTreeTablesToExipSchema(TreeTable* treeT, unsigned int count, EX
                 break;
             case ELEMENT_IMPORT:
                 // TODO: implement validation checks
-                //		1) the namespace of an <import> element must be a target namespace of some tree table
+                //      1) the namespace of an <import> element must be a target namespace of some tree table
                 tmp_err_code = EXIP_OK;
                 break;
             case ELEMENT_INCLUDE:
@@ -726,7 +726,7 @@ static errorCode getAttributeProtoGrammar(BuildContext* ctx, QualifiedTreeTableE
             || stringEqualToAscii(attrEntry->entry->attributePointers[ATTRIBUTE_FORM], "qualified"))
             atQnameID.uriId = attrEntry->treeT->globalDefs.targetNsId;
         else
-            atQnameID.uriId = 0; // URI	0	"" [empty string]
+            atQnameID.uriId = 0; // URI 0   "" [empty string]
 
         /* The attribute qname must be already in the string tables */
         if (!lookupLn(&ctx->schema->uriTable.uri[atQnameID.uriId].lnTable,
@@ -1610,7 +1610,7 @@ static errorCode getRestrictionSimpleProtoGrammar(BuildContext* ctx, QualifiedTr
             // COMMENT #SCHEMA#: ignore for now
             DEBUG_MSG(INFO, DEBUG_GRAMMAR_GEN,
                 ("\n>Type facet pattern is not implemented: at %s, line %d.", __FILE__, __LINE__));
-            //			return EXIP_NOT_IMPLEMENTED_YET;
+            //          return EXIP_NOT_IMPLEMENTED_YET;
         } else if (tmpEntry->element == ELEMENT_WHITE_SPACE) {
             SET_TYPE_FACET(newSimpleType.content, TYPE_FACET_WHITE_SPACE);
             String tempStr;

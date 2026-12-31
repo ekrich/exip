@@ -3,7 +3,7 @@
 # (Git Bash on Windows or Linux/macOS). Needs uv (uvx) or pipx, which download it on first use.
 # Usage: scripts/clangfmt [--test] [files...]
 #   no flag   format the files in place
-#   --test    check only (CI): files that need formatting and lines over 120 columns; exit 1 if any
+#   --test    check only (CI): files that need formatting, lines over 120 columns and tabs; exit 1 if any
 # Without files: all tracked *.c and *.h.
 set -euo pipefail
 
@@ -57,15 +57,25 @@ else
     fi
 fi
 
-# warn about each line over MAX_COLUMNS; WebKit default format doesn't wrap
+# warn about each line over MAX_COLUMNS (WebKit default format doesn't wrap) and each tab
+# (clang-format leaves whitespace inside comments, strings and #if 0 blocks alone)
 long_lines=0
+tabs=0
 for f in "${files[@]}"; do
     awk -v f="$f" -v max="$MAX_COLUMNS" '
         length > max { printf "warning: %s:%d: %d columns (max %d)\n", f, NR, length, max; found = 1 }
         END { exit found }' "$f" || long_lines=1
+    if grep -n $'\t' "$f" | cut -d: -f1 | sed "s|^|warning: $f:|; s|\$|: tab|"; then
+        tabs=1
+    fi
 done
 if [ $long_lines -ne 0 ]; then
     echo "Wrap lines over $MAX_COLUMNS columns by hand" >&2
+    status=1
+fi
+if [ $tabs -ne 0 ]; then
+    echo "Replace tabs with spaces. .editorconfig sets spaces for C files: install your" >&2
+    echo "editor's EditorConfig plugin (https://editorconfig.org)" >&2
     status=1
 fi
 exit $status

@@ -36,7 +36,7 @@
  * that should be used when processing EXI encoded XML schemas
  * in schema mode by exip is the XML Schema target namespace:
  * @code
- *	http://www.w3.org/2001/XMLSchema
+ *  http://www.w3.org/2001/XMLSchema
  * @endcode
  */
 
@@ -228,7 +228,7 @@ typedef struct QualifiedTreeTableEntry QualifiedTreeTableEntry;
  * [element] entry, [complexType], [attribute] entry etc.
  * The entry contains all the attribute values defined as well as
  * links to nested entries, parent entries and sibling entries.
- * */
+ */
 struct TreeTableEntry {
     /** Child element. It is either a nested element or a link to a global definition.
      * The global definition is linked during resolveTypeHierarchy(). In this case
