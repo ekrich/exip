@@ -296,7 +296,7 @@ errorCode createComplexTypeGrammar(ProtoGrammarArray* attrUseArray, ProtoGrammar
     if (isMixedContent && contentTypeGrammar != NULL) {
         /* If {content type} is a content model particle with mixed content, add a production for each non-terminal
          * Content-i,j  in Content-i  as follows:
-         *  	Content-i,j  : CH [untyped value] Content-i,j
+         *      Content-i,j  : CH [untyped value] Content-i,j
          */
         QNameID dummyQId = { URI_MAX, LN_MAX };
         for (i = 0; i < contentTypeGrammar->count; i++) {
@@ -381,7 +381,7 @@ errorCode createParticleGrammar(int minOccurs, int maxOccurs,
                 break;
             }
         }
-        if (prodEEFound == false) //	There is no production Gi,0 : EE so add one
+        if (prodEEFound == false) // There is no production Gi,0 : EE so add one
         {
             TRY(addEEProduction(&termGrammar->rule[0]));
         }

@@ -481,19 +481,19 @@ errorCode getTypeQName(EXIPSchema* schema, TreeTable* treeT, const String typeLi
 
     // http://www.w3.org/TR/xmlschema11-1/#sec-src-resolve
     // Validation checks:
-    //	The appropriate case among the following must be true:
-    //		4.1 If the namespace name of the QName is absent, then one of the following must be true:
-    //		4.1.1 The <schema> element information item of the schema document
-    //		containing the QName has no targetNamespace [attribute].
-    //		4.1.2 The <schema> element information item of the that schema document contains
-    //		an <import> element information item with no namespace [attribute].
-    //		4.2 otherwise the namespace name of the QName is the same as one of the following:
-    //		4.2.1 The actual value of the targetNamespace [attribute] of the <schema>
-    //		element information item of the schema document containing the QName.
-    //		4.2.2 The actual value of the namespace [attribute] of some <import> element information item
-    //		contained in the <schema> element information item of that schema document.
-    //		4.2.3 http://www.w3.org/2001/XMLSchema.
-    //		4.2.4 http://www.w3.org/2001/XMLSchema-instance.
+    //  The appropriate case among the following must be true:
+    //      4.1 If the namespace name of the QName is absent, then one of the following must be true:
+    //      4.1.1 The <schema> element information item of the schema document
+    //      containing the QName has no targetNamespace [attribute].
+    //      4.1.2 The <schema> element information item of the that schema document contains
+    //      an <import> element information item with no namespace [attribute].
+    //      4.2 otherwise the namespace name of the QName is the same as one of the following:
+    //      4.2.1 The actual value of the targetNamespace [attribute] of the <schema>
+    //      element information item of the schema document containing the QName.
+    //      4.2.2 The actual value of the namespace [attribute] of some <import> element information item
+    //      contained in the <schema> element information item of that schema document.
+    //      4.2.3 http://www.w3.org/2001/XMLSchema.
+    //      4.2.4 http://www.w3.org/2001/XMLSchema-instance.
 
     if (isStringEmpty(&uriStr)) // 4.1
     {

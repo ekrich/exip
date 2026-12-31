@@ -37,7 +37,7 @@ errorCode createDocGrammar(EXIPSchema* schema, QNameID* elQnameArr, Index qnameC
     /* Rule for Document */
     /*
      * Document :
-     *			  SD DocContent	0
+     *            SD DocContent 0
      */
 
     // IGNORED!
@@ -59,11 +59,11 @@ errorCode createDocGrammar(EXIPSchema* schema, QNameID* elQnameArr, Index qnameC
 
         /*
          * DocContent :
-         *			   	SE (G-0)   DocEnd	0
-         *				SE (G-1)   DocEnd	1
-         *				⋮	⋮      ⋮
-         *				SE (G-n−1) DocEnd n-1
-         *			//	SE (*)     DocEnd	n		//  This is created as part of the Built-In grammar further on
+         *              SE (G-0)   DocEnd   0
+         *              SE (G-1)   DocEnd   1
+         *              ⋮   ⋮      ⋮
+         *              SE (G-n−1) DocEnd n-1
+         *          //  SE (*)     DocEnd   n       //  This is created as part of the Built-In grammar further on
          */
 
         for (e = 0; e < qnameCount; e++) {
@@ -84,7 +84,7 @@ errorCode createDocGrammar(EXIPSchema* schema, QNameID* elQnameArr, Index qnameC
 
     /*
      * DocContent :
-     *				SE (*) DocEnd	0
+     *              SE (*) DocEnd   0
      */
     SET_PROD_EXI_EVENT(tmp_rule->production[0].content, EVENT_SE_ALL);
     SET_PROD_NON_TERM(tmp_rule->production[0].content, GR_DOC_END);
@@ -95,7 +95,7 @@ errorCode createDocGrammar(EXIPSchema* schema, QNameID* elQnameArr, Index qnameC
     /* Rule for Document end */
     /*
      * DocEnd :
-     *			ED	        0
+     *          ED          0
      */
     tmp_rule = &schema->docGrammar.rule[GR_DOC_END];
 
@@ -132,15 +132,15 @@ errorCode createBuiltInElementGrammar(EXIGrammar* elementGrammar, EXIStream* str
 
     /* Rule for StartTagContent */
     /* StartTagContent :
-     *						EE	                    0.0
-     *						AT (*) StartTagContent	0.1
-     *						NS StartTagContent	    0.2
-     *						SC Fragment	            0.3
-     *						SE (*) ElementContent	0.4
-     *						CH ElementContent	    0.5
-     *						ER ElementContent	    0.6
-     *						CM ElementContent	    0.7.0
-     *						PI ElementContent	    0.7.1
+     *                      EE                      0.0
+     *                      AT (*) StartTagContent  0.1
+     *                      NS StartTagContent      0.2
+     *                      SC Fragment             0.3
+     *                      SE (*) ElementContent   0.4
+     *                      CH ElementContent       0.5
+     *                      ER ElementContent       0.6
+     *                      CM ElementContent       0.7.0
+     *                      PI ElementContent       0.7.1
      */
 
     tmp_rule = &((DynGrammarRule*)elementGrammar->rule)[GR_START_TAG_CONTENT];
@@ -157,12 +157,12 @@ errorCode createBuiltInElementGrammar(EXIGrammar* elementGrammar, EXIStream* str
 
     /* Rule for ElementContent */
     /* ElementContent :
-     *						EE	                    0
-     *						SE (*) ElementContent	1.0
-     *						CH ElementContent	    1.1
-     *						ER ElementContent	    1.2
-     *						CM ElementContent	    1.3.0
-     *						PI ElementContent	    1.3.1
+     *                      EE                      0
+     *                      SE (*) ElementContent   1.0
+     *                      CH ElementContent       1.1
+     *                      ER ElementContent       1.2
+     *                      CM ElementContent       1.3.0
+     *                      PI ElementContent       1.3.1
      */
     tmp_rule = &((DynGrammarRule*)elementGrammar->rule)[GR_ELEMENT_CONTENT];
 
@@ -171,7 +171,7 @@ errorCode createBuiltInElementGrammar(EXIGrammar* elementGrammar, EXIStream* str
     if (tmp_rule->production == NULL)
         return EXIP_MEMORY_ALLOCATION_ERROR;
 
-    /* EE	                  0 */
+    /* EE                     0 */
     SET_PROD_EXI_EVENT(tmp_rule->production[0].content, EVENT_EE);
     SET_PROD_NON_TERM(tmp_rule->production[0].content, GR_VOID_NON_TERMINAL);
     tmp_rule->production[0].typeId = INDEX_MAX;
@@ -245,7 +245,7 @@ errorCode createFragmentGrammar(EXIPSchema* schema, QNameID* elQnameArr, Index q
         return EXIP_MEMORY_ALLOCATION_ERROR;
 
     /* Rule for Fragment */
-    /* Fragment : SD FragmentContent	0 */
+    /* Fragment : SD FragmentContent    0 */
     // IGNORED!
 
     /* Rule for Fragment content */
@@ -266,12 +266,13 @@ errorCode createFragmentGrammar(EXIPSchema* schema, QNameID* elQnameArr, Index q
 
         /*
          * FragmentContent :
-         *			   	SE (F-0)   FragmentContent	0
-         *				SE (F-1)   FragmentContent	1
-         *				⋮	⋮      ⋮
-         *				SE (F-n−1) FragmentContent  n-1
-         *			//	SE (*)     FragmentContent	n		//  This is created as part of the Build-In grammar further on
-         *			//	ED		   					n+1		//  This is created as part of the Build-In grammar further on
+         *              SE (F-0)   FragmentContent  0
+         *              SE (F-1)   FragmentContent  1
+         *              ⋮   ⋮      ⋮
+         *              SE (F-n−1) FragmentContent  n-1
+         *          //  SE (*)     FragmentContent  n
+         *          //  ED                          n+1
+         *          (the two // rows are created as part of the Built-in grammar further on)
          */
 
         for (e = 0; e < qnameCount; e++) {
@@ -292,8 +293,8 @@ errorCode createFragmentGrammar(EXIPSchema* schema, QNameID* elQnameArr, Index q
 
     /*
      * FragmentContent :
-     *				SE (*) FragmentContent	0
-     *				ED						1
+     *              SE (*) FragmentContent  0
+     *              ED                      1
      */
 
     SET_PROD_EXI_EVENT(tmp_rule->production[0].content, EVENT_ED);

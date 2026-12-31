@@ -101,7 +101,7 @@ errorCode resolveSchemaReferences(EXIPSchema* schema, TreeTable* treeT, unsigned
  * -# Link the TreeTables with resolveSchemaReferences()
  *
  * @param[in] buffers an array of input buffers holding the representation of the schema.
- * 			  Each buffer refers to one schema file.
+ *            Each buffer refers to one schema file.
  * @param[in] bufCount the number of buffers in the array
  * @param[in] schemaFormat EXI, XSD, DTD or any other schema representation supported
  * @param[in] opt options used for EXI schemaFormat - otherwise NULL. If options are set then they will be used
@@ -294,9 +294,9 @@ static void sortUriTable(UriTable* uriTable)
     for (i = 0; i < uriTable->count; i++) {
         unsigned int initialEntries = 0;
 
-        //	The initialEntries entries in "http://www.w3.org/XML/1998/namespace",
-        //	"http://www.w3.org/2001/XMLSchema-instance" and "http://www.w3.org/2001/XMLSchema"
-        //  are not sorted
+        // The initialEntries entries in "http://www.w3.org/XML/1998/namespace",
+        // "http://www.w3.org/2001/XMLSchema-instance" and "http://www.w3.org/2001/XMLSchema"
+        // are not sorted
         if (i == XML_NAMESPACE_ID) // "http://www.w3.org/XML/1998/namespace"
         {
             initialEntries = 4;
@@ -315,11 +315,11 @@ static void sortUriTable(UriTable* uriTable)
 
     // Then sort the uri tables
 
-    //	The first four initial entries are not sorted
-    //	URI	0	"" [empty string]
-    //	URI	1	"http://www.w3.org/XML/1998/namespace"
-    //	URI	2	"http://www.w3.org/2001/XMLSchema-instance"
-    //	URI	3	"http://www.w3.org/2001/XMLSchema"
+    //  The first four initial entries are not sorted
+    //  URI 0   "" [empty string]
+    //  URI 1   "http://www.w3.org/XML/1998/namespace"
+    //  URI 2   "http://www.w3.org/2001/XMLSchema-instance"
+    //  URI 3   "http://www.w3.org/2001/XMLSchema"
     qsort(&uriTable->uri[SCHEMA_FIXED_URI_COUNT], uriTable->count - SCHEMA_FIXED_URI_COUNT, sizeof(UriEntry),
         compareUri);
 }

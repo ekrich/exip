@@ -344,7 +344,7 @@ static errorCode xsd_endElement(void* app_data)
 
         if (entry->element != ELEMENT_NOTATION && entry->element != ELEMENT_KEY && !isStringEmpty(elName)) {
             Index lnId;
-            SmallIndex uriId = 0; // URI	0	"" [empty string]
+            SmallIndex uriId = 0; // URI    0   "" [empty string]
 
             if (ttpd->contextStack == NULL) // If the schema definition is global
             {

@@ -41,15 +41,15 @@ extern "C" {
  * The following macro definitions are used to customize the debugging:
  * <dl>
  *     <dt>EXIP_DEBUG</dt>
- *     		<dd>Switch ON/OFF the debugging</dd>
+ *          <dd>Switch ON/OFF the debugging</dd>
  *     <dt>DEBUG_CHAR_OUTPUT(ch)</dt>
- *     		<dd>Defines a function to print a single character ch</dd>
+ *          <dd>Defines a function to print a single character ch</dd>
  *     <dt>DEBUG_OUTPUT(str)</dt>
- *     		<dd>Defines a function to print a NULL terminated string str</dd>
+ *          <dd>Defines a function to print a NULL terminated string str</dd>
  *     <dt>EXIP_DEBUG_LEVEL</dt>
- *     		<dd>Verbosity level: one of INFO, WARNING or ERROR</dd>
+ *          <dd>Verbosity level: one of INFO, WARNING or ERROR</dd>
  *     <dt>DEBUG_MSG(level, module, msg)</dt>
- *     		<dd>Used to print a debug message</dd>
+ *          <dd>Used to print a debug message</dd>
  * </dl>
  *
  * @section error_codes Error Codes
@@ -77,32 +77,32 @@ extern "C" {
  *
  *
  *   <pre>
- *	>RULE
- *	NT-1:
- *		SE (qname: 4:34)    NT-2    0   description
- *		SE (qname: 4:75)    NT-3    1   notes
- *		SE (qname: 4:3)     NT-4    2   activateAt
- *		SE (qname: 4:44)    NT-5    3   expireAt
- *		SE (qname: 4:80)    NT-6    4   panId
- *		SE (qname: 4:111)   NT-7    5   timezoneId
- *		SE (qname: 4:33)    NT-8    6   deploymentDevices
- *		EE      7
- *	>> 0x0 (3 bits)  \@8:4
+ *  >RULE
+ *  NT-1:
+ *      SE (qname: 4:34)    NT-2    0   description
+ *      SE (qname: 4:75)    NT-3    1   notes
+ *      SE (qname: 4:3)     NT-4    2   activateAt
+ *      SE (qname: 4:44)    NT-5    3   expireAt
+ *      SE (qname: 4:80)    NT-6    4   panId
+ *      SE (qname: 4:111)   NT-7    5   timezoneId
+ *      SE (qname: 4:33)    NT-8    6   deploymentDevices
+ *      EE      7
+ *  >> 0x0 (3 bits)  \@8:4
  *
- *	>Start string data serialization
+ *  >Start string data serialization
  *
- *	>RULE
- *	NT-0:
- *		CH [2]  NT-1    0
- *		AT (qname 2:1) [1]  NT-0    1.0
- *	>> 0x0 (1 bits)  \@8:5
- *	>> 0x05  \@8:6  \@9:5
+ *  >RULE
+ *  NT-0:
+ *      CH [2]  NT-1    0
+ *      AT (qname 2:1) [1]  NT-0    1.0
+ *  >> 0x0 (1 bits)  \@8:5
+ *  >> 0x05  \@8:6  \@9:5
  *
- *	 Write string, len 3: new
- *	>> 0x6E  \@9:6  \@10:5
- *	>> 0x65  \@10:6  \@11:5
- *	>> 0x77  \@11:6  \@12:5
- *	>End element serialization
+ *   Write string, len 3: new
+ *  >> 0x6E  \@9:6  \@10:5
+ *  >> 0x65  \@10:6  \@11:5
+ *  >> 0x77  \@11:6  \@12:5
+ *  >End element serialization
  *    </pre>
  * </div>
  */

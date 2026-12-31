@@ -288,9 +288,9 @@ Suite* profile_suite(void)
         TCase* tc_intProfile = tcase_create("Interoperability tests");
         tcase_add_test(tc_intProfile, test_noLearning01);
         tcase_add_test(tc_intProfile, test_noLearning02);
-        //	  tcase_add_test (tc_intProfile, test_noLearning03);
-        //	  tcase_add_test (tc_intProfile, test_noLearning04);
-        //	  tcase_add_test (tc_intProfile, test_noLearning05);
+        //    tcase_add_test (tc_intProfile, test_noLearning03);
+        //    tcase_add_test (tc_intProfile, test_noLearning04);
+        //    tcase_add_test (tc_intProfile, test_noLearning05);
         suite_add_tcase(s, tc_intProfile);
     }
 
