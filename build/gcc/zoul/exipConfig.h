@@ -12,6 +12,7 @@
  * @author Rumen Kyusakov
  */
 
+#include "contiki.h" /* first, so the application's project-conf.h sets HEAPMEM_CONF_ARENA_SIZE */
 #ifndef HEAPMEM_CONF_ARENA_SIZE
 #define HEAPMEM_CONF_ARENA_SIZE 4096 /* 4 - 8 KB, zoul has 32 KB RAM */
 #endif

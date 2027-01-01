@@ -10,6 +10,9 @@
 /bin/
 error.log
 
+# Contiki-NG build output of the Zoul CI app
+/build/gcc/zoul/ci-app/build/
+
 # EXIficient jar fetched by scripts/exificient.sh
 /scripts/exificient-gui-jar-with-dependencies.jar*
 
