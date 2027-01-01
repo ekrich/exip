@@ -28,7 +28,8 @@ Person received;
 err = decode_Person(&parser, &received);
 ```
 
-Clean, functional API. No manual EXI calls. Type safety enforced by the compiler. Validation enforced by the schema.
+Clean, functional API. You set up the stream (buffer, header options, schema), and the generated functions write and
+read your structs: no per-field EXI calls. Type safety enforced by the compiler. Validation enforced by the schema.
 
 ---
 
@@ -1197,7 +1198,7 @@ exipb generates code using the **bindapi** which provides automatic mode switchi
 
 **Layer 1: bindapi (Application/Routing Layer)**
 - Location: `include/bindapi.h`, `src/common/src/bindapi.c`
-- Responsibility: Checks `strm->schema` upfront and routes to appropriate encoding
+- Responsibility: Checks the stream's mode upfront and routes to appropriate encoding
 - Schema mode: Native C types → EXIP types → `serialize.intData()` etc.
 - Schemaless mode: Native C types → string conversion → `serialize.stringData()`
 
@@ -1212,8 +1213,8 @@ exipb generates code using the **bindapi** which provides automatic mode switchi
 // Generated binding code
 serializeIntValue(strm, person->age);
 
-// bindapi layer checks schema:
-if (strm->schema != NULL) {
+// bindapi layer checks the stream's mode (strm->schema is never NULL after initStream):
+if (schema-informed stream) {
     serialize.intData(strm, (Integer)age);  // → bodyEncode.c
 } else {
     // Convert to string, call serialize.stringData()
@@ -1239,23 +1240,24 @@ if (exiType == VALUE_TYPE_STRING) {
 
 #### Generation Modes
 
-*Planned. `exipb` does not have a `--mode` option yet; today it takes a list of `.xsd.exi` files and writes the types header.*
+*Planned. Encode/decode generation has not started; today `exipb` writes the types header.*
 
-**Schema-only mode (default, production/embedded):**
-```bash
-exipb --mode=schema-only schema.xsd.exi
-```
-Generated code uses bindapi functions: `serializeIntValue()`, `serializeFloatValue()`, etc.
-User must compile with schema and run in schema mode.
-Smallest code size.
+By default `exipb` generates both modes in one file. The schema-less path (values converted to strings)
+sits inside `#if EXIP_BIND_SCHEMALESS`, which is `ON` unless the platform's `exipConfig.h` turns it off:
 
-**Dual-mode (development/debugging):**
-```bash
-exipb --mode=dual schema.xsd.exi
+```c
+#ifndef EXIP_BIND_SCHEMALESS
+#define EXIP_BIND_SCHEMALESS ON
+#endif
 ```
-Generated code works in both schema and schemaless modes.
-bindapi automatically routes based on `strm->schema` presence.
-Slightly larger code, maximum flexibility.
+
+- **`ON` (default, both modes):** the generated code checks the stream's mode and writes typed values or
+  strings. Works with or without a schema.
+- **`OFF` (schema-only, production/embedded):** the schema-less branches and their string conversions are
+  compiled out, so there is no mode check and the code is smallest. The stream must be schema-informed.
+
+**`-dual-mode-off`:** `exipb` leaves the schema-less path out of the generated file altogether, for
+projects that never need it. The source is shorter; the compiled code is the same as `OFF`.
 
 **Note on EXIP_IMPLICIT_DATA_TYPE_CONVERSION:**
 - This flag enables Layer 2 (serializer-level) fallback conversion

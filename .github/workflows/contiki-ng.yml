@@ -64,3 +64,18 @@ jobs:
           arm-none-eabi-readelf -h -A exip/bin/EXIParser.o \
             | grep -E "Class:|Machine:|Flags:|Tag_THUMB_ISA_use:|Tag_ABI_VFP_args:" \
             | xargs
+
+      - name: Build the CI app
+        run: |
+          cd exip/build/gcc/zoul/ci-app
+          # ccache gains nothing in a fresh container
+          make TARGET=zoul CCACHE=
+
+      - name: Check the CI app image
+        run: |
+          f=exip/build/gcc/zoul/ci-app/build/zoul/remote-revb/ci-app.zoul
+          arm-none-eabi-size $f
+          # exip's encoder and Contiki-NG's heap are linked in
+          for s in encode_MultipleXSDsTest heapmem_zone_alloc heapmem_general_buf_; do
+            arm-none-eabi-nm $f | grep -qw $s || { echo "missing $s"; exit 1; }
+          done
