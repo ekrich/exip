@@ -180,10 +180,17 @@ errorCode encodeProduction(EXIStream* strm, EventTypeClass eventClass, bool isSc
             if (GET_EVENT_CLASS(GET_PROD_EXI_EVENT(tmpProd->content)) == eventClass) {
                 if (eventClass == EVENT_AT_CLASS || eventClass == EVENT_SE_CLASS) {
                     assert(qname);
-                    if (tmpProd->qnameId.uriId == URI_MAX
-                        || (stringEqual(strm->schema->uriTable.uri[tmpProd->qnameId.uriId].uriStr, *(qname->uri))
-                            && (tmpProd->qnameId.lnId == LN_MAX
-                                || stringEqual(GET_LN_URI_QNAME(strm->schema->uriTable, tmpProd->qnameId).lnStr,
+                    /* qname matches the production's name if
+                     * 1. the namespace is a wildcard, SE(*) / AT(*), or
+                     * 2. the namespaces are equal and
+                     *    - the local name is a wildcard, SE(uri:*) / AT(uri:*), or
+                     *    - the local names are equal, SE(qname) / AT(qname)
+                     */
+                    QNameID id = tmpProd->qnameId;
+                    if (id.uriId == URI_MAX
+                        || (stringEqual(strm->schema->uriTable.uri[id.uriId].uriStr, *(qname->uri))
+                            && (id.lnId == LN_MAX
+                                || stringEqual(GET_LN_URI_QNAME(strm->schema->uriTable, id).lnStr,
                                     *(qname->localName))))) {
                         matchFound = true;
                         break;
