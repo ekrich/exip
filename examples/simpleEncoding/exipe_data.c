@@ -23,11 +23,6 @@
 #include "bindapi.h"
 #include "stringManipulate.h"
 
-/* encode() below comes from the original encodeTestEXI.c
- * (BSD 3-Clause License, Rumen Kyusakov, 2010 - 2012). */
-
-#define OUTPUT_BUFFER_SIZE 200
-
 /* The text of each enumType value, indexed by the generated enum (a generated encode would
  * produce this) */
 static const struct {
@@ -43,56 +38,73 @@ static const struct {
 // Base64 encoding of {0x02, 0x6d, 0x2f, 0xa5, 0x20, 0xf2, 0x61, 0x9c, 0xee, 0x0f}
 static String SOME_BINARY_DATA_BASE64 = { "Am0vpSDyYZzuDw==", 16 };
 
-#define TRY_CATCH_ENCODE(func) TRY_CATCH(func, serialize.closeEXIStream(&testStrm))
+void fillTestData(MultipleXSDsTest* testData)
+{
+    // Static, because testData points at it after this function returns
+    static uint8_t binaryData[] = { 0x02, 0x6d, 0x2f, 0xa5, 0x20, 0xf2, 0x61, 0x9c, 0xee, 0x0f };
 
-errorCode encode(MultipleXSDsTest* testData, EXIPSchema* schemaPtr, FILE* outfile,
-    size_t (*outputStream)(void* buf, size_t size, void* stream))
+    // Fill the test data declaratively: the parts are built separately, then composed
+    typesTest types = {
+        .byteTest = 11,
+        .dateTimeTest = {
+            .dateTime = {
+                .tm_year = 112,
+                .tm_mon = 6,
+                .tm_mday = 31,
+                .tm_hour = 13,
+                .tm_min = 33,
+                .tm_sec = 55,
+            },
+            .fSecs = 839,
+            .fSecsOffset = 5, // 839 x 10^-5 = 0.00839 seconds (8.39 milliseconds)
+            .TimeZone = 0,
+            .presenceMask = FRACT_PRESENCE,
+        },
+        .binaryTest = { binaryData, sizeof(binaryData) },
+        .enumTest = { .value = hej, .exists = true },
+    };
+
+    *testData = (MultipleXSDsTest) {
+        .EXIPEncoder = {
+            .value = "This is an example of serializing EXI streams using EXIP low level API",
+            .version = "0.2",
+            .testByte = { .value = 55, .exists = true },
+        },
+        .description = "This is a test of processing XML schemes with multiple XSD files",
+        .testSetup = {
+            .value = "Simple test element with single attribute",
+            .goal = "Verify that the implementation works!",
+        },
+        .type_test = {
+            .choiceType = basicType_bool,
+            .choice = { .bool_ = true },
+            .id = { .value = 1001, .exists = true },
+        },
+        .extendedTypeTest = { .value = types, .exists = true },
+    };
+}
+
+errorCode encode_MultipleXSDsTest(EXIStream* strm, const MultipleXSDsTest* testData, EXIPSchema* schemaPtr)
 {
     errorCode tmp_err_code = EXIP_UNEXPECTED_ERROR;
-    EXIStream testStrm;
     String uri;
     String ln;
     QName qname = { &uri, &ln, NULL };
     String chVal;
-    char buf[OUTPUT_BUFFER_SIZE];
-    BinaryBuffer buffer;
     EXITypeClass valueType;
 
-    buffer.buf = buf;
-    buffer.bufLen = OUTPUT_BUFFER_SIZE;
-    buffer.bufContent = 0;
+    // Build the stream step by step: header, document, element etc...
+    TRY(serialize.exiHeader(strm));
 
-    // Serialization steps:
-
-    // I: First initialize the header of the stream
-    serialize.initHeader(&testStrm);
-
-    // II: Set any options in the header (including schemaID and schemaIDMode), if different from the defaults.
-    testStrm.header.has_cookie = true;
-    testStrm.header.has_options = true;
-    testStrm.header.opts.valueMaxLength = 300;
-    testStrm.header.opts.valuePartitionCapacity = 50;
-    SET_STRICT(testStrm.header.opts.enumOpt);
-
-    // III: Define an external stream for the output if any, otherwise set to NULL
-    buffer.ioStrm.readWriteToStream = outputStream;
-    buffer.ioStrm.stream = outfile;
-
-    // IV: Initialize the stream
-    TRY_CATCH_ENCODE(serialize.initStream(&testStrm, buffer, schemaPtr));
-
-    // V: Start building the stream step by step: header, document, element etc...
-    TRY_CATCH_ENCODE(serialize.exiHeader(&testStrm));
-
-    TRY_CATCH_ENCODE(serialize.startDocument(&testStrm));
+    TRY(serialize.startDocument(strm));
 
     qname.uri = &NS_SCHEMA_TEST_STR;
     qname.localName = &ELEM_MULTIPLEXSDSTEST_STR;
-    TRY_CATCH_ENCODE(serialize.startElement(&testStrm, qname, &valueType)); // <MultipleXSDsTest>
+    TRY(serialize.startElement(strm, qname, &valueType)); // <MultipleXSDsTest>
 
     qname.uri = &NS_SCHEMA_TEST_STR;
     qname.localName = &ELEM_EXIPENCODER_STR;
-    TRY_CATCH_ENCODE(serialize.startElement(&testStrm, qname, &valueType)); // <EXIPEncoder>
+    TRY(serialize.startElement(strm, qname, &valueType)); // <EXIPEncoder>
 
     // NOTE: attributes should come lexicographically sorted during serialization
 
@@ -101,105 +113,105 @@ errorCode encode(MultipleXSDsTest* testData, EXIPSchema* schemaPtr, FILE* outfil
 
     if (schemaPtr != NULL) {
         // schema mode
-        TRY_CATCH_ENCODE(serialize.attribute(&testStrm, qname, true, &valueType)); // testByte="
-        TRY_CATCH_ENCODE(serialize.intData(&testStrm, testData->EXIPEncoder.testByte.value));
+        TRY(serialize.attribute(strm, qname, true, &valueType)); // testByte="
+        TRY(serialize.intData(strm, testData->EXIPEncoder.testByte.value));
     } else {
         // schema-less mode
-        TRY_CATCH_ENCODE(serialize.attribute(&testStrm, qname, true, &valueType)); // testByte="
-        TRY_CATCH_ENCODE(bindIntToString(&testStrm, testData->EXIPEncoder.testByte.value));
+        TRY(serialize.attribute(strm, qname, true, &valueType)); // testByte="
+        TRY(bindIntToString(strm, testData->EXIPEncoder.testByte.value));
     }
 
     qname.localName = &ATTR_VERSION_STR;
-    TRY_CATCH_ENCODE(serialize.attribute(&testStrm, qname, true, &valueType)); // version="
+    TRY(serialize.attribute(strm, qname, true, &valueType)); // version="
 
-    TRY_CATCH_ENCODE(asciiToString(testData->EXIPEncoder.version, &chVal, &testStrm.memList, false));
-    TRY_CATCH_ENCODE(serialize.stringData(&testStrm, chVal));
+    TRY(asciiToString(testData->EXIPEncoder.version, &chVal, &strm->memList, false));
+    TRY(serialize.stringData(strm, chVal));
 
-    TRY_CATCH_ENCODE(asciiToString(testData->EXIPEncoder.value, &chVal, &testStrm.memList, false));
-    TRY_CATCH_ENCODE(serialize.stringData(&testStrm, chVal));
+    TRY(asciiToString(testData->EXIPEncoder.value, &chVal, &strm->memList, false));
+    TRY(serialize.stringData(strm, chVal));
 
-    TRY_CATCH_ENCODE(serialize.endElement(&testStrm)); // </EXIPEncoder>
+    TRY(serialize.endElement(strm)); // </EXIPEncoder>
 
     qname.uri = &NS_SCHEMA_TEST_STR;
     qname.localName = &ELEM_DESCRIPTION_STR;
-    TRY_CATCH_ENCODE(serialize.startElement(&testStrm, qname, &valueType)); // <description>
+    TRY(serialize.startElement(strm, qname, &valueType)); // <description>
 
-    TRY_CATCH_ENCODE(asciiToString(testData->description, &chVal, &testStrm.memList, false));
-    TRY_CATCH_ENCODE(serialize.stringData(&testStrm, chVal));
+    TRY(asciiToString(testData->description, &chVal, &strm->memList, false));
+    TRY(serialize.stringData(strm, chVal));
 
-    TRY_CATCH_ENCODE(serialize.endElement(&testStrm)); // </description>
+    TRY(serialize.endElement(strm)); // </description>
 
     qname.uri = &NS_NESTED_XSD_STR;
     qname.localName = &ELEM_TESTSETUP_STR;
-    TRY_CATCH_ENCODE(serialize.startElement(&testStrm, qname, &valueType)); // <testSetup>
+    TRY(serialize.startElement(strm, qname, &valueType)); // <testSetup>
 
     qname.uri = &NS_EMPTY_STR;
     qname.localName = &ATTR_GOAL_STR;
-    TRY_CATCH_ENCODE(serialize.attribute(&testStrm, qname, true, &valueType)); // goal="
+    TRY(serialize.attribute(strm, qname, true, &valueType)); // goal="
 
-    TRY_CATCH_ENCODE(asciiToString(testData->testSetup.goal, &chVal, &testStrm.memList, false));
-    TRY_CATCH_ENCODE(serialize.stringData(&testStrm, chVal));
+    TRY(asciiToString(testData->testSetup.goal, &chVal, &strm->memList, false));
+    TRY(serialize.stringData(strm, chVal));
 
-    TRY_CATCH_ENCODE(asciiToString(testData->testSetup.value, &chVal, &testStrm.memList, false));
-    TRY_CATCH_ENCODE(serialize.stringData(&testStrm, chVal));
+    TRY(asciiToString(testData->testSetup.value, &chVal, &strm->memList, false));
+    TRY(serialize.stringData(strm, chVal));
 
-    TRY_CATCH_ENCODE(serialize.endElement(&testStrm)); // </testSetup>
+    TRY(serialize.endElement(strm)); // </testSetup>
 
     qname.uri = &NS_SCHEMA_TEST_STR;
     qname.localName = &ELEM_TYPE_TEST_STR;
-    TRY_CATCH_ENCODE(serialize.startElement(&testStrm, qname, &valueType)); // <type-test>
+    TRY(serialize.startElement(strm, qname, &valueType)); // <type-test>
 
     if (schemaPtr != NULL) {
         // schema mode
         qname.uri = &NS_EMPTY_STR;
         qname.localName = &ATTR_ID_STR;
-        TRY_CATCH_ENCODE(serialize.attribute(&testStrm, qname, true, &valueType)); // id="
-        TRY_CATCH_ENCODE(serialize.intData(&testStrm, testData->type_test.id.value));
+        TRY(serialize.attribute(strm, qname, true, &valueType)); // id="
+        TRY(serialize.intData(strm, testData->type_test.id.value));
     } else {
         // schema-less mode
         qname.uri = &NS_EMPTY_STR;
         qname.localName = &ATTR_ID_STR;
-        TRY_CATCH_ENCODE(serialize.attribute(&testStrm, qname, true, &valueType)); // id="
-        TRY_CATCH_ENCODE(bindIntToString(&testStrm, testData->type_test.id.value));
+        TRY(serialize.attribute(strm, qname, true, &valueType)); // id="
+        TRY(bindIntToString(strm, testData->type_test.id.value));
     }
 
     qname.uri = &NS_NESTED_XSD_STR;
     qname.localName = &ELEM_BOOL_STR;
-    TRY_CATCH_ENCODE(serialize.startElement(&testStrm, qname, &valueType)); // <bool>
+    TRY(serialize.startElement(strm, qname, &valueType)); // <bool>
 
     if (schemaPtr != NULL) {
         // schema mode
-        TRY_CATCH_ENCODE(serialize.booleanData(&testStrm, testData->type_test.choice.bool_));
+        TRY(serialize.booleanData(strm, testData->type_test.choice.bool_));
     } else {
         // schema-less mode
-        TRY_CATCH_ENCODE(bindBoolToString(&testStrm, testData->type_test.choice.bool_));
+        TRY(bindBoolToString(strm, testData->type_test.choice.bool_));
     }
 
-    TRY_CATCH_ENCODE(serialize.endElement(&testStrm)); // </bool>
+    TRY(serialize.endElement(strm)); // </bool>
 
-    TRY_CATCH_ENCODE(serialize.endElement(&testStrm)); // </type-test>
+    TRY(serialize.endElement(strm)); // </type-test>
 
     qname.uri = &NS_SCHEMA_TEST_STR;
     qname.localName = &ELEM_EXTENDEDTYPETEST_STR;
-    TRY_CATCH_ENCODE(serialize.startElement(&testStrm, qname, &valueType)); // <extendedTypeTest>
+    TRY(serialize.startElement(strm, qname, &valueType)); // <extendedTypeTest>
 
     qname.uri = &NS_EMPTY_STR;
     qname.localName = &ELEM_BYTETEST_STR;
-    TRY_CATCH_ENCODE(serialize.startElement(&testStrm, qname, &valueType)); // <byteTest>
+    TRY(serialize.startElement(strm, qname, &valueType)); // <byteTest>
 
     if (schemaPtr != NULL) {
         // schema mode
-        TRY_CATCH_ENCODE(serialize.intData(&testStrm, testData->extendedTypeTest.value.byteTest));
+        TRY(serialize.intData(strm, testData->extendedTypeTest.value.byteTest));
     } else {
         // schema-less mode
-        TRY_CATCH_ENCODE(bindIntToString(&testStrm, testData->extendedTypeTest.value.byteTest));
+        TRY(bindIntToString(strm, testData->extendedTypeTest.value.byteTest));
     }
 
-    TRY_CATCH_ENCODE(serialize.endElement(&testStrm)); // </byteTest>
+    TRY(serialize.endElement(strm)); // </byteTest>
 
     qname.uri = &NS_EMPTY_STR;
     qname.localName = &ELEM_DATETIMETEST_STR;
-    TRY_CATCH_ENCODE(serialize.startElement(&testStrm, qname, &valueType)); // <dateTimeTest>
+    TRY(serialize.startElement(strm, qname, &valueType)); // <dateTimeTest>
 
     if (schemaPtr != NULL) {
         // schema mode
@@ -211,51 +223,48 @@ errorCode encode(MultipleXSDsTest* testData, EXIPSchema* schemaPtr, FILE* outfil
         dt.fSecs.value = testData->extendedTypeTest.value.dateTimeTest.fSecs;
         dt.fSecs.offset = testData->extendedTypeTest.value.dateTimeTest.fSecsOffset;
 
-        TRY_CATCH_ENCODE(serialize.dateTimeData(&testStrm, dt));
+        TRY(serialize.dateTimeData(strm, dt));
     } else {
         // schema-less mode
         // TODO: Need DateTime-to-ISO8601-string serializer for schemaless mode
-        TRY_CATCH_ENCODE(asciiToString("2012-07-31T13:33:55.000839", &chVal, &testStrm.memList, false));
-        TRY_CATCH_ENCODE(serialize.stringData(&testStrm, chVal));
+        TRY(asciiToString("2012-07-31T13:33:55.000839", &chVal, &strm->memList, false));
+        TRY(serialize.stringData(strm, chVal));
     }
 
-    TRY_CATCH_ENCODE(serialize.endElement(&testStrm)); // </dateTimeTest>
+    TRY(serialize.endElement(strm)); // </dateTimeTest>
 
     qname.uri = &NS_EMPTY_STR;
     qname.localName = &ELEM_BINARYTEST_STR;
-    TRY_CATCH_ENCODE(serialize.startElement(&testStrm, qname, &valueType)); // <binaryTest>
+    TRY(serialize.startElement(strm, qname, &valueType)); // <binaryTest>
 
     if (schemaPtr != NULL) {
         // schema mode
         // NOTE: Cast needed - EXIP API uses 'const char*' but binary data should be 'uint8_t*'
         // See UNIMPLEMENTED_FEATURES.md - Binary data API signature
-        TRY_CATCH_ENCODE(serialize.binaryData(&testStrm, (const char*)testData->extendedTypeTest.value.binaryTest.value,
+        TRY(serialize.binaryData(strm, (const char*)testData->extendedTypeTest.value.binaryTest.value,
             testData->extendedTypeTest.value.binaryTest.len));
     } else {
         // schema-less mode
         // TODO: Need binary-to-base64 encoder for schemaless mode
-        TRY_CATCH_ENCODE(serialize.stringData(&testStrm, SOME_BINARY_DATA_BASE64));
+        TRY(serialize.stringData(strm, SOME_BINARY_DATA_BASE64));
     }
 
-    TRY_CATCH_ENCODE(serialize.endElement(&testStrm)); // </binaryTest>
+    TRY(serialize.endElement(strm)); // </binaryTest>
 
     qname.uri = &NS_EMPTY_STR;
     qname.localName = &ELEM_ENUMTEST_STR;
-    TRY_CATCH_ENCODE(serialize.startElement(&testStrm, qname, &valueType)); // <enumTest>
+    TRY(serialize.startElement(strm, qname, &valueType)); // <enumTest>
     String enumStr = {
         .str = (CharType*)enum_type_strings[testData->extendedTypeTest.value.enumTest.value].str,
         .length = enum_type_strings[testData->extendedTypeTest.value.enumTest.value].len
     };
-    TRY_CATCH_ENCODE(serialize.stringData(&testStrm, enumStr));
-    TRY_CATCH_ENCODE(serialize.endElement(&testStrm)); // </enumTest>
+    TRY(serialize.stringData(strm, enumStr));
+    TRY(serialize.endElement(strm)); // </enumTest>
 
-    TRY_CATCH_ENCODE(serialize.endElement(&testStrm)); // </extendedTypeTest>
+    TRY(serialize.endElement(strm)); // </extendedTypeTest>
 
-    TRY_CATCH_ENCODE(serialize.endElement(&testStrm)); // </MultipleXSDsTest>
-    TRY_CATCH_ENCODE(serialize.endDocument(&testStrm));
-
-    // VI: Free the memory allocated by the EXI stream object
-    TRY_CATCH_ENCODE(serialize.closeEXIStream(&testStrm));
+    TRY(serialize.endElement(strm)); // </MultipleXSDsTest>
+    TRY(serialize.endDocument(strm));
 
     return tmp_err_code;
 }
