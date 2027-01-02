@@ -74,8 +74,23 @@ EXIP heap: peak N of 10240 bytes
 ```
 
 `error 0` is `EXIP_OK`; any other error, or no line within the timeout, fails the test. CI runs it with
-`renode-test --show-log --results-dir build/renode ci-app.robot` in `ci-app/`. On Apple silicon it doesn't
-run in the container: Renode's Mono runtime aborts under Rosetta, so it runs in CI only.
+`renode-test --show-log --results-dir build/renode ci-app.robot` in `ci-app/`.
+
+Locally on Apple silicon, the `contiki-ng` image's Renode doesn't run: its Mono runtime aborts under
+Rosetta. Renode's native arm64 build does. Build the image as above, then download and unpack Renode next
+to the clones and run the test in an arm64 Python container:
+
+```
+curl -LO https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-arm64-portable.tar.gz
+tar -xzf renode-1.17.1.linux-arm64-portable.tar.gz
+container run --rm --arch arm64 -v "$PWD/renode_1.17.1-portable:/opt/renode:ro" -v "$PWD/exip:/w/exip" \
+  -w /w/exip/build/gcc/zoul/ci-app python:3.11-slim bash -c 'apt-get -qq update && \
+  apt-get -qq install -y gcc libicu-dev && pip install -q -r /opt/renode/tests/requirements.txt && \
+  /opt/renode/renode-test --results-dir build/renode ci-app.robot'
+```
+
+`gcc` builds `psutil`, one of Renode's test requirements, which has no arm64 wheel. This is Renode 1.17.1,
+while CI uses 1.15.2 from the `contiki-ng` image.
 
 ## Details
 
