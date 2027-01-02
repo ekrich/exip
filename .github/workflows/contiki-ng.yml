@@ -79,3 +79,8 @@ jobs:
           for s in encode_MultipleXSDsTest heapmem_zone_alloc heapmem_general_buf_; do
             arm-none-eabi-nm $f | grep -qw $s || { echo "missing $s"; exit 1; }
           done
+
+      - name: Run the CI app in Renode
+        run: |
+          cd exip/build/gcc/zoul/ci-app
+          renode-test --show-log --results-dir build/renode ci-app.robot
