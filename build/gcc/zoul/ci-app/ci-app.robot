@@ -19,5 +19,7 @@ Should Encode The Exipe Message
     Execute Command           cpu VectorTableOffset `sysbus GetSymbolAddress "vectors"`
     Create Terminal Tester    ${UART}
     Start Emulation
-    Wait For Line On Uart     EXIP encode: error 0, (\\d+) bytes    treatAsRegex=true    timeout=60
-    Wait For Line On Uart     EXIP heap: peak (\\d+) of (\\d+) bytes    treatAsRegex=true    timeout=10
+    ${encode}=                Wait For Line On Uart     EXIP encode: error 0, (\\d+) bytes    treatAsRegex=true    timeout=60
+    Log To Console            ${encode}[line]
+    ${heap}=                  Wait For Line On Uart     EXIP heap: peak (\\d+) of (\\d+) bytes    treatAsRegex=true    timeout=10
+    Log To Console            ${heap}[line]

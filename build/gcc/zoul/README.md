@@ -48,10 +48,10 @@ Contiki-NG compiles `heapmem.c` with the application's config.
 ## CI app
 
 `ci-app/` links a small Contiki-NG image with `libexip.a` and the network stack. The image encodes the
-exipe test message schema-less into a buffer and prints its size on the serial console. CI only builds
-it: it links the image and checks its symbols and sizes, but doesn't run it. Flashed on a Zoul board
-(RE-Mote rev B, the default `BOARD`), it runs. Build the library first, then the app, from the directory
-that holds both clones:
+exipe test message schema-less into a buffer and prints the result, its size and the peak heap use on the
+serial console. CI builds it, checks its symbols and sizes, and runs it in Renode (see "Running in Renode"
+below). Flashed on a Zoul board (RE-Mote rev B, the default `BOARD`), it runs the same way. Build the
+library first, then the app, from the directory that holds both clones:
 
 ```
 container run --rm --arch amd64 --rosetta -v "$PWD/exip:/w/exip" -v "$PWD/contiki-ng:/w/contiki-ng" \
@@ -59,11 +59,27 @@ container run --rm --arch amd64 --rosetta -v "$PWD/exip:/w/exip" -v "$PWD/contik
 ```
 
 `CCACHE=` turns off Contiki-NG's default `ccache`, which can't write its cache in the container.
-`project-conf.h` sets `LPM_CONF_MAX_PM 1` so the app fits in RAM; see "Fitting in RAM" below.
+`project-conf.h` sets `LPM_CONF_MAX_PM 1` so the app fits in RAM, and a 10 KB heap
+(`HEAPMEM_CONF_ARENA_SIZE 10240`); see "Fitting in RAM" and "Heap use" below.
+
+### Running in Renode
+
+[Renode](https://renode.io), in the `contiki-ng` image, emulates the CC2538. `ci-app.robot` (Robot
+Framework, as Contiki-NG's own Renode test) loads TI's ROM, which Renode downloads from Antmicro, and the
+app's image, then waits for the two lines on the serial port:
+
+```
+EXIP encode: error 0, 527 bytes
+EXIP heap: peak N of 10240 bytes
+```
+
+`error 0` is `EXIP_OK`; any other error, or no line within the timeout, fails the test. CI runs it with
+`renode-test --show-log --results-dir build/renode ci-app.robot` in `ci-app/`. On Apple silicon it doesn't
+run in the container: Renode's Mono runtime aborts under Rosetta, so it runs in CI only.
 
 ## Details
 
-The numbers below are from the CI app built with the network stack and `LPM_CONF_MAX_PM 1`.
+The numbers below are from the CI app built with the network stack, `LPM_CONF_MAX_PM 1` and the 10 KB heap.
 
 ### Sections
 
@@ -71,7 +87,7 @@ CI prints the image's sections with `arm-none-eabi-size`:
 
 ```
    text	   data	    bss	    dec	    hex	filename
-  62979	  10371	  15473	  88823	  15af7	build/zoul/remote-revb/ci-app.zoul
+  63147	  10371	  21641	  95159	  173b7	build/zoul/remote-revb/ci-app.zoul
 ```
 
 - `text`: code and read-only data, in flash.
@@ -79,16 +95,16 @@ CI prints the image's sections with `arm-none-eabi-size`:
   flash too.
 - `bss`: variables that start at zero, in RAM. `size` also counts the 2 KB stack here.
 
-RAM used is `data` + `bss` (25,844 of 32,768 bytes, about 6.9 KB free). Flash used is `text` + `data`
+RAM used is `data` + `bss` (32,012 of 32,768 bytes, 756 free). Flash used is `text` + `data`
 (about 73 KB of 512 KB).
 
 `arm-none-eabi-objdump -h` shows where each section sits. The LMA of `.data` is its initial copy in flash:
 
 ```
 Idx Name          Size      VMA       LMA
-  2 .data         00002883  20000040  002115d0   (10,371 bytes)
-  4 .bss          00003431  200028c8  200028c8   (13,361 bytes)
-  5 .stack        00000800  20005d00  20005d00   (2,048 bytes)
+  2 .data         00002883  20000040  00211678   (10,371 bytes)
+  4 .bss          00004c49  200028c8  200028c8   (19,529 bytes)
+  5 .stack        00000800  20007518  20007518   (2,048 bytes)
 ```
 
 ### Symbols
@@ -97,10 +113,10 @@ Idx Name          Size      VMA       LMA
 these are linked:
 
 ```
-00203c20 000004d0 T encode_MultipleXSDsTest
-00203b60 000000c0 T fillTestData
-200028d8 00001000 b heapmem_general_buf_
-0020ed00 00000004 T heapmem_zone_alloc
+00203c3c 000004d0 T encode_MultipleXSDsTest
+00203b7c 000000c0 T fillTestData
+200028d8 00002800 b heapmem_general_buf_
+0020ed88 00000004 T heapmem_zone_alloc
 20002418 0000005c D ops_schema
 ```
 
@@ -108,7 +124,7 @@ these are linked:
 |---|---|---|---|---|
 | `encode_MultipleXSDsTest` | `T` | `.text` (code) | flash | 1,232 |
 | `fillTestData` | `T` | `.text` | flash | 192 |
-| `heapmem_general_buf_` | `b` | `.bss` (zeroed at startup) | RAM | 4,096, the heap arena |
+| `heapmem_general_buf_` | `b` | `.bss` (zeroed at startup) | RAM | 10,240, the heap arena |
 | `heapmem_zone_alloc` | `T` | `.text` | flash | 4 |
 | `ops_schema` | `D` | `.data` (initialized) | RAM | 92 |
 
@@ -149,6 +165,24 @@ new string table entries go straight into `strm->schema`
 | `ops_LnEntry_*` (local-name tables) | about 1,430 | written (`vxTable` pointers, counts) |
 | `ops_uriEntry` | 200 | written (`lnTable`/`pfxTable` counts) |
 | `ops_schema` | 92 | written (`uriTable.count`) |
+
+### Heap use
+
+In Renode, the app ran out of heap (error 6, `EXIP_MEMORY_ALLOCATION_ERROR`) with a 4 KB and an 8 KB
+arena. Measured with the Zoul config built 32-bit on a pc, with `EXIP_MALLOC` and friends counting what
+heapmem charges (16 bytes per chunk plus the size rounded up to 4), the encode peaks at 8,876 bytes in
+106 chunks, and frees everything at close. The 10 KB arena leaves about 1.3 KB for fragmentation.
+
+| Requests | Bytes each | Charged | What |
+|---|---|---|---|
+| 22 | 120 | 2,992 | productions of learned grammars (`DEFAULT_PROD_ARRAY_DIM` 10) |
+| 2 | 800 | 1,632 | value table (`DEFAULT_VALUE_ENTRIES_NUMBER` 50) |
+| 3 | 404 | 1,260 | string tables |
+| 6 | 160 | 1,056 | local-name tables (`DEFAULT_LN_ENTRIES_NUMBER` 10) |
+
+Schema-less, exip learns a grammar for each new element, and each rule starts with room for 10
+productions. Those initial sizes are fixed in `grammars.h` and `sTables.h` today; making them settable in
+`exipConfig.h` would let a small platform trade some `realloc` calls for less heap.
 
 ### Fitting in RAM
 
