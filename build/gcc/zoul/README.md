@@ -168,10 +168,15 @@ new string table entries go straight into `strm->schema`
 
 ### Heap use
 
-In Renode, the app ran out of heap (error 6, `EXIP_MEMORY_ALLOCATION_ERROR`) with a 4 KB and an 8 KB
-arena. Measured with the Zoul config built 32-bit on a pc, with `EXIP_MALLOC` and friends counting what
-heapmem charges (16 bytes per chunk plus the size rounded up to 4), the encode peaks at 8,876 bytes in
-106 chunks, and frees everything at close. The 10 KB arena leaves about 1.3 KB for fragmentation.
+In Renode, the encode peaks at 9,032 of the 10,240 bytes (`EXIP heap: peak 9032 of 10240 bytes`), so
+about 1.2 KB is left. With a 4 KB or an 8 KB arena it ran out of heap (error 6,
+`EXIP_MEMORY_ALLOCATION_ERROR`).
+
+Where the heap goes was measured on a pc, with the Zoul config built 32-bit and `EXIP_MALLOC` and friends
+counting what heapmem charges (16 bytes per chunk plus the size rounded up to 4): a peak of 8,876 bytes in
+106 chunks, with everything freed at close. The device peak is a little higher because the pc build is
+laid out differently (ARM aligns 64-bit values to 8 bytes where i386 uses 4, and Contiki-NG builds with
+`-fshort-enums`), and heapmem's `realloc` and chunk splitting differ from the counter.
 
 | Requests | Bytes each | Charged | What |
 |---|---|---|---|
