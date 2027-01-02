@@ -19,6 +19,7 @@
 #include "EXISerializer.h"
 #include "contiki.h"
 #include "exipe_data.h"
+#include "os/lib/heapmem.h"
 
 /* Holds the whole EXI stream: no output callback, nothing is flushed */
 #define EXI_BUFFER_SIZE 600
@@ -61,9 +62,12 @@ PROCESS_THREAD(ci_app_process, ev, data)
 {
     static Index exiLength;
     static errorCode err;
+    static heapmem_stats_t stats;
 
     PROCESS_BEGIN();
     err = encodeTestMessage(&exiLength);
     printf("EXIP encode: error %d, %u bytes\n", (int)err, (unsigned)exiLength);
+    heapmem_stats(&stats);
+    printf("EXIP heap: peak %u of %u bytes\n", (unsigned)stats.max_heap_usage, (unsigned)HEAPMEM_CONF_ARENA_SIZE);
     PROCESS_END();
 }

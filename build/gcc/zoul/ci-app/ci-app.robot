@@ -20,3 +20,4 @@ Should Encode The Exipe Message
     Create Terminal Tester    ${UART}
     Start Emulation
     Wait For Line On Uart     EXIP encode: error 0, (\\d+) bytes    treatAsRegex=true    timeout=60
+    Wait For Line On Uart     EXIP heap: peak (\\d+) of (\\d+) bytes    treatAsRegex=true    timeout=10
